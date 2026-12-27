@@ -1,0 +1,136 @@
+import { screen, waitFor } from '@testing-library/react'
+import { expect, test } from 'vitest'
+import type { VaiTro } from '@/lib/vaiTro'
+import { bam, CHUA_DANG_NHAP, giaLap, LAM_MOI, loi, mo, nguoi, nhap, ok, phien } from '@/test/giaLap'
+
+const DANG_NHAP = 'POST /api/v1/auth/phien'
+
+async function dangNhap() {
+  await screen.findByRole('heading', { name: 'Đăng nhập' })
+  nhap(/Tên đăng nhập/, 'thu')
+  nhap(/Mật khẩu/, 'mat-khau')
+  bam('Đăng nhập')
+}
+
+test.each<[VaiTro[], string]>([
+  [['ADMIN'], 'Tài khoản'],
+  [['HO_TRO'], 'Tài khoản khách hàng'],
+  [['KHO'], 'Xin chào, Người Thử'],
+  [['KHACH_HANG'], 'Xin chào, Người Thử'],
+])('TK-01: %s đăng nhập thì đến trang "%s"', async (vaiTro, tieuDe) => {
+  const lanGoi = giaLap({ [LAM_MOI]: CHUA_DANG_NHAP, [DANG_NHAP]: () => phien(nguoi(vaiTro)) })
+  mo()
+  await dangNhap()
+  expect(await screen.findByRole('heading', { level: 1, name: tieuDe })).toBeInTheDocument()
+  expect(lanGoi.find((l) => l.khoa === DANG_NHAP)?.noiDung).toEqual({ tenDangNhap: 'thu', matKhau: 'mat-khau' })
+  expect(localStorage).toHaveLength(0)
+  expect(sessionStorage).toHaveLength(0)
+})
+
+test.each([
+  ['sai thông tin', () => loi(401, 'SAI_THONG_TIN_DANG_NHAP', 'Tên đăng nhập hoặc mật khẩu không đúng'), 'không đúng'],
+  ['lỗi 500 kèm mã để báo lại', () => loi(500, 'INTERNAL_ERROR', 'Hệ thống gặp lỗi'), 'r-500'],
+  ['proxy trả nội dung lạ', () => new Response('<html>', { status: 502 }), 'Hãy thử lại sau'],
+  ['mất mạng', () => Promise.reject(new TypeError('Failed to fetch')), 'Không kết nối được máy chủ'],
+])('TK-01: đăng nhập gặp %s thì hiện thông báo và giữ dữ liệu đã nhập', async (_, traLoi, thongBao) => {
+  const lanGoi = giaLap({ [LAM_MOI]: CHUA_DANG_NHAP, [DANG_NHAP]: traLoi })
+  mo()
+  await dangNhap()
+  expect(await screen.findByRole('alert')).toHaveTextContent(thongBao)
+  expect(screen.getByLabelText(/Tên đăng nhập/)).toHaveValue('thu')
+  expect(lanGoi.filter((l) => l.khoa === LAM_MOI)).toHaveLength(1)
+})
+
+test('TK-01: để trống thì báo ở ô nhập và không gọi máy chủ', async () => {
+  const lanGoi = giaLap({ [LAM_MOI]: CHUA_DANG_NHAP })
+  mo()
+  await screen.findByRole('heading', { name: 'Đăng nhập' })
+  bam('Đăng nhập')
+  await waitFor(() => expect(screen.getByLabelText(/Mật khẩu/)).toHaveAccessibleDescription('Không được để trống'))
+  expect(lanGoi.some((l) => l.khoa === DANG_NHAP)).toBe(false)
+})
+
+test('TK-01: mất kết nối lúc mở trang thì thử lại được', async () => {
+  let lan = 0
+  giaLap({ [LAM_MOI]: () => (lan++ === 0 ? loi(500, 'INTERNAL_ERROR', 'x') : phien(nguoi(['KHO']))) })
+  mo()
+  expect(await screen.findByRole('alert')).toHaveTextContent('Không kết nối được')
+  bam('Thử lại')
+  expect(await screen.findByRole('heading', { name: 'Xin chào, Người Thử' })).toBeInTheDocument()
+})
+
+test('TK-01: mật khẩu tạm buộc đổi trước khi vào trang khác', async () => {
+  const DOI = 'PUT /api/v1/auth/mat-khau'
+  const lanGoi = giaLap({
+    [LAM_MOI]: () => phien(nguoi(['ADMIN'], true)),
+    [DOI]: () => phien(nguoi(['ADMIN']), 'token-2'),
+  })
+  mo('/quan-tri/tai-khoan')
+  expect(await screen.findByRole('heading', { name: 'Đổi mật khẩu' })).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: 'Tài khoản' })).not.toBeInTheDocument()
+
+  nhap(/Mật khẩu tạm/, 'tam')
+  nhap(/^Mật khẩu mới/, 'mat-khau-moi')
+  nhap(/Nhập lại/, 'khac-nhau-roi')
+  bam('Đổi mật khẩu')
+  expect(await screen.findByText('Hai lần nhập chưa giống nhau')).toBeInTheDocument()
+  expect(lanGoi.some((l) => l.khoa === DOI)).toBe(false)
+
+  nhap(/Nhập lại/, 'mat-khau-moi')
+  bam('Đổi mật khẩu')
+  expect(await screen.findByRole('heading', { name: 'Tài khoản' })).toBeInTheDocument()
+  expect(lanGoi.find((l) => l.khoa === DOI)?.noiDung).toEqual({ matKhauHienTai: 'tam', matKhauMoi: 'mat-khau-moi' })
+  expect(lanGoi.at(-1)).toMatchObject({ khoa: 'GET /api/v1/tai-khoan', token: 'Bearer token-2' })
+})
+
+test('TK-01: lỗi mật khẩu hiện tại từ backend hiện đúng ô', async () => {
+  const thongBao = 'Mật khẩu hiện tại chưa đúng'
+  giaLap({
+    [LAM_MOI]: () => phien(nguoi(['KHO'])),
+    'PUT /api/v1/auth/mat-khau': () =>
+      loi(400, 'MAT_KHAU_HIEN_TAI_SAI', thongBao, [{ field: 'matKhauHienTai', message: thongBao }]),
+  })
+  mo('/doi-mat-khau')
+  await screen.findByRole('heading', { name: 'Đổi mật khẩu' })
+  nhap(/Mật khẩu hiện tại/, 'sai')
+  nhap(/^Mật khẩu mới/, 'mat-khau-moi')
+  nhap(/Nhập lại/, 'mat-khau-moi')
+  bam('Đổi mật khẩu')
+  await waitFor(() => expect(screen.getByLabelText(/Mật khẩu hiện tại/)).toHaveAccessibleDescription(thongBao))
+})
+
+test('TK-01: đăng xuất thì xóa phiên và dữ liệu đã tải', async () => {
+  giaLap({
+    [LAM_MOI]: () => phien(nguoi(['ADMIN'])),
+    'DELETE /api/v1/auth/phien': () => new Response(null, { status: 204 }),
+  })
+  const store = mo('/quan-tri/tai-khoan')
+  await screen.findByText('Không có tài khoản nào.')
+  bam('Đăng xuất')
+  expect(await screen.findByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument()
+  expect(store.getState().phien.phien).toBeNull()
+  expect(JSON.stringify(store.getState().api.queries)).not.toContain('danhSachTaiKhoan')
+})
+
+test('TK-02: gửi token lấy từ liên kết', async () => {
+  const DAT_LAI = 'POST /api/v1/auth/mat-khau-moi'
+  const lanGoi = giaLap({ [LAM_MOI]: CHUA_DANG_NHAP, [DAT_LAI]: () => new Response(null, { status: 204 }) })
+  mo('/dat-lai-mat-khau#token=abc-123_x')
+  await screen.findByRole('heading', { name: 'Đặt lại mật khẩu' })
+  nhap(/^Mật khẩu mới/, 'mat-khau-moi')
+  nhap(/Nhập lại/, 'mat-khau-moi')
+  bam('Đặt lại mật khẩu')
+  expect(await screen.findByText('Đã đặt lại mật khẩu')).toBeInTheDocument()
+  expect(lanGoi.find((l) => l.khoa === DAT_LAI)?.noiDung).toEqual({ token: 'abc-123_x', matKhauMoi: 'mat-khau-moi' })
+})
+
+test('TK-02: yêu cầu liên kết đặt lại', async () => {
+  const YEU_CAU = 'POST /api/v1/auth/yeu-cau-dat-lai-mat-khau'
+  const lanGoi = giaLap({ [LAM_MOI]: CHUA_DANG_NHAP, [YEU_CAU]: () => ok(undefined, 202) })
+  mo('/quen-mat-khau')
+  await screen.findByRole('heading', { name: 'Quên mật khẩu' })
+  nhap(/Email/, 'thu@example.com')
+  bam('Gửi liên kết')
+  expect(await screen.findByRole('heading', { name: 'Kiểm tra email' })).toBeInTheDocument()
+  expect(lanGoi.find((l) => l.khoa === YEU_CAU)?.noiDung).toEqual({ email: 'thu@example.com' })
+})

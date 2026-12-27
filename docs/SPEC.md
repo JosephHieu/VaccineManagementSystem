@@ -143,7 +143,7 @@ SMS (dùng email trước), thanh toán trực tuyến, phác đồ tự động
 
 ## 8. Quyết định của chủ dự án
 
-Đã duyệt toàn bộ mặc định dưới đây ngày 2026-12-27.
+Đã duyệt toàn bộ quyết định dưới đây ngày 2026-12-27.
 
 | #   | Câu hỏi                                                                    | Quyết định                                                                              |
 | --- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -151,13 +151,16 @@ SMS (dùng email trước), thanh toán trực tuyến, phác đồ tự động
 | Q2  | Một tài khoản quản lý nhiều bệnh nhân?                                     | Có (D7)                                                                                 |
 | Q3  | Áp dụng các thay đổi schema D1-D10?                                        | Có                                                                                      |
 | Q4  | Khách trả tiền trước hay sau khi tiêm?                                     | Trước khi tiêm; mũi miễn phí thì bỏ qua                                                 |
+| Q5  | Email của tài khoản có bắt buộc không?                                     | Bắt buộc với mọi tài khoản, mỗi email một tài khoản                                     |
+| Q6  | Cấp mật khẩu ban đầu thế nào?                                              | Hệ thống sinh mật khẩu tạm, hiện một lần, phải đổi ở lần đăng nhập đầu                  |
+| Q7  | `HO_TRO` làm được gì với tài khoản khách?                                  | Tạo, xem, đặt lại mật khẩu. Sửa và khóa chỉ Admin                                       |
 
 ## 9. Lộ trình
 
 Mỗi giai đoạn gồm migration, API, giao diện và test.
 
 - [x] **0. Khung dự án:** backend, frontend, PostgreSQL bằng Docker Compose, migration đầu tiên
-- [ ] **1. Tài khoản:** TK-01 đến TK-04
+- [x] **1. Tài khoản:** TK-01 đến TK-04
 - [ ] **2. Danh mục và kho:** TC-01, KHO-01 đến KHO-03, KH-01
 - [ ] **3. Bệnh nhân:** YT-01, YT-02, KH-03
 - [ ] **4. Lịch và đăng ký:** LT-01, LT-02, KH-02

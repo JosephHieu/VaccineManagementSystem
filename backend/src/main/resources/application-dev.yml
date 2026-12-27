@@ -1,0 +1,37 @@
+# Máy phát triển. ./mvnw spring-boot:run tự chọn profile này (xem pom.xml).
+spring:
+  config:
+    # Dùng chung .env với docker-compose khi chạy từ thư mục backend/
+    import: "optional:file:../.env[.properties]"
+  datasource:
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5433}/${POSTGRES_DB:tiem_chung}
+    username: ${POSTGRES_USER:tiem_chung}
+  mail:
+    # Mặc định là Mailpit trong docker-compose
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:false}
+      mail.smtp.starttls.required: ${SMTP_STARTTLS:false}
+
+logging:
+  file:
+    name: logs/app.log
+  level:
+    # Chỉ in câu lệnh. Không bật log giá trị tham số: chúng chứa dữ liệu cá nhân và mật khẩu đã băm
+    org.hibernate.SQL: debug
+    org.springframework.jdbc.core.JdbcTemplate: debug
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+tiem-chung:
+  dia-chi-web: ${DIA_CHI_WEB:http://localhost:5173}
+  email-gui: ${EMAIL_GUI:khong-tra-loi@tiemchung.localhost}
+  refresh-token:
+    # Máy phát triển chạy HTTP
+    cookie-secure: false

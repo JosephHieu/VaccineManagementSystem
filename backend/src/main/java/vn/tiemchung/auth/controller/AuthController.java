@@ -1,0 +1,105 @@
+package vn.tiemchung.auth.controller;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import vn.tiemchung.auth.dto.DangNhapRequest;
+import vn.tiemchung.auth.dto.DatLaiMatKhauRequest;
+import vn.tiemchung.auth.dto.DoiMatKhauRequest;
+import vn.tiemchung.auth.dto.NguoiDungResponse;
+import vn.tiemchung.auth.dto.PhienMoi;
+import vn.tiemchung.auth.dto.PhienResponse;
+import vn.tiemchung.auth.dto.QuenMatKhauRequest;
+import vn.tiemchung.auth.service.PhienService;
+import vn.tiemchung.auth.service.QuenMatKhauService;
+import vn.tiemchung.common.config.AppProperties;
+import vn.tiemchung.common.dto.ApiResponse;
+import vn.tiemchung.common.security.CurrentUser;
+import vn.tiemchung.taikhoan.service.MatKhauService;
+
+/** TK-01 và TK-02. */
+@RestController
+@RequestMapping(AuthController.DUONG_DAN)
+@RequiredArgsConstructor
+class AuthController {
+
+    static final String DUONG_DAN = "/api/v1/auth";
+    private static final String COOKIE = "refresh_token";
+
+    private final PhienService phien;
+    private final QuenMatKhauService quenMatKhau;
+    private final MatKhauService matKhau;
+    private final AppProperties properties;
+
+    /** Đăng nhập. */
+    @PostMapping("/phien")
+    ResponseEntity<ApiResponse<PhienResponse>> dangNhap(@Valid @RequestBody DangNhapRequest yeuCau,
+            @CookieValue(name = COOKIE, required = false) String refreshToken) {
+        return kemCookie(HttpStatus.CREATED, phien.dangNhap(yeuCau, refreshToken));
+    }
+
+    /** Đăng xuất. */
+    @DeleteMapping("/phien")
+    ResponseEntity<Void> dangXuat(@CookieValue(name = COOKIE, required = false) String refreshToken) {
+        phien.dangXuat(refreshToken);
+        return ResponseEntity.noContent()
+                .header(HttpHeaders.SET_COOKIE, cookie("").maxAge(0).build().toString()).build();
+    }
+
+    /** Cấp access token mới từ refresh token trong cookie. */
+    @PostMapping("/access-token")
+    ApiResponse<PhienResponse> lamMoi(@CookieValue(name = COOKIE, required = false) String refreshToken) {
+        return ApiResponse.ok(phien.lamMoi(refreshToken));
+    }
+
+    @GetMapping("/nguoi-dung")
+    ApiResponse<NguoiDungResponse> nguoiDung(@AuthenticationPrincipal CurrentUser user) {
+        return ApiResponse.ok(phien.nguoiDung(user.maTaiKhoan()));
+    }
+
+    @PutMapping("/mat-khau")
+    ResponseEntity<ApiResponse<PhienResponse>> doiMatKhau(
+            @Valid @RequestBody DoiMatKhauRequest yeuCau, @AuthenticationPrincipal CurrentUser user) {
+        return kemCookie(HttpStatus.OK, phien.doiMatKhau(user.maTaiKhoan(), yeuCau));
+    }
+
+    /** Luôn trả lời như nhau, ngay lập tức, để không lộ email nào có tài khoản. */
+    @PostMapping("/yeu-cau-dat-lai-mat-khau")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    ApiResponse<Void> quenMatKhau(@Valid @RequestBody QuenMatKhauRequest yeuCau) {
+        quenMatKhau.guiLienKet(yeuCau.email());
+        return ApiResponse.message("Nếu email thuộc một tài khoản đang hoạt động, liên kết sẽ được gửi đến");
+    }
+
+    /** Đặt lại mật khẩu bằng token trong email. */
+    @PostMapping("/mat-khau-moi")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void datLaiMatKhau(@Valid @RequestBody DatLaiMatKhauRequest yeuCau) {
+        matKhau.datLai(yeuCau.token(), yeuCau.matKhauMoi());
+    }
+
+    private ResponseEntity<ApiResponse<PhienResponse>> kemCookie(HttpStatus status, PhienMoi moi) {
+        return ResponseEntity.status(status)
+                .header(HttpHeaders.SET_COOKIE, cookie(moi.refreshToken()).build().toString())
+                .body(ApiResponse.ok(moi.phien()));
+    }
+
+    /** Không đặt Max-Age khi đăng nhập, nên đóng trình duyệt là hết phiên; hạn thật do database giữ. */
+    private ResponseCookie.ResponseCookieBuilder cookie(String giaTri) {
+        return ResponseCookie.from(COOKIE, giaTri).path(DUONG_DAN).httpOnly(true).sameSite("Strict")
+                .secure(properties.refreshToken().cookieSecure());
+    }
+}

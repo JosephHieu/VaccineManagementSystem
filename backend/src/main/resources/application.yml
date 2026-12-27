@@ -1,23 +1,61 @@
+# Phần chung, mặc định an toàn. File theo profile chỉ ghi chỗ khác biệt.
+# Biến để trống ở đây là bắt buộc: thiếu thì ứng dụng không khởi động (xem BienBatBuocConfig).
 spring:
   application:
     name: tiem-chung
-  config:
-    # Dùng chung .env với docker-compose khi chạy từ thư mục backend/
-    import: "optional:file:../.env[.properties]"
   datasource:
-    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5433}/${POSTGRES_DB:tiem_chung}
-    username: ${POSTGRES_USER:tiem_chung}
+    url: ${DB_URL:}
+    username: ${POSTGRES_USER:}
     password: ${POSTGRES_PASSWORD:}
     hikari:
       # Báo lỗi sớm khi mất database, thay vì chờ 30 giây mặc định
       connection-timeout: 3000
+      data-source-properties:
+        # Phần Detail của PostgreSQL chứa giá trị người dùng nhập (email, CMND), không được vào log
+        logServerErrorDetail: false
   jpa:
     open-in-view: false
     hibernate:
       # Chỉ Flyway được đổi schema
       ddl-auto: validate
+    properties:
+      hibernate.default_batch_fetch_size: 50
+  data:
+    web:
+      pageable:
+        max-page-size: 100
+  mail:
+    host: ${SMTP_HOST:}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:true}
+      mail.smtp.starttls.required: ${SMTP_STARTTLS:true}
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+
+logging:
+  pattern:
+    level: "%5p [%X{requestId:-}] [%X{maNguoiDung:-}]"
+  level:
+    # Exception vẫn tới GlobalExceptionHandler; để Hibernate ghi nữa là trùng
+    org.hibernate.orm.jdbc.error: "off"
+
+springdoc:
+  api-docs:
+    # Tài liệu mở công khai nên chỉ bật khi phát triển
+    enabled: false
+  swagger-ui:
+    enabled: false
 
 management:
+  health:
+    mail:
+      # Mất máy chủ email không có nghĩa là hệ thống ngừng
+      enabled: false
   endpoints:
     web:
       base-path: /api
@@ -29,3 +67,18 @@ management:
     health:
       show-details: never
       show-components: never
+
+tiem-chung:
+  dia-chi-web: ${DIA_CHI_WEB:}
+  email-gui: ${EMAIL_GUI:}
+  han-dat-lai-mat-khau: 30m
+  jwt:
+    secret: ${JWT_SECRET:}
+    han-dung: 5m
+  refresh-token:
+    han-dung: 2h
+    cookie-secure: true
+  admin-dau-tien:
+    ten-dang-nhap: ${ADMIN_TEN_DANG_NHAP:}
+    email: ${ADMIN_EMAIL:}
+    mat-khau: ${ADMIN_MAT_KHAU:}
