@@ -18,5 +18,12 @@ services:
       timeout: 3s
       retries: 10
 
+  # Hộp thư giả khi phát triển: nhận mọi email, không gửi ra ngoài
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
 volumes:
   db-data:

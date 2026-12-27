@@ -1,0 +1,6 @@
+# Triển khai thật. Các biến bắt buộc nằm ở BienBatBuocConfig.
+logging:
+  structured:
+    format:
+      # Mỗi dòng là một JSON; requestId và maNguoiDung trong MDC tự thành trường
+      console: ecs

@@ -1,3 +1,7 @@
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
@@ -6,12 +10,172 @@ body {
 }
 
 main {
-  max-width: 960px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 48px 24px;
+  padding: 32px 24px;
+}
+
+.hep {
+  max-width: 480px;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 12px 24px;
+  background: #fff;
+  border-bottom: 1px solid #d1d5db;
+}
+
+nav {
+  display: flex;
+  flex: 1;
+  gap: 16px;
+}
+
+nav .active {
+  font-weight: 600;
+}
+
+a {
+  color: #1d4ed8;
+}
+
+button,
+.nut {
+  padding: 8px 16px;
+  border: 1px solid #1d4ed8;
+  border-radius: 4px;
+  font: inherit;
+  text-decoration: none;
+  color: #fff;
+  background: #1d4ed8;
+  cursor: pointer;
+}
+
+button.phu {
+  border-color: #9ca3af;
+  color: #1f2937;
+  background: #fff;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+form > a {
+  margin-left: 16px;
+}
+
+.truong {
+  margin-bottom: 16px;
+}
+
+.truong label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.truong input {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #6b7280;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.truong input[aria-invalid] {
+  border-color: #b91c1c;
+}
+
+fieldset {
+  margin: 0 0 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+}
+
+fieldset > label {
+  display: block;
+  padding: 4px 0;
+}
+
+.loi {
+  margin: 4px 0 0;
+  color: #b91c1c;
+}
+
+[role='alert'] {
+  padding: 12px 16px;
+  border-left: 4px solid #b91c1c;
+  background: #fff;
+}
+
+.dau-trang,
+.phan-trang,
+.tim {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.tim {
+  align-items: end;
+  justify-content: start;
+}
+
+.tim .truong {
+  width: 360px;
+  margin: 0;
+}
+
+.bang {
+  margin: 16px 0;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+th,
+td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+}
+
+.thao-tac {
+  white-space: nowrap;
+}
+
+.thao-tac > * {
+  margin-right: 8px;
+}
+
+.thao-tac button {
+  padding: 4px 8px;
+}
+
+.mat-khau-tam {
+  margin: 16px 0;
+  padding: 4px 16px;
+  border-left: 4px solid #15803d;
+  background: #fff;
+}
+
+.mat-khau-tam code {
+  font-size: 1.5rem;
+  user-select: all;
 }
 
 .trang-thai {
+  margin-top: 32px;
   padding: 12px 16px;
   border-left: 4px solid #64748b;
   background: #fff;

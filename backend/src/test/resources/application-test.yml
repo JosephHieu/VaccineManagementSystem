@@ -1,0 +1,14 @@
+# Database do Testcontainers cấp, email được giả lập. Không đọc .env.
+springdoc:
+  api-docs:
+    enabled: true
+
+tiem-chung:
+  dia-chi-web: http://localhost:5173
+  email-gui: khong-tra-loi@example.com
+  jwt:
+    # Khóa này chỉ dùng cho test
+    secret: khoa-chi-dung-cho-test-0123456789abcdef
+  refresh-token:
+    # Test gọi qua HTTP
+    cookie-secure: false

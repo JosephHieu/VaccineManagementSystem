@@ -10,19 +10,25 @@ React + TypeScript (`frontend/`), Java Spring Boot (`backend/`), PostgreSQL. Đ�
 
 ## Chạy trên máy (PowerShell)
 
-1. Tạo file cấu hình rồi đổi `POSTGRES_PASSWORD` trong `.env`:
+1. Tạo file cấu hình rồi điền `POSTGRES_PASSWORD`, `JWT_SECRET` và `ADMIN_MAT_KHAU` trong `.env`:
 
    ```powershell
    Copy-Item .env.example .env
    ```
 
-2. Database, cổng 5433:
+   Sinh giá trị ngẫu nhiên cho `JWT_SECRET`:
+
+   ```powershell
+   node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+   ```
+
+2. Database (cổng 5433) và hộp thư thử Mailpit (cổng 8025):
 
    ```powershell
    docker compose up -d --wait
    ```
 
-3. Backend, cổng 8080. Migration tự chạy khi khởi động:
+3. Backend, cổng 8080, profile `dev`. Migration tự chạy khi khởi động:
 
    ```powershell
    cd backend
@@ -37,7 +43,13 @@ React + TypeScript (`frontend/`), Java Spring Boot (`backend/`), PostgreSQL. Đ�
    npm run dev
    ```
 
-Mở http://localhost:5173. Trang phải báo "Đã kết nối máy chủ và cơ sở dữ liệu".
+Mở http://localhost:5173. Trang đăng nhập phải báo "Đã kết nối máy chủ và cơ sở dữ liệu".
+
+Đăng nhập bằng `ADMIN_TEN_DANG_NHAP` và `ADMIN_MAT_KHAU`, rồi đổi mật khẩu. Backend chỉ tạo tài khoản này khi chưa có Admin nào.
+
+Email gửi từ máy phát triển (ví dụ quên mật khẩu) nằm ở http://localhost:8025, không gửi ra ngoài.
+
+Tài liệu API: http://localhost:8080/swagger-ui.html, chỉ có ở profile `dev`.
 
 ## Kiểm tra
 
@@ -45,6 +57,18 @@ Mở http://localhost:5173. Trang phải báo "Đã kết nối máy chủ và c
 cd backend; .\mvnw.cmd verify
 cd frontend; npm run lint; npm run build; npm test
 ```
+
+## Profile của backend
+
+| Profile | Dùng khi                                 | Cấu hình                                                    |
+| ------- | ---------------------------------------- | ----------------------------------------------------------- |
+| `dev`   | `spring-boot:run` tự chọn                | Đọc `.env`, bật Swagger, email vào Mailpit, cookie qua HTTP, log kèm SQL ghi thêm vào `backend/logs/app.log` |
+| `test`  | Test tự chọn                             | Không đọc `.env`, database từ Testcontainers                |
+| `prod`  | Đặt `SPRING_PROFILES_ACTIVE=prod` khi triển khai | Không đọc `.env`, tắt Swagger, cookie chỉ qua HTTPS, log JSON ra console |
+
+Ở `prod`, thiếu một trong các biến sau thì ứng dụng không khởi động: `DB_URL` (dạng `jdbc:postgresql://máy:5432/tên`), `POSTGRES_USER`, `POSTGRES_PASSWORD`, `JWT_SECRET`, `SMTP_HOST`, `EMAIL_GUI`, `DIA_CHI_WEB`. SMTP mặc định dùng cổng 587, có đăng nhập (`SMTP_USERNAME`, `SMTP_PASSWORD`) và STARTTLS. Lần đầu cần thêm ba biến `ADMIN_*`.
+
+Khi triển khai, reverse proxy phục vụ frontend và chuyển `/api` tới backend trên cùng một địa chỉ.
 
 ## Lưu ý
 
