@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: tiem-chung
+  config:
+    # Dùng chung .env với docker-compose khi chạy từ thư mục backend/
+    import: "optional:file:../.env[.properties]"
+  datasource:
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5433}/${POSTGRES_DB:tiem_chung}
+    username: ${POSTGRES_USER:tiem_chung}
+    password: ${POSTGRES_PASSWORD:}
+    hikari:
+      # Báo lỗi sớm khi mất database, thay vì chờ 30 giây mặc định
+      connection-timeout: 3000
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Chỉ Flyway được đổi schema
+      ddl-auto: validate
+
+management:
+  endpoints:
+    web:
+      base-path: /api
+      discovery:
+        enabled: false
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      show-components: never

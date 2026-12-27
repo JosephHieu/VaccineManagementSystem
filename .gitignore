@@ -1,0 +1,20 @@
+# Bí mật và dữ liệu cục bộ
+.env
+.env.*
+!.env.example
+
+# Backend
+backend/target/
+
+# Frontend
+node_modules/
+dist/
+*.tsbuildinfo
+
+# IDE, hệ điều hành
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+*.log
