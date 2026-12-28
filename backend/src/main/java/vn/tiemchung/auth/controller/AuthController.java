@@ -28,6 +28,7 @@ import vn.tiemchung.auth.service.QuenMatKhauService;
 import vn.tiemchung.common.config.AppProperties;
 import vn.tiemchung.common.dto.ApiResponse;
 import vn.tiemchung.common.security.CurrentUser;
+import vn.tiemchung.common.security.GioiHanThu;
 import vn.tiemchung.taikhoan.service.MatKhauService;
 
 /** TK-01 và TK-02. */
@@ -42,6 +43,7 @@ class AuthController {
     private final PhienService phien;
     private final QuenMatKhauService quenMatKhau;
     private final MatKhauService matKhau;
+    private final GioiHanThu gioiHan;
     private final AppProperties properties;
 
     /** Đăng nhập. */
@@ -80,6 +82,7 @@ class AuthController {
     @PostMapping("/yeu-cau-dat-lai-mat-khau")
     @ResponseStatus(HttpStatus.ACCEPTED)
     ApiResponse<Void> quenMatKhau(@Valid @RequestBody QuenMatKhauRequest yeuCau) {
+        gioiHan.demYeuCauDatLai(yeuCau.email());
         quenMatKhau.guiLienKet(yeuCau.email());
         return ApiResponse.message("Nếu email thuộc một tài khoản đang hoạt động, liên kết sẽ được gửi đến");
     }

@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.tiemchung.common.config.AppProperties;
 import vn.tiemchung.common.exception.AppException;
 import vn.tiemchung.common.exception.ErrorCode;
+import vn.tiemchung.common.security.GioiHanThu;
 import vn.tiemchung.common.security.OpaqueToken;
 import vn.tiemchung.taikhoan.dto.TaiKhoanDangNhap;
 import vn.tiemchung.taikhoan.dto.YeuCauDatLai;
@@ -28,17 +29,19 @@ public class MatKhauService {
     private final PasswordEncoder bam;
     private final AppProperties properties;
     private final TaiKhoanMapper mapper;
+    private final GioiHanThu gioiHan;
     /** So với giá trị này khi tên không tồn tại, để thời gian trả lời không tiết lộ điều đó. */
     private final String bamGia;
 
     // Viết tay vì bamGia phải được tính một lần lúc khởi tạo
     MatKhauService(TaiKhoanRepository taiKhoan, TokenDatLaiRepository token, PasswordEncoder bam,
-            AppProperties properties, TaiKhoanMapper mapper) {
+            AppProperties properties, TaiKhoanMapper mapper, GioiHanThu gioiHan) {
         this.taiKhoan = taiKhoan;
         this.token = token;
         this.bam = bam;
         this.properties = properties;
         this.mapper = mapper;
+        this.gioiHan = gioiHan;
         this.bamGia = bam.encode(MatKhau.sinhTam());
     }
 
@@ -99,6 +102,7 @@ public class MatKhauService {
             throw lienKetHong();
         }
         t.datMatKhau(bam.encode(moi), false);
+        gioiHan.xoaDangNhap(t.getTenDangNhap());
         log.info("Đặt lại mật khẩu thành công maTaiKhoan={}", t.getMaTaiKhoan());
     }
 

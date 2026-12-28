@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.tiemchung.common.dto.PageResponse;
 import vn.tiemchung.common.exception.AppException;
 import vn.tiemchung.common.exception.ErrorCode;
+import vn.tiemchung.common.security.GioiHanThu;
 import vn.tiemchung.common.security.VaiTro;
 import vn.tiemchung.taikhoan.dto.ThongTinTaiKhoan;
 import vn.tiemchung.taikhoan.dto.request.SuaTaiKhoanRequest;
@@ -49,6 +50,7 @@ public class TaiKhoanService {
     private final TokenDatLaiRepository token;
     private final PasswordEncoder bam;
     private final TaiKhoanMapper mapper;
+    private final GioiHanThu gioiHan;
 
     @Transactional(readOnly = true)
     public PageResponse<TaiKhoanResponse> tim(String tuKhoa, Pageable trang) {
@@ -189,6 +191,7 @@ public class TaiKhoanService {
         String matKhau = MatKhau.sinhTam();
         t.datMatKhau(bam.encode(matKhau), true);
         token.xoaCua(t.getMaTaiKhoan());
+        gioiHan.xoaDangNhap(t.getTenDangNhap());
         log.info("Cấp mật khẩu tạm maTaiKhoan={}", t.getMaTaiKhoan());
         return new MatKhauTamResponse(t.getMaTaiKhoan(), t.getTenDangNhap(), matKhau);
     }

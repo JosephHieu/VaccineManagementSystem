@@ -29,6 +29,7 @@ test.each<[VaiTro[], string]>([
 
 test.each([
   ['sai thông tin', () => loi(401, 'SAI_THONG_TIN_DANG_NHAP', 'Tên đăng nhập hoặc mật khẩu không đúng'), 'không đúng'],
+  ['chặn vì sai nhiều lần', () => loi(429, 'DANG_NHAP_SAI_QUA_NHIEU', 'Hãy thử lại sau 15 phút'), '15 phút'],
   ['lỗi 500 kèm mã để báo lại', () => loi(500, 'INTERNAL_ERROR', 'Hệ thống gặp lỗi'), 'r-500'],
   ['proxy trả nội dung lạ', () => new Response('<html>', { status: 502 }), 'Hãy thử lại sau'],
   ['mất mạng', () => Promise.reject(new TypeError('Failed to fetch')), 'Không kết nối được máy chủ'],
@@ -134,6 +135,19 @@ test('TK-02: yêu cầu liên kết đặt lại', async () => {
   bam('Gửi liên kết')
   expect(await screen.findByRole('heading', { name: 'Kiểm tra email' })).toBeInTheDocument()
   expect(lanGoi.find((l) => l.khoa === YEU_CAU)?.noiDung).toEqual({ email: 'thu@example.com' })
+})
+
+test('TK-02: yêu cầu quá nhiều lần thì báo lỗi và giữ email đã nhập', async () => {
+  giaLap({
+    [LAM_MOI]: CHUA_DANG_NHAP,
+    'POST /api/v1/auth/yeu-cau-dat-lai-mat-khau': () => loi(429, 'YEU_CAU_DAT_LAI_QUA_NHIEU', 'Thử lại sau 1 giờ'),
+  })
+  mo('/quen-mat-khau')
+  await screen.findByRole('heading', { name: 'Quên mật khẩu' })
+  nhap(/Email/, 'thu@example.com')
+  bam('Gửi liên kết')
+  expect(await screen.findByRole('alert')).toHaveTextContent('Thử lại sau 1 giờ')
+  expect(screen.getByLabelText(/Email/)).toHaveValue('thu@example.com')
 })
 
 test('TK-01: nút hiện mật khẩu không gửi form', async () => {

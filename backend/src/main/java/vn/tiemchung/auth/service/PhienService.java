@@ -15,6 +15,7 @@ import vn.tiemchung.auth.repository.RefreshTokenRepository;
 import vn.tiemchung.common.config.AppProperties;
 import vn.tiemchung.common.exception.AppException;
 import vn.tiemchung.common.exception.ErrorCode;
+import vn.tiemchung.common.security.GioiHanThu;
 import vn.tiemchung.common.security.JwtService;
 import vn.tiemchung.common.security.OpaqueToken;
 import vn.tiemchung.taikhoan.dto.TaiKhoanDangNhap;
@@ -32,15 +33,19 @@ import vn.tiemchung.taikhoan.service.MatKhauService;
 public class PhienService {
 
     private final MatKhauService matKhau;
+    private final GioiHanThu gioiHan;
     private final RefreshTokenRepository refreshToken;
     private final JwtService jwt;
     private final AppProperties properties;
     private final NguoiDungMapper mapper;
 
     /** @param tokenCu refresh token trình duyệt đang giữ, hoặc null */
+    @Transactional(noRollbackFor = AppException.class) // giữ lại số lần sai đã đếm
     public PhienMoi dangNhap(DangNhapRequest yeuCau, String tokenCu) {
+        gioiHan.demDangNhap(yeuCau.tenDangNhap());
         TaiKhoanDangNhap t = matKhau.xacThuc(yeuCau.tenDangNhap(), yeuCau.matKhau())
                 .orElseThrow(() -> new AppException(ErrorCode.SAI_THONG_TIN_DANG_NHAP));
+        gioiHan.xoaDangNhap(yeuCau.tenDangNhap());
         dangXuat(tokenCu);
         refreshToken.xoaHetHan(t.maTaiKhoan());
         PhienMoi moi = moPhien(t);

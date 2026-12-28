@@ -8,8 +8,10 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.util.Map;
 import javax.crypto.spec.SecretKeySpec;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +25,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import vn.tiemchung.KiemThuApi;
 import vn.tiemchung.NhatKy;
 import vn.tiemchung.TrinhDuyet;
+import vn.tiemchung.common.security.OpaqueToken;
 import vn.tiemchung.common.security.VaiTro;
 import vn.tiemchung.taikhoan.service.TaoAdminDauTien;
 
@@ -72,6 +75,76 @@ class DangNhapTest extends KiemThuApi {
         assertThat(NhatKy.cua(output, kq)).filteredOn(d -> d.contains("WARN")).singleElement().asString()
                 .contains("code=SAI_THONG_TIN_DANG_NHAP");
         assertThat(output.getAll()).doesNotContain(nguoi.ten(), "mat-khau-go-nham");
+    }
+
+    @Test
+    void TK01_sai5LanThiChanDuTenCoThatHayKhong(CapturedOutput output) {
+        var nguoi = taoNguoi(VaiTro.KHO);
+        var phienDangMo = dangNhap(nguoi);
+        var t = new TrinhDuyet(cong);
+        saiLienTiep(nguoi.ten(), 5);
+        var biChan = t.dangNhap(" " + nguoi.ten().toUpperCase(), MAT_KHAU);
+        assertThat(biChan.ma()).isEqualTo(429);
+        assertThat(biChan.code()).isEqualTo("DANG_NHAP_SAI_QUA_NHIEU");
+        assertThat(NhatKy.cua(output, biChan)).filteredOn(d -> d.contains("WARN")).hasSize(1);
+
+        String khongCo = tenMoi();
+        saiLienTiep(khongCo, 5);
+        assertThat(t.dangNhap(khongCo, MAT_KHAU).phanCoDinh()).isEqualTo(biChan.phanCoDinh());
+
+        assertThat(phienDangMo.get("/api/v1/auth/nguoi-dung").ma()).isEqualTo(200);
+        dangNhapMoi(VaiTro.KHO);
+        choHetGioiHan("DANG_NHAP:" + nguoi.ten());
+        dangNhap(nguoi);
+    }
+
+    @Test
+    void TK01_lanSaiThuNamTinhLaiDu15PhutConBiChanThiKhongKeoDai() {
+        String ten = tenMoi();
+        saiLienTiep(ten, 4);
+        jdbc.sql("UPDATE gioi_han_thu SET het_han = now() + interval '1 minute' WHERE khoa = ?")
+                .param(OpaqueToken.hash("DANG_NHAP:" + ten)).update();
+        saiLienTiep(ten, 1);
+        var hetHan = hetHan(ten);
+        assertThat(hetHan).isAfter(Instant.now().plusSeconds(14 * 60));
+        assertThat(new TrinhDuyet(cong).dangNhap(ten, MAT_KHAU).ma()).isEqualTo(429);
+        assertThat(hetHan(ten)).isEqualTo(hetHan);
+    }
+
+    @Test
+    void TK01_dangNhapDungThiDemLaiTuDau() {
+        var nguoi = taoNguoi(VaiTro.KHO);
+        for (int i = 0; i < 2; i++) {
+            saiLienTiep(nguoi.ten(), 4);
+            dangNhap(nguoi);
+        }
+    }
+
+    @RepeatedTest(5)
+    void TK01_haiLanSaiCungLucKhongVuotGioiHan() throws Exception {
+        String ten = tenMoi();
+        saiLienTiep(ten, 4);
+        assertThat(dongThoi(() -> new TrinhDuyet(cong).dangNhap(ten, "sai-a").ma(),
+                () -> new TrinhDuyet(cong).dangNhap(ten, "sai-b").ma())).containsExactlyInAnyOrder(401, 429);
+    }
+
+    @Test
+    void TK01_capMatKhauTamThiHetBiChan() {
+        var nguoi = taoNguoi(VaiTro.KHO);
+        saiLienTiep(nguoi.ten(), 5);
+        String tam = taiKhoanService.capMatKhauTam(nguoi.ma()).matKhauTam();
+        assertThat(new TrinhDuyet(cong).dangNhap(nguoi.ten(), tam).ma()).isEqualTo(201);
+    }
+
+    private void saiLienTiep(String ten, int soLan) {
+        for (int i = 0; i < soLan; i++) {
+            assertThat(new TrinhDuyet(cong).dangNhap(ten, "sai-mat-khau").ma()).isEqualTo(401);
+        }
+    }
+
+    private Instant hetHan(String ten) {
+        return jdbc.sql("SELECT het_han FROM gioi_han_thu WHERE khoa = ?").param(OpaqueToken.hash("DANG_NHAP:" + ten))
+                .query(OffsetDateTime.class).single().toInstant();
     }
 
     @Test

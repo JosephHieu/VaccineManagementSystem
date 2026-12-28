@@ -16,6 +16,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import vn.tiemchung.common.security.OpaqueToken;
 import vn.tiemchung.common.security.VaiTro;
 import vn.tiemchung.taikhoan.dto.request.TaoTaiKhoanRequest;
 import vn.tiemchung.taikhoan.service.MatKhauService;
@@ -86,6 +87,15 @@ public abstract class KiemThuApi {
 
     protected TrinhDuyet dangNhapMoi(VaiTro... vaiTro) {
         return dangNhap(taoNguoi(vaiTro));
+    }
+
+    /** @param khoa ví dụ "DANG_NHAP:ten" hoặc "DAT_LAI:email" */
+    protected void choHetGioiHan(String khoa) {
+        int so = jdbc.sql("UPDATE gioi_han_thu SET het_han = now() - interval '1 second' WHERE khoa = ?")
+                .param(OpaqueToken.hash(khoa)).update();
+        if (so != 1) {
+            throw new AssertionError("Chưa đếm " + khoa);
+        }
     }
 
     /** Chạy hai việc cùng xuất phát một lúc. */
