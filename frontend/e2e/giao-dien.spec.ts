@@ -1,0 +1,163 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const CO_MAN_HINH = [
+  { width: 375, height: 812 },
+  { width: 768, height: 1024 },
+  { width: 1024, height: 768 },
+  { width: 1440, height: 900 },
+]
+
+const TAI_KHOAN = [
+  ['kho01', 'Người Thử Kho', ['KHO'], true],
+  ['ho.tro.va.tai.chinh', 'Người Thử Có Tên Rất Dài Để Xem Xuống Dòng', ['HO_TRO', 'TAI_CHINH', 'Y_TE'], true],
+  ['khach01', 'Khách Thử', ['KHACH_HANG'], false],
+].map(([tenDangNhap, hoTen, vaiTro, trangThai], i) => ({
+  maTaiKhoan: `m${i}`,
+  tenDangNhap,
+  hoTen,
+  vaiTro,
+  trangThai,
+  email: `${String(tenDangNhap)}@example.com`,
+  cmnd: null,
+  noiO: null,
+  moTa: null,
+  namSinh: null,
+  sdt: null,
+  ngayTao: '2026-01-01T00:00:00Z',
+}))
+const TAM = { maTaiKhoan: 'm1', tenDangNhap: 'kho01', matKhauTam: 'Tam23456' }
+
+type NguoiThu = 'KHACH_VANG_LAI' | 'QUAN_TRI' | 'MAT_KHAU_TAM'
+
+async function giaLapApi(page: Page, nguoi: NguoiThu, danhSachLoi = false) {
+  await page.route(
+    (url) => url.pathname.startsWith('/api/'),
+    (route) => {
+      const duongDan = new URL(route.request().url()).pathname
+      const ok = (data: unknown) => route.fulfill({ json: { success: true, code: 'OK', data, requestId: 'r-thu' } })
+      if (duongDan === '/api/health') return route.fulfill({ json: { status: 'UP' } })
+      if (duongDan.endsWith('/auth/access-token')) {
+        if (nguoi === 'KHACH_VANG_LAI')
+          return route.fulfill({ status: 401, json: { success: false, code: 'PHIEN_HET_HAN', message: 'Hết phiên' } })
+        return ok({
+          accessToken: 'token-thu',
+          nguoiDung: {
+            maTaiKhoan: 'a',
+            tenDangNhap: 'admin',
+            hoTen: 'Quản Trị Thử',
+            email: 'a@example.com',
+            vaiTro: ['ADMIN', 'HO_TRO'],
+            phaiDoiMatKhau: nguoi === 'MAT_KHAU_TAM',
+          },
+        })
+      }
+      if (duongDan.endsWith('/mat-khau-tam')) return ok(TAM)
+      if (/\/tai-khoan\/m\d$/.test(duongDan)) return ok(TAI_KHOAN[0])
+      if (danhSachLoi)
+        return route.fulfill({
+          status: 500,
+          json: { success: false, code: 'INTERNAL_ERROR', message: 'Hệ thống gặp lỗi', requestId: '7f3a21c0-thu' },
+        })
+      const tuKhoa = new URL(route.request().url()).searchParams.get('tuKhoa')
+      return ok(
+        tuKhoa === 'zzz'
+          ? { items: [], page: 0, size: 20, totalItems: 0, totalPages: 0 }
+          : { items: TAI_KHOAN, page: 0, size: 20, totalItems: 43, totalPages: 3 },
+      )
+    },
+  )
+}
+
+async function kiemTra(page: Page, ten: string) {
+  await page.evaluate(() => document.fonts.ready)
+  const kq = await page.evaluate(() => ({
+    tranNgang: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    chamNho: [...document.querySelectorAll('button, a, input:not([type=checkbox]), label:has([type=checkbox])')]
+      .map((e) => ({ ten: e.textContent, o: e.getBoundingClientRect() }))
+      .filter(({ o }) => o.width > 0 && (o.width < 44 || o.height < 44))
+      .map(({ ten, o }) => `${ten} ${o.width}x${o.height}`),
+    font: document.fonts.check('600 44px "Barlow Condensed"') && document.fonts.check('17px Barlow'),
+  }))
+  await page.screenshot({ path: `test-results/anh/${ten}-${page.viewportSize()?.width}.png`, fullPage: true })
+  expect(kq).toEqual({ tranNgang: 0, chamNho: [], font: true })
+}
+
+const TRANG: { ten: string; duongDan: string; nguoi: NguoiThu; loi?: boolean; lam?: (page: Page) => Promise<void> }[] =
+  [
+    { ten: 'dang-nhap', duongDan: '/dang-nhap', nguoi: 'KHACH_VANG_LAI' },
+    {
+      ten: 'dang-nhap-loi',
+      duongDan: '/dang-nhap',
+      nguoi: 'KHACH_VANG_LAI',
+      lam: async (p) => {
+        await p.getByRole('button', { name: 'Đăng nhập' }).click()
+        await expect(p.getByText('Không được để trống')).toHaveCount(2)
+      },
+    },
+    { ten: 'quen-mat-khau', duongDan: '/quen-mat-khau', nguoi: 'KHACH_VANG_LAI' },
+    { ten: 'dat-lai-mat-khau', duongDan: '/dat-lai-mat-khau#token=thu', nguoi: 'KHACH_VANG_LAI' },
+    { ten: 'dat-lai-thieu-token', duongDan: '/dat-lai-mat-khau', nguoi: 'KHACH_VANG_LAI' },
+    { ten: 'doi-mat-khau-tam', duongDan: '/doi-mat-khau', nguoi: 'MAT_KHAU_TAM' },
+    { ten: 'trang-chu', duongDan: '/trang-chu', nguoi: 'QUAN_TRI' },
+    { ten: 'danh-sach', duongDan: '/quan-tri/tai-khoan', nguoi: 'QUAN_TRI' },
+    { ten: 'danh-sach-loi', duongDan: '/quan-tri/tai-khoan', nguoi: 'QUAN_TRI', loi: true },
+    { ten: 'danh-sach-khong-khop', duongDan: '/quan-tri/tai-khoan?tuKhoa=zzz', nguoi: 'QUAN_TRI' },
+    {
+      ten: 'xac-nhan-khoa',
+      duongDan: '/quan-tri/tai-khoan',
+      nguoi: 'QUAN_TRI',
+      lam: async (p) => {
+        await p.getByRole('button', { name: 'Khóa', exact: true }).first().click()
+        await expect(p.getByRole('alertdialog')).toBeVisible()
+      },
+    },
+    {
+      ten: 'mat-khau-tam',
+      duongDan: '/ho-tro/khach-hang',
+      nguoi: 'QUAN_TRI',
+      lam: async (p) => {
+        await p.getByRole('button', { name: 'Đặt lại mật khẩu' }).first().click()
+        await p.getByRole('alertdialog').getByRole('button', { name: 'Đặt lại mật khẩu' }).click()
+        await expect(p.getByText('Tam23456')).toBeVisible()
+      },
+    },
+    { ten: 'tao-tai-khoan', duongDan: '/quan-tri/tai-khoan/moi', nguoi: 'QUAN_TRI' },
+    { ten: 'sua-tai-khoan', duongDan: '/quan-tri/tai-khoan/m0', nguoi: 'QUAN_TRI' },
+    { ten: 'tao-khach-hang', duongDan: '/ho-tro/khach-hang/moi', nguoi: 'QUAN_TRI' },
+  ]
+
+for (const { ten, duongDan, nguoi, loi, lam } of TRANG) {
+  test(ten, async ({ page }) => {
+    const loiConsole: string[] = []
+    page.on('pageerror', (e) => loiConsole.push(e.message))
+    // Trình duyệt tự ghi "Failed to load resource" cho mỗi 401, 500 giả lập
+    page.on(
+      'console',
+      (m) => m.type() === 'error' && !m.text().startsWith('Failed to load') && loiConsole.push(m.text()),
+    )
+    await giaLapApi(page, nguoi, loi)
+    for (const co of CO_MAN_HINH) {
+      await page.setViewportSize(co)
+      // Về trang trắng trước, vì chỉ đổi phần # thì trình duyệt không tải lại
+      await page.goto('about:blank')
+      await page.goto(duongDan)
+      await expect(page.locator('h1').first()).toBeVisible()
+      await expect(page.getByText('Đang tải…')).toHaveCount(0)
+      await lam?.(page)
+      await kiemTra(page, ten)
+    }
+    expect(loiConsole).toEqual([])
+  })
+}
+
+test('đóng hộp xác nhận bằng bàn phím thì focus về nút đã bấm', async ({ page }) => {
+  await giaLapApi(page, 'QUAN_TRI')
+  await page.goto('/quan-tri/tai-khoan')
+  const nut = page.getByRole('button', { name: 'Khóa', exact: true }).first()
+  await nut.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('button', { name: 'Không' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('alertdialog')).toHaveCount(0)
+  await expect(nut).toBeFocused()
+})

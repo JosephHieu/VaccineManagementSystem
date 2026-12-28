@@ -10,6 +10,7 @@ Chạy trong `frontend/`.
 - Build và kiểm tra kiểu: `npm run build`
 - Lint: `npm run lint`
 - Test: `npm test`
+- Kiểm tra giao diện: `npm run test:giao-dien` (Playwright dùng Edge có sẵn, API giả; ảnh ở `test-results/anh/`). Thêm trang mới vào `e2e/giao-dien.spec.ts`.
 
 ## Cấu trúc
 
@@ -119,3 +120,22 @@ Dùng Redux Toolkit. Chọn nơi lưu theo loại dữ liệu:
 - Đọc cấu hình qua `lib/env.ts` (kiểm tra bằng Zod), không gọi `import.meta.env` rải rác.
 - Biến `VITE_*` nằm trong file gửi tới trình duyệt, ai cũng đọc được. Không đặt bí mật ở đây.
 - Gọi API bằng đường dẫn `/api/v1`: dev dùng proxy của Vite, prod dùng reverse proxy.
+
+## Thiết kế và responsive
+
+- Theo `docs/DESIGN.md`. Màu, cỡ chữ, khoảng cách lấy từ design token, không viết giá trị lẻ. Token khai báo trong `src/index.css`; thêm cỡ chữ mới thì khai báo cả ở `lib/cn.ts`.
+- Dùng Tailwind CSS và shadcn/ui, chỉnh theo DESIGN.md, không để giao diện mặc định.
+- Tránh: gradient tím xanh, mọi thứ nằm trong card bo tròn giống nhau, emoji làm icon, chữ quảng cáo sáo rỗng.
+- Mọi trang chạy tốt ở mobile (<768px), tablet (768-1023px), desktop (≥1024px). Viết mobile trước.
+- Menu: thanh bên ở desktop, thu gọn ở tablet, menu trượt hoặc thanh dưới ở mobile.
+- Bảng: ở mobile chuyển thành danh sách, giữ thông tin chính và nút thao tác. Form còn một cột.
+- Trang không cuộn ngang. Vùng chạm tối thiểu 44x44px. Không giấu chức năng chỉ hiện khi rê chuột.
+- Trước khi báo xong: chụp bằng Playwright ở 375px, 768px, 1440px, tự xem ảnh và sửa.
+
+## Kiến trúc
+
+- SPA bằng React, Vite và React Router. Không dùng Next.js hay render phía server.
+- Mỗi trang có URL riêng; tải lại trang hoặc mở thẳng URL vẫn chạy đúng.
+- Chuyển trang bằng `<Link>` hoặc `useNavigate`, không dùng `<a href>` hay `window.location` cho trang nội bộ.
+- Mỗi trang tải bằng `lazy()`, để khách hàng không phải tải code của khu quản trị.
+- HTML trong `docs/design-mau/` chỉ để tham khảo, không import hay chép nguyên vào `src/`.

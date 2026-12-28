@@ -1,3 +1,5 @@
+import { IdCard, Users, type LucideIcon } from 'lucide-react'
+
 /** Theo thứ tự ở mục 2 của SPEC. */
 export const CAC_VAI_TRO = ['ADMIN', 'KHO', 'TAI_CHINH', 'HO_TRO', 'Y_TE', 'KHACH_HANG'] as const
 
@@ -12,9 +14,9 @@ export const TEN_VAI_TRO: Record<VaiTro, string> = {
   KHACH_HANG: 'Khách hàng',
 }
 
-export const MENU: { duongDan: string; nhan: string; vaiTro: VaiTro }[] = [
-  { duongDan: '/quan-tri/tai-khoan', nhan: 'Tài khoản', vaiTro: 'ADMIN' },
-  { duongDan: '/ho-tro/khach-hang', nhan: 'Tài khoản khách hàng', vaiTro: 'HO_TRO' },
+export const MENU: { duongDan: string; nhan: string; bieuTuong: LucideIcon; vaiTro: VaiTro }[] = [
+  { duongDan: '/quan-tri/tai-khoan', nhan: 'Tài khoản', bieuTuong: IdCard, vaiTro: 'ADMIN' },
+  { duongDan: '/ho-tro/khach-hang', nhan: 'Khách hàng', bieuTuong: Users, vaiTro: 'HO_TRO' },
 ]
 
 /** Trang đầu tiên sau đăng nhập: theo vai trò đứng trước; chưa có chức năng thì vào trang chào. */

@@ -143,7 +143,7 @@ SMS (dùng email trước), thanh toán trực tuyến, phác đồ tự động
 
 ## 8. Quyết định của chủ dự án
 
-Đã duyệt toàn bộ quyết định dưới đây ngày 2026-12-27.
+Đã duyệt toàn bộ quyết định dưới đây ngày 2026-12-27, trừ mục có ghi ngày khác.
 
 | #   | Câu hỏi                                                                    | Quyết định                                                                              |
 | --- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -154,6 +154,8 @@ SMS (dùng email trước), thanh toán trực tuyến, phác đồ tự động
 | Q5  | Email của tài khoản có bắt buộc không?                                     | Bắt buộc với mọi tài khoản, mỗi email một tài khoản                                     |
 | Q6  | Cấp mật khẩu ban đầu thế nào?                                              | Hệ thống sinh mật khẩu tạm, hiện một lần, phải đổi ở lần đăng nhập đầu                  |
 | Q7  | `HO_TRO` làm được gì với tài khoản khách?                                  | Tạo, xem, đặt lại mật khẩu. Sửa và khóa chỉ Admin                                       |
+| Q8  | Lô được coi là sắp hết hạn từ khi nào?                                     | Khi còn từ 90 ngày trở xuống (duyệt 2026-12-28)                                         |
+| Q9  | Tổng tồn kho có tính lô hết hạn không?                                     | Không, chỉ cộng lô còn hạn; lô hết hạn hiện riêng (duyệt 2026-12-28)                    |
 
 ## 9. Lộ trình
 

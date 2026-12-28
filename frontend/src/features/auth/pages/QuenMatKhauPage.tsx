@@ -1,7 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
+import Button, { kieuNut } from '@/components/Button'
 import Input from '@/components/Input'
+import Phieu from '@/components/Phieu'
 import ThongBaoLoi from '@/components/ThongBaoLoi'
 import { useQuenMatKhauMutation } from '../api'
 import { quenMatKhauSchema } from '../schemas'
@@ -17,11 +19,16 @@ export default function QuenMatKhauPage() {
 
   if (isSuccess) {
     return (
-      <>
-        <h2>Kiểm tra email</h2>
+      <Phieu
+        chan={
+          <Link to="/dang-nhap" className={kieuNut({ kieu: 'dong', co: 'dong' })}>
+            Về trang đăng nhập
+          </Link>
+        }
+      >
+        <h2 className="text-trang text-than">Kiểm tra email</h2>
         <p>Nếu email này thuộc một tài khoản đang hoạt động, bạn sẽ nhận được liên kết đặt lại mật khẩu.</p>
-        <Link to="/dang-nhap">Về trang đăng nhập</Link>
-      </>
+      </Phieu>
     )
   }
 
@@ -31,18 +38,27 @@ export default function QuenMatKhauPage() {
 
   return (
     <form onSubmit={(e) => void khiGui(e)} noValidate>
-      <h2>Quên mật khẩu</h2>
-      <ThongBaoLoi loi={error} />
-      <Input
-        nhan="Email của tài khoản"
-        type="email"
-        autoComplete="email"
-        required
-        loi={errors.email?.message}
-        {...register('email')}
-      />
-      <button disabled={isLoading}>Gửi liên kết</button>
-      <Link to="/dang-nhap">Về trang đăng nhập</Link>
+      <Phieu
+        chan={
+          <Link to="/dang-nhap" className={kieuNut({ kieu: 'dong', co: 'dong' })}>
+            Về trang đăng nhập
+          </Link>
+        }
+      >
+        <h2 className="text-trang text-than">Quên mật khẩu</h2>
+        <ThongBaoLoi loi={error} />
+        <Input
+          nhan="Email của tài khoản"
+          type="email"
+          autoComplete="email"
+          required
+          loi={errors.email?.message}
+          {...register('email')}
+        />
+        <Button co="lon" disabled={isLoading}>
+          Gửi liên kết
+        </Button>
+      </Phieu>
     </form>
   )
 }

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { bam, giaLap, LAM_MOI, loi, mo, nguoi, nhap, ok, phien, type XuLy } from '@/test/giaLap'
 
@@ -53,7 +53,16 @@ test('TK-03: tạo tài khoản, hiện lỗi từng ô rồi hiện mật khẩ
 
 test('TK-03: sửa tài khoản giữ giá trị cũ và gửi năm sinh dạng số', async () => {
   const SUA = 'PUT /api/v1/tai-khoan/k1'
-  const chiTiet = { ...KHACH, vaiTro: ['KHO'], cmnd: null, noiO: null, moTa: null, namSinh: 1990, sdt: null, ngayTao: '' }
+  const chiTiet = {
+    ...KHACH,
+    vaiTro: ['KHO'],
+    cmnd: null,
+    noiO: null,
+    moTa: null,
+    namSinh: 1990,
+    sdt: null,
+    ngayTao: '',
+  }
   const lanGoi = giaLap({
     [LAM_MOI]: laAdmin,
     'GET /api/v1/tai-khoan/k1': () => ok(chiTiet),
@@ -65,7 +74,11 @@ test('TK-03: sửa tài khoản giữ giá trị cũ và gửi năm sinh dạng 
   nhap(/Họ tên/, 'Tên Mới')
   bam('Lưu')
   expect(await screen.findByRole('heading', { name: 'Tài khoản' })).toBeInTheDocument()
-  expect(lanGoi.find((l) => l.khoa === SUA)?.noiDung).toMatchObject({ hoTen: 'Tên Mới', namSinh: 1990, vaiTro: ['KHO'] })
+  expect(lanGoi.find((l) => l.khoa === SUA)?.noiDung).toMatchObject({
+    hoTen: 'Tên Mới',
+    namSinh: 1990,
+    vaiTro: ['KHO'],
+  })
 })
 
 test('TK-03: khóa phải xác nhận, xong thì danh sách tự tải lại', async () => {
@@ -79,13 +92,17 @@ test('TK-03: khóa phải xác nhận, xong thì danh sách tự tải lại', a
       return ok({ ...KHACH, trangThai })
     },
   })
-  const xacNhan = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true)
-  vi.stubGlobal('confirm', xacNhan)
   mo('/quan-tri/tai-khoan')
   await screen.findByText('khach1')
+  screen.getByRole('button', { name: 'Khóa' }).focus() // fireEvent không tự đưa focus vào nút
   bam('Khóa')
+  expect(await screen.findByRole('alertdialog')).toHaveAccessibleDescription(/khach1 sẽ bị đăng xuất ngay/)
+  bam('Không')
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Khóa' })).toHaveFocus())
   expect(lanGoi.some((l) => l.khoa === KHOA)).toBe(false)
   bam('Khóa')
+  await screen.findByRole('alertdialog')
+  bam('Khóa tài khoản')
   expect(await screen.findByText('Đã khóa')).toBeInTheDocument()
   expect(lanGoi.find((l) => l.khoa === KHOA)?.noiDung).toEqual({ trangThai: false })
 })
@@ -135,4 +152,29 @@ test('TK-04: tạo tài khoản khách hàng', async () => {
     cmnd: '',
     noiO: '',
   })
+})
+
+test('TK-04: đặt lại mật khẩu phải xác nhận rồi mới hiện mật khẩu tạm', async () => {
+  const CAP = 'POST /api/v1/khach-hang/tai-khoan/k1/mat-khau-tam'
+  const lanGoi = giaLap({
+    [LAM_MOI]: laHoTro,
+    'GET /api/v1/khach-hang/tai-khoan': () => motTrang(KHACH),
+    [CAP]: () => ok({ maTaiKhoan: 'k1', tenDangNhap: 'khach1', matKhauTam: 'Tam55555' }),
+  })
+  mo('/ho-tro/khach-hang')
+  await screen.findByText('khach1')
+  bam('Đặt lại mật khẩu')
+  const hop = await screen.findByRole('alertdialog')
+  expect(lanGoi.some((l) => l.khoa === CAP)).toBe(false)
+  fireEvent.click(within(hop).getByRole('button', { name: 'Đặt lại mật khẩu' }))
+  expect(await screen.findByText('Tam55555')).toBeInTheDocument()
+})
+
+test('TK-03: tìm không ra thì xóa được bộ lọc', async () => {
+  const lanGoi = giaLap({ [LAM_MOI]: laAdmin })
+  mo('/quan-tri/tai-khoan?tuKhoa=zzz')
+  expect(await screen.findByRole('heading', { name: 'Không có tài khoản nào khớp' })).toBeInTheDocument()
+  bam('Xóa bộ lọc')
+  expect(await screen.findByRole('heading', { name: 'Chưa có tài khoản nào' })).toBeInTheDocument()
+  expect(lanGoi.at(-1)?.url.searchParams.get('tuKhoa')).toBe('')
 })

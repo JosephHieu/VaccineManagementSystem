@@ -25,6 +25,8 @@ src/main/java/vn/tiemchung/
     ├── repository/
     ├── entity/
     ├── dto/
+    │   ├── request/    # NhapLoRequest, XuatKhoRequest
+    │   └── response/   # LoVacXinResponse, PhieuXuatResponse
     └── mapper/
 ```
 
@@ -43,12 +45,16 @@ src/main/java/vn/tiemchung/
 - **Controller:** nhận request, `@Valid`, gọi service, bọc `ApiResponse`. Không có nghiệp vụ, không gọi repository.
 - **Service:** nghiệp vụ và `@Transactional` (đọc thì `readOnly = true`). Nhận và trả DTO, không trả `ApiResponse`.
 - **Repository:** chỉ truy vấn.
-- **Mapper:** chuyển entity và DTO bằng MapStruct, không có nghiệp vu.
+- **Mapper:** chuyển entity và DTO bằng MapStruct, không có nghiệp vụ.
 - Tính năng này gọi tính năng khác qua service, không dùng repository của nhau. Tránh phụ thuộc vòng.
 
 ## Viết code
 
-- DTO là `record`, tách riêng request và response. Không bao giờ trả entity ra API.
+- DTO là `record`. Dữ liệu nhận vào đặt ở `dto/request`, tên kết thúc bằng `Request`;
+  dữ liệu trả ra đặt ở `dto/response`, tên kết thúc bằng `Response`.
+- Không dùng chung một class cho cả request và response. Tạo mới và cập nhật dùng request riêng nếu khác trường.
+- Annotation validate (`@NotBlank`, `@Positive`...) chỉ đặt ở request.
+- Response không chứa mật khẩu, token băm hay trường nội bộ. Không bao giờ trả entity ra API.
 - Inject qua constructor, field `final`. Không dùng `@Autowired` trên field.
 - Trạng thái dùng `enum`, lưu bằng `EnumType.STRING`.
 - Tiền dùng `BigDecimal`. Thời điểm dùng `Instant`, ngày dùng `LocalDate`.
@@ -87,7 +93,6 @@ src/main/java/vn/tiemchung/
 - Endpoint mặc định phải đăng nhập; endpoint công khai khai báo rõ trong `SecurityConfig`.
 - Kiểm tra vai trò bằng `@PreAuthorize`. Kiểm tra quyền sở hữu dữ liệu trong service (QT-09).
 - Lấy mã người dùng từ token, không nhận từ request.
-- Không ghi log mật khẩu, token, CMND hay thông tin bệnh án.
 - Bí mật đọc từ biến môi trường, không có giá trị mặc định trong code.
 
 ## Database
@@ -105,12 +110,6 @@ src/main/java/vn/tiemchung/
 - Mỗi API có test thành công, dữ liệu sai và không đủ quyền.
 - Mỗi quy tắc QT-xx có test bị từ chối, tên test chứa mã đó. QT-01 và QT-03 có thêm test chạy đồng thời.
 - Không xóa hay nới lỏng test để cho qua.
-
-## Trước khi báo xong
-
-1. `./mvnw verify` đạt.
-2. Database đổi thì đã có migration mới.
-3. API đổi thì tài liệu OpenAPI đúng, và đã báo phần frontend cần sửa theo.
 
 ## Môi trường
 
@@ -146,3 +145,9 @@ src/main/java/vn/tiemchung/
 - Mỗi lỗi chỉ ghi một lần, tại `GlobalExceptionHandler`. Không vừa log vừa ném lại.
 - Không ghi mật khẩu, token, CMND, email, số điện thoại, bệnh án. Dùng mã định danh thay thế.
 - dev: log dễ đọc, hiện SQL, ghi thêm vào `logs/app.log`. prod: JSON ra console, mức INFO, không hiện SQL.
+
+## Trước khi báo xong
+
+1. `./mvnw verify` đạt.
+2. Database đổi thì đã có migration mới.
+3. API đổi thì tài liệu OpenAPI đúng, và đã báo phần frontend cần sửa theo.
