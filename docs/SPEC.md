@@ -156,6 +156,8 @@ SMS (dùng email trước), thanh toán trực tuyến, phác đồ tự động
 | Q7  | `HO_TRO` làm được gì với tài khoản khách?                                  | Tạo, xem, đặt lại mật khẩu. Sửa và khóa chỉ Admin                                       |
 | Q8  | Lô được coi là sắp hết hạn từ khi nào?                                     | Khi còn từ 90 ngày trở xuống (duyệt 2026-12-28)                                         |
 | Q9  | Tổng tồn kho có tính lô hết hạn không?                                     | Không, chỉ cộng lô còn hạn; lô hết hạn hiện riêng (duyệt 2026-12-28)                    |
+| Q10 | Giới hạn số lần thử đăng nhập và quên mật khẩu thế nào?                    | Sai 5 lần trong 15 phút thì chặn tên đăng nhập đó 15 phút; đặt lại mật khẩu thì hết chặn. Mỗi email yêu cầu tối đa 3 liên kết mỗi giờ (duyệt 2026-12-28) |
+| Q11 | `HO_TRO` có xem lại được CMND và nơi ở của khách không?                    | Chưa, chờ hồ sơ bệnh nhân ở giai đoạn 3 (duyệt 2026-12-28)                              |
 
 ## 9. Lộ trình
 

@@ -8,7 +8,7 @@ Chạy trong `backend/`. Trên Windows dùng `.\mvnw`.
 
 - Chạy ứng dụng: `./mvnw spring-boot:run`
 - Chạy mọi test: `./mvnw verify`
-- Chạy một test: `./mvnw test -Dtest=LoVacXinServiceTest`
+- Chạy một test: `./mvnw test -Dtest=LoVacXinServiceImplTest`
 
 ## Cấu trúc
 
@@ -21,7 +21,8 @@ src/main/java/vn/tiemchung/
 │   └── security/     # SecurityConfig, JWT
 └── <tính năng>/      # auth, taikhoan, vacxin, kho, benhnhan, lichtiem, tiemchung, hoadon, hotro, dichbenh
     ├── controller/
-    ├── service/
+    ├── service/        # interface: LoVacXinService
+    │   └── impl/       # LoVacXinServiceImpl
     ├── repository/
     ├── entity/
     ├── dto/
@@ -42,8 +43,8 @@ src/main/java/vn/tiemchung/
 
 ## Trách nhiệm từng tầng
 
-- **Controller:** nhận request, `@Valid`, gọi service, bọc `ApiResponse`. Không có nghiệp vụ, không gọi repository.
-- **Service:** nghiệp vụ và `@Transactional` (đọc thì `readOnly = true`). Nhận và trả DTO, không trả `ApiResponse`.
+- **Controller:** nhận request, `@Valid`, gọi service, trả `ResponseEntity<ApiResponse<T>>`. Không có nghiệp vụ, không gọi repository.
+- **Service:** nghiệp vụ và `@Transactional` (đọc thì `readOnly = true`). Nhận và trả DTO, không dùng `ResponseEntity` hay `ApiResponse`.
 - **Repository:** chỉ truy vấn.
 - **Mapper:** chuyển entity và DTO bằng MapStruct, không có nghiệp vụ.
 - Tính năng này gọi tính năng khác qua service, không dùng repository của nhau. Tránh phụ thuộc vòng.
@@ -58,16 +59,20 @@ src/main/java/vn/tiemchung/
 - Inject qua constructor, field `final`. Không dùng `@Autowired` trên field.
 - Trạng thái dùng `enum`, lưu bằng `EnumType.STRING`.
 - Tiền dùng `BigDecimal`. Thời điểm dùng `Instant`, ngày dùng `LocalDate`.
-- Không tạo interface cho service chỉ có một class triển khai.
+- Mỗi service gồm interface ở `service/` và class `...Impl` ở `service/impl/`.
+- Nơi khác chỉ inject interface, không inject `Impl`.
+- `@Service` và `@Transactional` đặt ở `Impl`. Mô tả nghiệp vụ của method viết ở interface.
 - Không thêm thư viện khi chưa hỏi.
 - Comment giải thích lý do, không diễn lại code.
 
 ## API
 
 - URL dạng `/api/v1/lo-vac-xin`: danh từ, kebab-case, không có động từ như `/getLoVacXin`.
-- API trả `ApiResponse<T>`; danh sách trả `ApiResponse<PageResponse<T>>`.
+- Controller luôn trả `ResponseEntity<ApiResponse<T>>`; danh sách trả `ResponseEntity<ApiResponse<PageResponse<T>>>`.
+  Xóa trả `ResponseEntity<Void>` với 204.
   - `ApiResponse`: `success`, `code`, `message`, `data`, `errors[{field, message}]`, `requestId`, `timestamp`. Bỏ trường null.
   - `PageResponse`: `items`, `page` (từ 0), `size`, `totalItems`, `totalPages`.
+- HTTP status đặt bằng `ResponseEntity`, không dùng `@ResponseStatus` và không lặp lại status trong body.
 - Danh sách luôn phân trang, `size` tối đa 100, chỉ cho sắp xếp theo các cột được phép.
 - Dùng đúng HTTP status, không trả 200 kèm `success: false`:
 

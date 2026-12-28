@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router-dom'
+import TaiTrang from '@/components/TaiTrang'
 import TapPhieu from '@/components/TapPhieu'
 import TrangThaiKetNoi from '@/components/TrangThaiKetNoi'
 
@@ -16,7 +17,9 @@ export default function PublicLayout() {
       {/* Chừa chỗ cho hai tờ phía sau lệch lên trên và sang phải */}
       <div className="min-w-0 md:pt-6 md:pr-6">
         <TapPhieu>
-          <Outlet />
+          <TaiTrang>
+            <Outlet />
+          </TaiTrang>
         </TapPhieu>
         <TrangThaiKetNoi />
       </div>

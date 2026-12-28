@@ -8,6 +8,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
@@ -112,6 +113,54 @@ class QuenMatKhauTest extends KiemThuApi {
         verify(mail, after(700).never()).send(any(SimpleMailMessage.class));
         assertThat(t.post("/api/v1/auth/yeu-cau-dat-lai-mat-khau", Map.of("email", nguoi.email())).phanCoDinh())
                 .isEqualTo(la.phanCoDinh());
+    }
+
+    @Test
+    void TK02_yeuCauLanThuTuTrongMotGioBiChanDuEmailCoThatHayKhong() {
+        var nguoi = taoNguoi(VaiTro.KHACH_HANG);
+        yeuCau(nguoi);
+        yeuCau(nguoi);
+        String cuoi = yeuCau(nguoi);
+        clearInvocations(mail);
+        var t = new TrinhDuyet(cong);
+        String duongDan = "/api/v1/auth/yeu-cau-dat-lai-mat-khau";
+        var biChan = t.post(duongDan, Map.of("email", nguoi.email()));
+        assertThat(biChan.ma()).isEqualTo(429);
+        assertThat(biChan.code()).isEqualTo("YEU_CAU_DAT_LAI_QUA_NHIEU");
+
+        var la = Map.of("email", tenMoi() + "@example.com");
+        for (int i = 0; i < 3; i++) {
+            assertThat(t.post(duongDan, la).ma()).isEqualTo(202);
+        }
+        assertThat(t.post(duongDan, la).phanCoDinh()).isEqualTo(biChan.phanCoDinh());
+        verify(mail, after(700).never()).send(any(SimpleMailMessage.class));
+
+        // Lần bị chặn không làm hỏng liên kết đã gửi
+        assertThat(datLai(cuoi, MOI).ma()).isEqualTo(204);
+        choHetGioiHan("DAT_LAI:" + nguoi.email());
+        yeuCau(nguoi);
+    }
+
+    @Test
+    void TK02_datLaiMatKhauThiHetBiChanDangNhap() {
+        var nguoi = taoNguoi(VaiTro.KHACH_HANG);
+        var t = new TrinhDuyet(cong);
+        for (int i = 0; i < 5; i++) {
+            t.dangNhap(nguoi.ten(), "sai-mat-khau");
+        }
+        assertThat(t.dangNhap(nguoi.ten(), MAT_KHAU).ma()).isEqualTo(429);
+        assertThat(datLai(yeuCau(nguoi), MOI).ma()).isEqualTo(204);
+        assertThat(t.dangNhap(nguoi.ten(), MOI).ma()).isEqualTo(201);
+    }
+
+    @Test
+    void TK02_yeuCauThieuEmailBiTuChoi() {
+        var t = new TrinhDuyet(cong);
+        for (var noiDung : List.of(Map.of(), Map.of("email", " "), Map.of("email", "x".repeat(255)))) {
+            var kq = t.post("/api/v1/auth/yeu-cau-dat-lai-mat-khau", noiDung);
+            assertThat(kq.ma()).isEqualTo(400);
+            assertThat(kq.oLoi()).containsExactly("email");
+        }
     }
 
     @Test

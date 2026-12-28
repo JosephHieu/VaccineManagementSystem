@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import vn.tiemchung.auth.dto.PhienMoi;
 import vn.tiemchung.auth.dto.request.DangNhapRequest;
@@ -28,6 +27,7 @@ import vn.tiemchung.auth.service.QuenMatKhauService;
 import vn.tiemchung.common.config.AppProperties;
 import vn.tiemchung.common.dto.ApiResponse;
 import vn.tiemchung.common.security.CurrentUser;
+import vn.tiemchung.common.security.service.GioiHanThuService;
 import vn.tiemchung.taikhoan.service.MatKhauService;
 
 /** TK-01 và TK-02. */
@@ -42,10 +42,12 @@ class AuthController {
     private final PhienService phien;
     private final QuenMatKhauService quenMatKhau;
     private final MatKhauService matKhau;
+    private final GioiHanThuService gioiHan;
     private final AppProperties properties;
 
     /** Đăng nhập. */
     @PostMapping("/phien")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", useReturnTypeSchema = true)
     ResponseEntity<ApiResponse<PhienResponse>> dangNhap(@Valid @RequestBody DangNhapRequest yeuCau,
             @CookieValue(name = COOKIE, required = false) String refreshToken) {
         return kemCookie(HttpStatus.CREATED, phien.dangNhap(yeuCau, refreshToken));
@@ -53,6 +55,7 @@ class AuthController {
 
     /** Đăng xuất. */
     @DeleteMapping("/phien")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "204", useReturnTypeSchema = true)
     ResponseEntity<Void> dangXuat(@CookieValue(name = COOKIE, required = false) String refreshToken) {
         phien.dangXuat(refreshToken);
         return ResponseEntity.noContent()
@@ -61,13 +64,13 @@ class AuthController {
 
     /** Cấp access token mới từ refresh token trong cookie. */
     @PostMapping("/access-token")
-    ApiResponse<PhienResponse> lamMoi(@CookieValue(name = COOKIE, required = false) String refreshToken) {
-        return ApiResponse.ok(phien.lamMoi(refreshToken));
+    ResponseEntity<ApiResponse<PhienResponse>> lamMoi(@CookieValue(name = COOKIE, required = false) String refreshToken) {
+        return ResponseEntity.ok(ApiResponse.ok(phien.lamMoi(refreshToken)));
     }
 
     @GetMapping("/nguoi-dung")
-    ApiResponse<NguoiDungResponse> nguoiDung(@AuthenticationPrincipal CurrentUser user) {
-        return ApiResponse.ok(phien.nguoiDung(user.maTaiKhoan()));
+    ResponseEntity<ApiResponse<NguoiDungResponse>> nguoiDung(@AuthenticationPrincipal CurrentUser user) {
+        return ResponseEntity.ok(ApiResponse.ok(phien.nguoiDung(user.maTaiKhoan())));
     }
 
     @PutMapping("/mat-khau")
@@ -78,17 +81,20 @@ class AuthController {
 
     /** Luôn trả lời như nhau, ngay lập tức, để không lộ email nào có tài khoản. */
     @PostMapping("/yeu-cau-dat-lai-mat-khau")
-    @ResponseStatus(HttpStatus.ACCEPTED)
-    ApiResponse<Void> quenMatKhau(@Valid @RequestBody QuenMatKhauRequest yeuCau) {
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "202", useReturnTypeSchema = true)
+    ResponseEntity<ApiResponse<Void>> quenMatKhau(@Valid @RequestBody QuenMatKhauRequest yeuCau) {
+        gioiHan.demYeuCauDatLai(yeuCau.email());
         quenMatKhau.guiLienKet(yeuCau.email());
-        return ApiResponse.message("Nếu email thuộc một tài khoản đang hoạt động, liên kết sẽ được gửi đến");
+        return ResponseEntity.accepted().body(
+                ApiResponse.message("Nếu email thuộc một tài khoản đang hoạt động, liên kết sẽ được gửi đến"));
     }
 
     /** Đặt lại mật khẩu bằng token trong email. */
     @PostMapping("/mat-khau-moi")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    void datLaiMatKhau(@Valid @RequestBody DatLaiMatKhauRequest yeuCau) {
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "204", useReturnTypeSchema = true)
+    ResponseEntity<Void> datLaiMatKhau(@Valid @RequestBody DatLaiMatKhauRequest yeuCau) {
         matKhau.datLai(yeuCau.token(), yeuCau.matKhauMoi());
+        return ResponseEntity.noContent().build();
     }
 
     private ResponseEntity<ApiResponse<PhienResponse>> kemCookie(HttpStatus status, PhienMoi moi) {

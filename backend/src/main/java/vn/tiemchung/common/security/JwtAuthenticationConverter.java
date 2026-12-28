@@ -12,6 +12,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
 import org.springframework.stereotype.Component;
+import vn.tiemchung.common.security.service.JwtService;
 
 /**
  * Token chỉ cho biết mã tài khoản và phiên bản. Mỗi request đối chiếu với database, nên khóa tài khoản,

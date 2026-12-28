@@ -15,6 +15,10 @@ public enum ErrorCode {
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Hệ thống gặp lỗi. Hãy thử lại sau"),
 
     SAI_THONG_TIN_DANG_NHAP(HttpStatus.UNAUTHORIZED, "Tên đăng nhập hoặc mật khẩu không đúng"),
+    DANG_NHAP_SAI_QUA_NHIEU(HttpStatus.TOO_MANY_REQUESTS,
+            "Đăng nhập sai quá nhiều lần. Hãy thử lại sau 15 phút hoặc đặt lại mật khẩu"),
+    YEU_CAU_DAT_LAI_QUA_NHIEU(HttpStatus.TOO_MANY_REQUESTS,
+            "Email này đã được yêu cầu quá nhiều lần. Hãy dùng liên kết mới nhất trong hộp thư hoặc thử lại sau 1 giờ"),
     PHIEN_HET_HAN(HttpStatus.UNAUTHORIZED, "Phiên đăng nhập đã hết hạn"),
     LIEN_KET_DAT_LAI_KHONG_HOP_LE(HttpStatus.BAD_REQUEST,
             "Liên kết không hợp lệ hoặc đã hết hạn. Hãy yêu cầu liên kết mới"),

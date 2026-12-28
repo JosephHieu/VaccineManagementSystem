@@ -2,6 +2,7 @@ package vn.tiemchung.taikhoan.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Year;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.UUID;
@@ -105,6 +106,43 @@ class TaiKhoanControllerTest extends KiemThuApi {
     }
 
     @Test
+    void TK03_namSinhTu1900DenNamNay() {
+        var admin = dangNhapMoi(VaiTro.ADMIN);
+        var nguoi = taoNguoi(VaiTro.KHO);
+        String goc = "/api/v1/tai-khoan/" + nguoi.ma();
+        int namNay = Year.now().getValue();
+        var yeuCau = thongTin(nguoi.ten(), VaiTro.KHO);
+        for (int dung : new int[] {1900, namNay}) {
+            yeuCau.put("namSinh", dung);
+            assertThat(admin.put(goc, yeuCau).ma()).isEqualTo(200);
+        }
+        for (int sai : new int[] {1899, namNay + 1}) {
+            yeuCau.put("namSinh", sai);
+            assertThat(admin.put(goc, yeuCau).oLoi()).containsExactly("namSinh");
+            var tao = thongTin(tenMoi(), VaiTro.KHO);
+            tao.put("namSinh", sai);
+            var kq = admin.post("/api/v1/tai-khoan", tao);
+            assertThat(kq.ma()).isEqualTo(400);
+            assertThat(kq.oLoi()).containsExactly("namSinh");
+        }
+    }
+
+    @Test
+    void TK03_adminCapMatKhauTamChoNhanVien() {
+        var admin = dangNhapMoi(VaiTro.ADMIN);
+        var nguoi = taoNguoi(VaiTro.KHO);
+        var phienCu = dangNhap(nguoi);
+        var kq = admin.post("/api/v1/tai-khoan/" + nguoi.ma() + "/mat-khau-tam", null);
+        assertThat(kq.ma()).isEqualTo(200);
+        assertThat(phienCu.get("/api/v1/auth/nguoi-dung").ma()).isEqualTo(401);
+        assertThat(new TrinhDuyet(cong).dangNhap(nguoi.ten(), MAT_KHAU).ma()).isEqualTo(401);
+        var dn = new TrinhDuyet(cong).dangNhap(nguoi.ten(), kq.data().get("matKhauTam").asString());
+        assertThat(dn.ma()).isEqualTo(201);
+        assertThat(dn.data().get("nguoiDung").get("phaiDoiMatKhau").asBoolean()).isTrue();
+        assertThat(admin.post("/api/v1/tai-khoan/" + UUID.randomUUID() + "/mat-khau-tam", null).ma()).isEqualTo(404);
+    }
+
+    @Test
     void TK03_doiQuyenKetThucPhienConSuaTenThiKhong() {
         var admin = dangNhapMoi(VaiTro.ADMIN);
         var nguoi = taoNguoi(VaiTro.KHO);
@@ -192,6 +230,47 @@ class TaiKhoanControllerTest extends KiemThuApi {
         var t = dangNhapMoi(vaiTro);
         assertThat(t.get("/api/v1/khach-hang/tai-khoan").ma()).isEqualTo(403);
         assertThat(t.post("/api/v1/khach-hang/tai-khoan", thongTin(tenMoi())).ma()).isEqualTo(403);
+        var khach = taoNguoi(VaiTro.KHACH_HANG);
+        assertThat(t.post("/api/v1/khach-hang/tai-khoan/" + khach.ma() + "/mat-khau-tam", null).ma()).isEqualTo(403);
+        dangNhap(khach);
+    }
+
+    @Test
+    void TK04_duLieuSaiHoacTrungBiTuChoi() {
+        var hoTro = dangNhapMoi(VaiTro.HO_TRO);
+        String goc = "/api/v1/khach-hang/tai-khoan";
+        var sai = thongTin("tên có dấu");
+        sai.put("email", "khong-phai-email");
+        sai.put("hoTen", " ");
+        sai.put("cmnd", "123");
+        var kq = hoTro.post(goc, sai);
+        assertThat(kq.ma()).isEqualTo(400);
+        assertThat(kq.oLoi()).containsExactlyInAnyOrder("tenDangNhap", "email", "hoTen", "cmnd");
+
+        var co = taoNguoi(VaiTro.KHACH_HANG);
+        var trungTen = thongTin(co.ten());
+        trungTen.put("email", tenMoi() + "@example.com");
+        kq = hoTro.post(goc, trungTen);
+        assertThat(kq.ma()).isEqualTo(409);
+        assertThat(kq.oLoi()).containsExactly("tenDangNhap");
+
+        var trungEmail = thongTin(tenMoi());
+        trungEmail.put("email", co.email());
+        kq = hoTro.post(goc, trungEmail);
+        assertThat(kq.ma()).isEqualTo(409);
+        assertThat(kq.oLoi()).containsExactly("email");
+    }
+
+    @Test
+    void TK04_adminCungTaoXemVaDatLaiDuocTaiKhoanKhach() {
+        var admin = dangNhapMoi(VaiTro.ADMIN);
+        String goc = "/api/v1/khach-hang/tai-khoan";
+        String ten = tenMoi();
+        var tao = admin.post(goc, thongTin(ten));
+        assertThat(tao.ma()).isEqualTo(201);
+        assertThat(admin.get(goc + "?tuKhoa=" + ten).data().get("totalItems").asInt()).isEqualTo(1);
+        String ma = tao.data().get("maTaiKhoan").asString();
+        assertThat(admin.post(goc + "/" + ma + "/mat-khau-tam", null).ma()).isEqualTo(200);
     }
 
     @Test

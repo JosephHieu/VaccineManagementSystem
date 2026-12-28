@@ -58,4 +58,20 @@ class KhungDuAnTest {
                 .andExpect(jsonPath("$.paths['/api/v1/tai-khoan'].get").exists())
                 .andExpect(jsonPath("$.paths['/api/v1/auth/phien'].post").exists());
     }
+
+    @Test
+    void openApiGhiDungMaTraVe() throws Exception {
+        String thanCong = "$.paths['%s'].%s.responses['%s']";
+        String kieu = ".content['*/*'].schema['$ref']";
+        mvc.perform(get("/v3/api-docs"))
+                .andExpect(jsonPath((thanCong + kieu).formatted("/api/v1/tai-khoan", "post", 201)).exists())
+                .andExpect(jsonPath((thanCong + kieu).formatted("/api/v1/khach-hang/tai-khoan", "post", 201)).exists())
+                .andExpect(jsonPath((thanCong + kieu).formatted("/api/v1/auth/phien", "post", 201)).exists())
+                .andExpect(jsonPath((thanCong + kieu)
+                        .formatted("/api/v1/auth/yeu-cau-dat-lai-mat-khau", "post", 202)).exists())
+                .andExpect(jsonPath(thanCong.formatted("/api/v1/auth/phien", "delete", 204)).exists())
+                .andExpect(jsonPath(thanCong.formatted("/api/v1/auth/mat-khau-moi", "post", 204)).exists())
+                .andExpect(jsonPath(thanCong.formatted("/api/v1/tai-khoan", "post", 200)).doesNotExist())
+                .andExpect(jsonPath(thanCong.formatted("/api/v1/auth/mat-khau-moi", "post", 200)).doesNotExist());
+    }
 }

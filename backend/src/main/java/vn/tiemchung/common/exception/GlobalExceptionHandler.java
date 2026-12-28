@@ -28,7 +28,8 @@ class GlobalExceptionHandler {
     @ExceptionHandler
     ResponseEntity<ApiResponse<Void>> app(AppException e) {
         ErrorCode ma = e.getErrorCode();
-        if (ma.getStatus() == HttpStatus.CONFLICT || ma == ErrorCode.SAI_THONG_TIN_DANG_NHAP) {
+        if (ma.getStatus() == HttpStatus.CONFLICT || ma.getStatus() == HttpStatus.TOO_MANY_REQUESTS
+                || ma == ErrorCode.SAI_THONG_TIN_DANG_NHAP) {
             log.warn("Từ chối yêu cầu code={}", ma);
         } else {
             log.debug("Từ chối yêu cầu code={}", ma);
