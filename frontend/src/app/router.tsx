@@ -1,20 +1,23 @@
+import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import DangNhapPage from '@/features/auth/pages/DangNhapPage'
-import DatLaiMatKhauPage from '@/features/auth/pages/DatLaiMatKhauPage'
-import DoiMatKhauPage from '@/features/auth/pages/DoiMatKhauPage'
-import QuenMatKhauPage from '@/features/auth/pages/QuenMatKhauPage'
-import DanhSachKhachHangPage from '@/features/taikhoan/pages/DanhSachKhachHangPage'
-import DanhSachTaiKhoanPage from '@/features/taikhoan/pages/DanhSachTaiKhoanPage'
-import SuaTaiKhoanPage from '@/features/taikhoan/pages/SuaTaiKhoanPage'
-import TaoKhachHangPage from '@/features/taikhoan/pages/TaoKhachHangPage'
-import TaoTaiKhoanPage from '@/features/taikhoan/pages/TaoTaiKhoanPage'
 import MainLayout from '@/layouts/MainLayout'
 import PublicLayout from '@/layouts/PublicLayout'
 import { selectNguoiDung } from '@/lib/phienSlice'
 import { trangDau } from '@/lib/vaiTro'
 import { useAppSelector } from './hooks'
 import ProtectedRoute from './ProtectedRoute'
-import TrangChuPage from './TrangChuPage'
+
+// Mỗi trang một file riêng, để khách hàng không phải tải code của khu quản trị
+const DangNhapPage = lazy(() => import('@/features/auth/pages/DangNhapPage'))
+const DatLaiMatKhauPage = lazy(() => import('@/features/auth/pages/DatLaiMatKhauPage'))
+const DoiMatKhauPage = lazy(() => import('@/features/auth/pages/DoiMatKhauPage'))
+const QuenMatKhauPage = lazy(() => import('@/features/auth/pages/QuenMatKhauPage'))
+const DanhSachKhachHangPage = lazy(() => import('@/features/taikhoan/pages/DanhSachKhachHangPage'))
+const DanhSachTaiKhoanPage = lazy(() => import('@/features/taikhoan/pages/DanhSachTaiKhoanPage'))
+const SuaTaiKhoanPage = lazy(() => import('@/features/taikhoan/pages/SuaTaiKhoanPage'))
+const TaoKhachHangPage = lazy(() => import('@/features/taikhoan/pages/TaoKhachHangPage'))
+const TaoTaiKhoanPage = lazy(() => import('@/features/taikhoan/pages/TaoTaiKhoanPage'))
+const TrangChuPage = lazy(() => import('./TrangChuPage'))
 
 function VeTrangDau() {
   const nguoiDung = useAppSelector(selectNguoiDung)

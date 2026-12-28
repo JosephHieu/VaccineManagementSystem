@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from 'react-router-dom'
 import { useAppSelector } from '@/app/hooks'
+import TaiTrang from '@/components/TaiTrang'
 import ThongBaoLoi from '@/components/ThongBaoLoi'
 import { useDangXuatMutation } from '@/features/auth/api'
 import { selectNguoiDung } from '@/lib/phienSlice'
@@ -34,7 +35,9 @@ export default function MainLayout() {
             <ThongBaoLoi loi={error} />
           </div>
         )}
-        <Outlet />
+        <TaiTrang>
+          <Outlet />
+        </TaiTrang>
       </main>
     </div>
   )
