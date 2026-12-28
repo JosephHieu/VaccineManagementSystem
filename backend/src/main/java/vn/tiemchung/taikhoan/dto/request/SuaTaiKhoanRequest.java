@@ -1,8 +1,6 @@
 package vn.tiemchung.taikhoan.dto.request;
 
 import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -18,8 +16,7 @@ public record SuaTaiKhoanRequest(
         @Pattern(regexp = QuyTac.MAU_CMND, message = QuyTac.LOI_CMND) String cmnd,
         @Size(max = 255, message = QuyTac.QUA_DAI) String noiO,
         @Size(max = 2000, message = QuyTac.QUA_DAI) String moTa,
-        @Min(value = 1900, message = QuyTac.LOI_NAM_SINH) @Max(value = 2100, message = QuyTac.LOI_NAM_SINH)
-        Integer namSinh,
+        @NamSinh Integer namSinh,
         @Pattern(regexp = QuyTac.MAU_SDT, message = QuyTac.LOI_SDT) String sdt,
         @NotEmpty(message = QuyTac.LOI_VAI_TRO) Set<@NotNull VaiTro> vaiTro) {
 }
