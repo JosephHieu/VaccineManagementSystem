@@ -33,7 +33,7 @@ export default function DanhSachTaiKhoan(p: Props) {
 
   return (
     <>
-      <DauTrang tieuDe={p.tieuDe}>
+      <DauTrang tieuDe={p.tieuDe} tomTat={data && `${data.totalItems.toLocaleString('vi-VN')} tài khoản`}>
         <Link className={kieuNut()} to={p.duongDanTao}>
           Tạo tài khoản
         </Link>

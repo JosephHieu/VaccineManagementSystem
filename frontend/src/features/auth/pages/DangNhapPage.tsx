@@ -42,6 +42,8 @@ export default function DangNhapPage() {
         <Input
           nhan="Tên đăng nhập"
           autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
           required
           loi={errors.tenDangNhap?.message}
           {...register('tenDangNhap')}

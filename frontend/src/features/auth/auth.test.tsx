@@ -46,7 +46,8 @@ test('TK-01: để trống thì báo ở ô nhập và không gọi máy chủ',
   mo()
   await screen.findByRole('heading', { name: 'Đăng nhập' })
   bam('Đăng nhập')
-  await waitFor(() => expect(screen.getByLabelText(/Mật khẩu/)).toHaveAccessibleDescription('Không được để trống'))
+  await waitFor(() => expect(screen.getByLabelText(/Mật khẩu/)).toHaveAccessibleDescription('Nhập mật khẩu.'))
+  expect(screen.getByLabelText(/Tên đăng nhập/)).toHaveAccessibleDescription('Nhập tên đăng nhập.')
   expect(lanGoi.some((l) => l.khoa === DANG_NHAP)).toBe(false)
 })
 

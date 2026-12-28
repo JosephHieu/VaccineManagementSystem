@@ -3,8 +3,8 @@ import { z } from 'zod'
 const BAT_BUOC = 'Không được để trống'
 
 export const dangNhapSchema = z.object({
-  tenDangNhap: z.string().trim().min(1, BAT_BUOC),
-  matKhau: z.string().min(1, BAT_BUOC),
+  tenDangNhap: z.string().trim().min(1, 'Nhập tên đăng nhập.'),
+  matKhau: z.string().min(1, 'Nhập mật khẩu.'),
 })
 
 export const quenMatKhauSchema = z.object({

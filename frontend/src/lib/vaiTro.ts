@@ -14,7 +14,14 @@ export const TEN_VAI_TRO: Record<VaiTro, string> = {
   KHACH_HANG: 'Khách hàng',
 }
 
-export const MENU: { duongDan: string; nhan: string; bieuTuong: LucideIcon; vaiTro: VaiTro }[] = [
+export interface MucChucNang {
+  duongDan: string
+  nhan: string
+  bieuTuong: LucideIcon
+  vaiTro: VaiTro
+}
+
+export const MENU: MucChucNang[] = [
   { duongDan: '/quan-tri/tai-khoan', nhan: 'Tài khoản', bieuTuong: IdCard, vaiTro: 'ADMIN' },
   { duongDan: '/ho-tro/khach-hang', nhan: 'Khách hàng', bieuTuong: Users, vaiTro: 'HO_TRO' },
 ]

@@ -29,13 +29,19 @@ const TAM = { maTaiKhoan: 'm1', tenDangNhap: 'kho01', matKhauTam: 'Tam23456' }
 
 type NguoiThu = 'KHACH_VANG_LAI' | 'QUAN_TRI' | 'MAT_KHAU_TAM'
 
-async function giaLapApi(page: Page, nguoi: NguoiThu, danhSachLoi = false) {
+async function giaLapApi(page: Page, nguoi: NguoiThu, danhSachLoi = false, matKetNoi = false) {
   await page.route(
     (url) => url.pathname.startsWith('/api/'),
     (route) => {
       const duongDan = new URL(route.request().url()).pathname
       const ok = (data: unknown) => route.fulfill({ json: { success: true, code: 'OK', data, requestId: 'r-thu' } })
-      if (duongDan === '/api/health') return route.fulfill({ json: { status: 'UP' } })
+      if (duongDan === '/api/health')
+        return route.fulfill(matKetNoi ? { status: 503, json: { status: 'DOWN' } } : { json: { status: 'UP' } })
+      if (duongDan.endsWith('/auth/phien'))
+        return route.fulfill({
+          status: 401,
+          json: { success: false, code: 'SAI_THONG_TIN_DANG_NHAP', message: 'Tên đăng nhập hoặc mật khẩu không đúng' },
+        })
       if (duongDan.endsWith('/auth/access-token')) {
         if (nguoi === 'KHACH_VANG_LAI')
           return route.fulfill({ status: 401, json: { success: false, code: 'PHIEN_HET_HAN', message: 'Hết phiên' } })
@@ -68,6 +74,20 @@ async function giaLapApi(page: Page, nguoi: NguoiThu, danhSachLoi = false) {
   )
 }
 
+/** Chưa vai trò nào có đủ chức năng để hiện "Thêm" nên nối thêm vào menu thật. */
+async function themChucNang(page: Page) {
+  await page.route(
+    (url) => url.pathname === '/src/lib/vaiTro.ts',
+    async (route) => {
+      const goc = await route.fetch()
+      const them = ['Tồn kho', 'Hóa đơn', 'Thống kê'].map(
+        (nhan, i) => `MENU.push({ ...MENU[0], nhan: '${nhan}', duongDan: '/thu-${i}' });`,
+      )
+      await route.fulfill({ response: goc, body: `${await goc.text()}\n${them.join('\n')}` })
+    },
+  )
+}
+
 async function kiemTra(page: Page, ten: string) {
   await page.evaluate(() => document.fonts.ready)
   const kq = await page.evaluate(() => ({
@@ -82,7 +102,15 @@ async function kiemTra(page: Page, ten: string) {
   expect(kq).toEqual({ tranNgang: 0, chamNho: [], font: true })
 }
 
-const TRANG: { ten: string; duongDan: string; nguoi: NguoiThu; loi?: boolean; lam?: (page: Page) => Promise<void> }[] =
+const TRANG: {
+  ten: string
+  duongDan: string
+  nguoi: NguoiThu
+  loi?: boolean
+  matKetNoi?: boolean
+  nhieuMenu?: boolean
+  lam?: (page: Page) => Promise<void>
+}[] =
   [
     { ten: 'dang-nhap', duongDan: '/dang-nhap', nguoi: 'KHACH_VANG_LAI' },
     {
@@ -91,7 +119,40 @@ const TRANG: { ten: string; duongDan: string; nguoi: NguoiThu; loi?: boolean; la
       nguoi: 'KHACH_VANG_LAI',
       lam: async (p) => {
         await p.getByRole('button', { name: 'Đăng nhập' }).click()
-        await expect(p.getByText('Không được để trống')).toHaveCount(2)
+        await expect(p.getByText('Nhập tên đăng nhập.')).toBeVisible()
+        await expect(p.getByText('Nhập mật khẩu.')).toBeVisible()
+      },
+    },
+    {
+      ten: 'dang-nhap-sai',
+      duongDan: '/dang-nhap',
+      nguoi: 'KHACH_VANG_LAI',
+      lam: async (p) => {
+        await p.getByLabel('Tên đăng nhập').fill('thu')
+        await p.getByRole('textbox', { name: 'Mật khẩu' }).fill('sai')
+        await p.getByRole('button', { name: 'Đăng nhập' }).click()
+        await expect(p.getByRole('alert')).toContainText('không đúng')
+      },
+    },
+    {
+      ten: 'dang-nhap-mat-ket-noi',
+      duongDan: '/dang-nhap',
+      nguoi: 'KHACH_VANG_LAI',
+      matKetNoi: true,
+      lam: (p) => expect(p.getByText('Mất kết nối')).toBeVisible(),
+    },
+    { ten: 'menu-nhieu-muc', duongDan: '/trang-chu', nguoi: 'QUAN_TRI', nhieuMenu: true },
+    {
+      ten: 'menu-them',
+      duongDan: '/doi-mat-khau',
+      nguoi: 'QUAN_TRI',
+      nhieuMenu: true,
+      lam: async (p) => {
+        const them = p.getByRole('button', { name: 'Thêm' })
+        if ((p.viewportSize()?.width ?? 0) >= 768) return expect(them).toBeHidden()
+        await them.click()
+        await expect(p.getByRole('dialog').getByRole('link', { name: 'Đổi mật khẩu' })).toBeVisible()
+        await p.getByRole('dialog').evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)))
       },
     },
     { ten: 'quen-mat-khau', duongDan: '/quen-mat-khau', nguoi: 'KHACH_VANG_LAI' },
@@ -126,7 +187,7 @@ const TRANG: { ten: string; duongDan: string; nguoi: NguoiThu; loi?: boolean; la
     { ten: 'tao-khach-hang', duongDan: '/ho-tro/khach-hang/moi', nguoi: 'QUAN_TRI' },
   ]
 
-for (const { ten, duongDan, nguoi, loi, lam } of TRANG) {
+for (const { ten, duongDan, nguoi, loi, matKetNoi, nhieuMenu, lam } of TRANG) {
   test(ten, async ({ page }) => {
     const loiConsole: string[] = []
     page.on('pageerror', (e) => loiConsole.push(e.message))
@@ -135,7 +196,8 @@ for (const { ten, duongDan, nguoi, loi, lam } of TRANG) {
       'console',
       (m) => m.type() === 'error' && !m.text().startsWith('Failed to load') && loiConsole.push(m.text()),
     )
-    await giaLapApi(page, nguoi, loi)
+    await giaLapApi(page, nguoi, loi, matKetNoi)
+    if (nhieuMenu) await themChucNang(page)
     for (const co of CO_MAN_HINH) {
       await page.setViewportSize(co)
       // Về trang trắng trước, vì chỉ đổi phần # thì trình duyệt không tải lại

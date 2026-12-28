@@ -47,6 +47,13 @@
 
   --radius-*: initial;
   --shadow-*: initial;
+
+  --animate-truot-len: truot-len 150ms ease-out;
+  @keyframes truot-len {
+    from {
+      transform: translateY(100%);
+    }
+  }
 }
 
 @layer base {
