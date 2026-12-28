@@ -2,7 +2,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { FormProvider, useForm } from 'react-hook-form'
 import { Link, useLocation } from 'react-router-dom'
 import { useAppDispatch } from '@/app/hooks'
-import ThongBaoLoi from '@/components/ThongBaoLoi'
+import Button, { kieuNut } from '@/components/Button'
+import Phieu from '@/components/Phieu'
+import ThongBaoLoi, { KhoiLoi } from '@/components/ThongBaoLoi'
 import { ganLoiVaoForm } from '@/lib/ganLoiVaoForm'
 import { thanhLoiApi } from '@/lib/loiApi'
 import { xoaPhien } from '@/lib/phienSlice'
@@ -22,18 +24,23 @@ export default function DatLaiMatKhauPage() {
 
   if (isSuccess) {
     return (
-      <>
-        <h2>Đã đặt lại mật khẩu</h2>
-        <Link to="/dang-nhap">Đăng nhập bằng mật khẩu mới</Link>
-      </>
+      <Phieu>
+        <h2 className="text-trang text-than">Đã đặt lại mật khẩu</h2>
+        <Link to="/dang-nhap" className={kieuNut({ co: 'lon' })}>
+          Đăng nhập bằng mật khẩu mới
+        </Link>
+      </Phieu>
     )
   }
   if (!token) {
     return (
-      <>
-        <p role="alert">Liên kết không đầy đủ. Hãy mở lại liên kết trong email.</p>
-        <Link to="/quen-mat-khau">Yêu cầu liên kết mới</Link>
-      </>
+      <Phieu>
+        <h2 className="text-trang text-than">Đặt lại mật khẩu</h2>
+        <KhoiLoi>Liên kết không đầy đủ. Hãy mở lại liên kết trong email.</KhoiLoi>
+        <Link to="/quen-mat-khau" className={kieuNut({ co: 'lon' })}>
+          Yêu cầu liên kết mới
+        </Link>
+      </Phieu>
     )
   }
 
@@ -47,11 +54,20 @@ export default function DatLaiMatKhauPage() {
   return (
     <FormProvider {...form}>
       <form onSubmit={(e) => void khiGui(e)} noValidate>
-        <h2>Đặt lại mật khẩu</h2>
-        <ThongBaoLoi loi={error} />
-        <MatKhauMoiFields />
-        <button disabled={isLoading}>Đặt lại mật khẩu</button>
-        <Link to="/quen-mat-khau">Yêu cầu liên kết mới</Link>
+        <Phieu
+          chan={
+            <Link to="/quen-mat-khau" className={kieuNut({ kieu: 'dong', co: 'dong' })}>
+              Yêu cầu liên kết mới
+            </Link>
+          }
+        >
+          <h2 className="text-trang text-than">Đặt lại mật khẩu</h2>
+          <ThongBaoLoi loi={error} />
+          <MatKhauMoiFields />
+          <Button co="lon" disabled={isLoading}>
+            Đặt lại mật khẩu
+          </Button>
+        </Phieu>
       </form>
     </FormProvider>
   )

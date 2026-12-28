@@ -1,7 +1,7 @@
 package vn.tiemchung.auth.mapper;
 
 import org.mapstruct.Mapper;
-import vn.tiemchung.auth.dto.NguoiDungResponse;
+import vn.tiemchung.auth.dto.response.NguoiDungResponse;
 import vn.tiemchung.taikhoan.dto.TaiKhoanDangNhap;
 
 @Mapper

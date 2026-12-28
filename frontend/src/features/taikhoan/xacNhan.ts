@@ -1,9 +1,20 @@
+import type { YeuCauXacNhan } from '@/components/HopXacNhan'
 import type { TaiKhoan } from './types'
 
-export function xacNhanCapMatKhau(t: TaiKhoan) {
-  return window.confirm(`Đặt lại mật khẩu của ${t.tenDangNhap}? Mật khẩu cũ sẽ không dùng được nữa.`)
+export function hoiCapMatKhau(t: TaiKhoan, khiDongY: () => void): YeuCauXacNhan {
+  return {
+    tieuDe: 'Đặt lại mật khẩu?',
+    noiDung: `Mật khẩu cũ của ${t.tenDangNhap} sẽ không dùng được nữa. Hệ thống tạo mật khẩu tạm mới.`,
+    nut: 'Đặt lại mật khẩu',
+    khiDongY,
+  }
 }
 
-export function xacNhanKhoa(t: TaiKhoan) {
-  return window.confirm(`Khóa tài khoản ${t.tenDangNhap}? Người này sẽ bị đăng xuất ngay.`)
+export function hoiKhoa(t: TaiKhoan, khiDongY: () => void): YeuCauXacNhan {
+  return {
+    tieuDe: 'Khóa tài khoản?',
+    noiDung: `${t.tenDangNhap} sẽ bị đăng xuất ngay và không đăng nhập được cho đến khi mở khóa.`,
+    nut: 'Khóa tài khoản',
+    khiDongY,
+  }
 }

@@ -1,4 +1,4 @@
-package vn.tiemchung.taikhoan.dto;
+package vn.tiemchung.taikhoan.dto.response;
 
 import java.util.Set;
 import java.util.UUID;

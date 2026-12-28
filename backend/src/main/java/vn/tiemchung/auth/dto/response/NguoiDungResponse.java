@@ -1,4 +1,4 @@
-package vn.tiemchung.auth.dto;
+package vn.tiemchung.auth.dto.response;
 
 import java.util.Set;
 import java.util.UUID;

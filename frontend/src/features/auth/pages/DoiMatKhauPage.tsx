@@ -2,7 +2,10 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { useAppSelector } from '@/app/hooks'
+import Button from '@/components/Button'
+import DauTrang from '@/components/DauTrang'
 import Input from '@/components/Input'
+import Phieu from '@/components/Phieu'
 import ThongBaoLoi from '@/components/ThongBaoLoi'
 import { ganLoiVaoForm } from '@/lib/ganLoiVaoForm'
 import { thanhLoiApi } from '@/lib/loiApi'
@@ -31,20 +34,21 @@ export default function DoiMatKhauPage() {
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={(e) => void khiGui(e)} className="hep" noValidate>
-        <h1>Đổi mật khẩu</h1>
-        {nguoiDung.phaiDoiMatKhau && <p>Bạn đang dùng mật khẩu tạm. Hãy đặt mật khẩu riêng để tiếp tục.</p>}
-        <ThongBaoLoi loi={error} />
-        <Input
-          nhan={nguoiDung.phaiDoiMatKhau ? 'Mật khẩu tạm' : 'Mật khẩu hiện tại'}
-          type="password"
-          autoComplete="current-password"
-          required
-          loi={form.formState.errors.matKhauHienTai?.message}
-          {...form.register('matKhauHienTai')}
-        />
-        <MatKhauMoiFields />
-        <button disabled={isLoading}>Đổi mật khẩu</button>
+      <form onSubmit={(e) => void khiGui(e)} className="max-w-xl" noValidate>
+        <DauTrang tieuDe="Đổi mật khẩu" />
+        <Phieu chan={<Button disabled={isLoading}>Đổi mật khẩu</Button>}>
+          {nguoiDung.phaiDoiMatKhau && <p>Bạn đang dùng mật khẩu tạm. Hãy đặt mật khẩu riêng để tiếp tục.</p>}
+          <ThongBaoLoi loi={error} />
+          <Input
+            nhan={nguoiDung.phaiDoiMatKhau ? 'Mật khẩu tạm' : 'Mật khẩu hiện tại'}
+            type="password"
+            autoComplete="current-password"
+            required
+            loi={form.formState.errors.matKhauHienTai?.message}
+            {...form.register('matKhauHienTai')}
+          />
+          <MatKhauMoiFields />
+        </Phieu>
       </form>
     </FormProvider>
   )

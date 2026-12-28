@@ -46,7 +46,8 @@ test('TK-01: để trống thì báo ở ô nhập và không gọi máy chủ',
   mo()
   await screen.findByRole('heading', { name: 'Đăng nhập' })
   bam('Đăng nhập')
-  await waitFor(() => expect(screen.getByLabelText(/Mật khẩu/)).toHaveAccessibleDescription('Không được để trống'))
+  await waitFor(() => expect(screen.getByLabelText(/Mật khẩu/)).toHaveAccessibleDescription('Nhập mật khẩu.'))
+  expect(screen.getByLabelText(/Tên đăng nhập/)).toHaveAccessibleDescription('Nhập tên đăng nhập.')
   expect(lanGoi.some((l) => l.khoa === DANG_NHAP)).toBe(false)
 })
 
@@ -105,7 +106,7 @@ test('TK-01: đăng xuất thì xóa phiên và dữ liệu đã tải', async (
     'DELETE /api/v1/auth/phien': () => new Response(null, { status: 204 }),
   })
   const store = mo('/quan-tri/tai-khoan')
-  await screen.findByText('Không có tài khoản nào.')
+  await screen.findByText('Chưa có tài khoản nào')
   bam('Đăng xuất')
   expect(await screen.findByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument()
   expect(store.getState().phien.phien).toBeNull()
@@ -133,4 +134,16 @@ test('TK-02: yêu cầu liên kết đặt lại', async () => {
   bam('Gửi liên kết')
   expect(await screen.findByRole('heading', { name: 'Kiểm tra email' })).toBeInTheDocument()
   expect(lanGoi.find((l) => l.khoa === YEU_CAU)?.noiDung).toEqual({ email: 'thu@example.com' })
+})
+
+test('TK-01: nút hiện mật khẩu không gửi form', async () => {
+  const lanGoi = giaLap({ [LAM_MOI]: CHUA_DANG_NHAP })
+  mo()
+  await screen.findByRole('heading', { name: 'Đăng nhập' })
+  expect(screen.getByLabelText(/Mật khẩu/)).toHaveAttribute('type', 'password')
+  bam('Hiện mật khẩu')
+  expect(screen.getByLabelText(/Mật khẩu/)).toHaveAttribute('type', 'text')
+  bam('Ẩn mật khẩu')
+  expect(screen.getByLabelText(/Mật khẩu/)).toHaveAttribute('type', 'password')
+  expect(lanGoi.some((l) => l.khoa === DANG_NHAP)).toBe(false)
 })

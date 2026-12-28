@@ -1,4 +1,4 @@
-package vn.tiemchung.taikhoan.dto;
+package vn.tiemchung.taikhoan.dto.request;
 
 import jakarta.validation.constraints.NotNull;
 

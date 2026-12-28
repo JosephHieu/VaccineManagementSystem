@@ -55,8 +55,10 @@ Tài liệu API: http://localhost:8080/swagger-ui.html, chỉ có ở profile `d
 
 ```powershell
 cd backend; .\mvnw.cmd verify
-cd frontend; npm run lint; npm run build; npm test
+cd frontend; npm run lint; npm run build; npm test; npm run test:giao-dien
 ```
+
+`test:giao-dien` mở giao diện bằng Microsoft Edge với API giả, không cần backend; ảnh chụp nằm ở `frontend/test-results/anh/`.
 
 ## Profile của backend
 

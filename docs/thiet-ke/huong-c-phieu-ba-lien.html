@@ -1,0 +1,124 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hướng C</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body,h1,h2,h3,p,ul,dl,dd,figure{margin:0}ul{padding:0;list-style:none}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+.an{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+svg{flex:none}.so{font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Thanh xem mẫu: không thuộc thiết kế */
+.mau{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding:4px 16px;background:#fff;color:#333;border-bottom:1px solid #bbb;font:13px/1.4 system-ui,sans-serif}
+.mau a,.mau label{display:inline-flex;align-items:center;min-height:36px;color:#333}.mau a[aria-current]{font-weight:700;text-decoration:none}.mau select{margin-left:6px;height:32px}
+.mau p{flex:1 1 280px}
+#thong-bao{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:12px 18px;background:var(--ink);color:#fff;z-index:50;border-radius:4px}
+/* Hướng C: Phiếu ba liên. Giấy than xanh; màu giấy là trạng thái: hồng hết hạn, vàng sắp hết, trắng bình thường. */
+:root{--than:#1c2f9c;--than-dam:#132172;--hong:#ffc4d2;--vang:#ffe07a;--ink:#141b4d;--mo:#4b5280;--nen:#eceef8;--ke:#c5cae6;--het:#a80f35;--focus:#e0600a}
+body{font:17px/1.5 Barlow,system-ui,sans-serif;color:var(--ink);background:var(--nen)}
+h1,h2,.lon,.hieu,.ben a{font-family:"Barlow Condensed",sans-serif;font-weight:600;line-height:1}
+.chinh,.phu{min-height:46px;padding:0 20px;border-radius:0;border:2px solid var(--than);font-weight:600}.chinh{background:var(--than);color:#fff}.chinh:hover{background:var(--than-dam)}.phu{background:#fff;color:var(--than)}.phu:hover{background:var(--nen)}
+/* Đăng nhập */
+.dn{background:var(--than);min-height:calc(100vh - 45px);padding:28px 16px 40px;color:#fff}.loi-chao .lon{font-size:46px;max-width:8em}.loi-chao p+p{margin-top:12px;max-width:30em}
+.tap{position:relative;margin:44px 0 28px;max-width:440px;color:var(--ink)}.tap:before,.tap:after{content:"";position:absolute;inset:0}.tap:before{background:var(--hong);transform:translate(0,-20px);left:16px;right:16px}.tap:after{background:var(--vang);transform:translate(0,-10px);left:8px;right:8px}
+.form-dn{position:relative;z-index:1;background:#fff;padding:26px 20px 14px;display:grid;gap:18px}.form-dn h1{font-size:44px;color:var(--than)}
+.o label{display:block;font-weight:600}.o input{width:100%;height:52px;border:0;border-bottom:2px solid var(--than);padding:0 12px;background:var(--nen);font-size:19px}.o input[aria-invalid=true]{border-color:var(--het);background:#ffeaf0}.o-mk{position:relative}.o-mk input{padding-right:76px}.o-mk button{position:absolute;right:4px;top:4px;height:44px;min-width:62px;border:0;background:none;font-weight:600;color:var(--than)}
+.form-dn .chinh{height:58px;font-size:20px}.quen{border-top:2px dashed var(--ke);margin:0 -20px;padding:4px 20px 0;min-height:52px;display:flex;align-items:center;color:var(--than)}
+.loi,.loi-chung{color:var(--het);font-weight:600}.loi{margin-top:4px}.loi-chung{background:var(--hong);padding:10px 14px}
+@media(min-width:768px){.dn{display:grid;grid-template-columns:1fr minmax(360px,440px);gap:56px;align-items:center;padding:40px max(40px,calc(50vw - 560px))}.loi-chao .lon{font-size:clamp(64px,8.4vw,120px);line-height:.92}.loi-chao p+p{font-size:20px;margin-top:24px}.tap{margin:20px 24px 0 0}.tap:before{inset:0;transform:translate(24px,-24px)}.tap:after{inset:0;transform:translate(12px,-12px)}.form-dn{padding:32px 28px 14px}.quen{margin:0 -28px;padding-inline:28px}}
+/* Khung */
+.ben{position:fixed;inset:auto 0 0;background:var(--than);z-index:10}.hieu{display:none}.ben ul{display:flex}.ben li{flex:1}.ben a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;color:#fff;text-decoration:none;font-size:17px}.ben a[aria-current]{background:#fff;color:var(--than)}
+main{padding:20px 16px 96px;min-width:0}.dau{display:flex;flex-wrap:wrap;gap:12px 10px;align-items:center;margin-bottom:18px}.dau div{flex:1 1 200px}.dau h1{font-size:44px;color:var(--than)}.dau p{color:var(--mo)}
+.loc{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:20px}.o-loc label{display:block;font-size:15px;color:var(--mo)}.o-loc input,.o-loc select{width:100%;height:46px;border:0;border-bottom:2px solid var(--than);border-radius:0;padding:0 10px;background:#fff}.rong{flex:1}.nut-loc{height:46px;padding:0 14px;border:2px solid var(--than);background:#fff;color:var(--than);font-weight:600}.loc-them{display:none;width:100%;gap:10px}.mo .loc-them{display:grid}
+.tt{padding:40px 20px;background:#fff;display:grid;gap:14px;justify-items:start}.tt h2{font-size:32px}.tt i{height:34px;width:100%;background:var(--nen)}
+.st{display:inline-flex;gap:7px;align-items:center}
+.viec{display:grid;gap:18px;margin-bottom:28px;align-content:start}.phieu{padding:16px 16px 6px}.phieu.het{background:var(--hong)}.phieu.sap{background:var(--vang)}.phieu h2{font-size:28px;display:flex;gap:9px;align-items:center}.phieu li{display:grid;grid-template-columns:92px 1fr;gap:0 12px;padding:12px 0;align-items:center}.phieu li+li{border-top:2px dashed #141b4d66}.phieu .lon{font-size:46px;font-weight:700}.phieu .lon small,.vx .lon small{display:block;font:500 15px/1.2 Barlow,sans-serif}.phieu b{font-weight:600;display:block}
+.phieu .phu{grid-column:2;justify-self:start;margin-top:8px;min-height:44px;background:none;border-color:var(--ink);color:var(--ink)}.phieu .phu:hover{background:#ffffff80}
+.tieu{font-size:28px;margin-bottom:10px}.vx{background:#fff;border-bottom:2px solid var(--nen)}.vx summary{display:grid;grid-template-columns:92px 1fr 20px;gap:12px;padding:12px 16px;align-items:center;cursor:pointer;list-style:none}.vx summary::-webkit-details-marker{display:none}.vx summary:hover{background:#f7f8fd}.vx .lon{font-size:42px;font-weight:700;color:var(--than)}.vx.khong .lon{color:var(--het)}.vx b{font-weight:600;font-size:19px;line-height:1.25;display:block}.nho{color:var(--mo);font-size:15px;line-height:1.35;display:block}.vx summary>svg{transition:transform .15s}.vx[open] summary>svg{transform:rotate(180deg)}
+.cactlo{padding:0 16px 10px;border-top:2px dashed var(--ke)}.cactlo li{display:grid;grid-template-columns:1fr auto auto;gap:0 14px;align-items:center;padding:6px 0;border-bottom:1px solid var(--nen)}.cactlo .nho{grid-column:1;grid-row:2}.cactlo strong{font-weight:600;grid-row:1/3}.cactlo button{grid-row:1/3;grid-column:3;height:44px;min-width:52px;border:0;background:none;color:var(--than);font-weight:600;text-decoration:underline;text-underline-offset:3px}.dau-tt{display:inline-block;padding:0 6px;color:var(--ink);font-size:15px}.dau-tt.het{background:var(--hong)}.dau-tt.sap{background:var(--vang)}
+@media(max-width:767px){.dau button{flex:1}}
+@media(min-width:768px){#trang-tk{display:grid;grid-template-columns:80px 1fr}.ben{position:sticky;inset:0 auto auto;top:0;height:100vh}.ben ul{flex-direction:column;height:100%}.ben li{flex:none}.cuoi{margin-top:auto}.ben a{min-height:68px}main{padding:26px 24px}.nut-loc{display:none}.loc-them{display:flex;width:auto;flex:2;align-items:end}.loc-them .o-loc{flex:1}.viec{grid-template-columns:1fr 1fr;align-items:start}.vx summary{grid-template-columns:92px 1.2fr 1fr 20px}}
+@media(max-width:767px){.vx summary{gap:2px 12px}.phu2{grid-column:2/4}.vx summary>svg{grid-column:3;grid-row:1}}
+@media(min-width:1024px){#trang-tk{grid-template-columns:208px 1fr}.ben{display:flex;flex-direction:column}.hieu{display:block;color:#fff;font-size:30px;padding:26px 20px 28px}.ben a{flex-direction:row;justify-content:flex-start;gap:12px;font-size:23px;padding:0 20px;min-height:54px}main{padding:28px 32px;max-width:1400px}}
+@media(min-width:1200px){.hai{display:grid;grid-template-columns:350px 1fr;gap:28px;align-items:start}.viec{grid-template-columns:1fr}}
+@media(max-width:767px){.dau div{flex-basis:100%}.dau button{flex:1}}
+@media(min-width:768px) and (max-width:1023px){.dn{grid-template-columns:1fr 370px;gap:32px}.loi-chao .lon{font-size:58px}}
+</style></head><body><div class="mau"><p>Bản mẫu hướng C: Phiếu ba liên. Mọi số liệu, độ tuổi và nơi sản xuất đều là dữ liệu giả.</p>
+<a href="#dang-nhap">Đăng nhập</a><a href="#ton-kho">Tồn kho</a>
+<label id="chon-tt">Trạng thái trang<select id="tt-trang"><option value="co">Có dữ liệu</option><option value="tai">Đang tải</option><option value="loi">Lỗi</option><option value="trong">Kho trống</option></select></label></div>
+<div id="trang-dn" class="dn"><div class="loi-chao"><p class="lon">Trung tâm tiêm chủng</p><p>Xem lịch tiêm, đăng ký và tra lại các mũi đã tiêm. Lần đầu đến tiêm, nhân viên tại quầy sẽ tạo tài khoản cho bạn.</p></div><div class="tap"><form id="f-dn" class="form-dn" novalidate>
+<h1>Đăng nhập</h1>
+<p id="loi-chung" class="loi-chung" role="alert" hidden>Tên đăng nhập hoặc mật khẩu không đúng. Kiểm tra lại rồi thử lần nữa.</p>
+<div class="o"><label for="ten">Tên đăng nhập</label><input id="ten" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="loi-ten"><p id="loi-ten" class="loi" hidden>Nhập tên đăng nhập.</p></div>
+<div class="o"><label for="mk">Mật khẩu</label><div class="o-mk"><input id="mk" type="password" autocomplete="current-password" aria-describedby="loi-mk"><button type="button" id="hien" aria-pressed="false">Hiện</button></div><p id="loi-mk" class="loi" hidden>Nhập mật khẩu.</p></div>
+<button class="chinh" type="submit">Đăng nhập</button>
+<a class="quen" href="#quen" data-ngoai>Quên mật khẩu?</a>
+</form></div></div>
+<div id="trang-tk" hidden><nav class="ben" aria-label="Chính"><p class="hieu">Trung tâm tiêm chủng</p><ul>
+<li><a href="#ton-kho" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 3h6v4H9zM8 7h8v3l1 1v10H7V11l1-1zM7 15h10"/></svg><span>Tồn kho</span></a></li>
+<li><a href="#nhap" data-ngoai><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v11M7 10l5 5 5-5M4 17v4h16v-4"/></svg><span>Nhập lô</span></a></li>
+<li><a href="#xuat" data-ngoai><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 15V4M7 8l5-5 5 5M4 17v4h16v-4"/></svg><span>Phiếu xuất</span></a></li>
+<li class="cuoi"><a href="#tk" data-ngoai><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg><span>Tài khoản</span></a></li></ul></nav><main><header class="dau"><div><h1>Tồn kho</h1><p id="tom-tat"></p></div><button class="phu" data-ngoai>Lập phiếu xuất</button><button class="chinh" data-ngoai>Nhập lô</button></header><form class="loc" id="loc" role="search">
+<div class="o-loc rong"><label for="q">Tìm vắc xin hoặc số lô</label><input id="q" type="search" placeholder="Ví dụ: sởi, VGB-2604" autocomplete="off"></div>
+<button type="button" class="nut-loc" id="mo-loc" aria-expanded="false" aria-controls="loc-them">Bộ lọc</button>
+<div class="loc-them" id="loc-them">
+<div class="o-loc"><label for="loai">Loại</label><select id="loai"><option value="">Tất cả</option></select></div>
+<div class="o-loc"><label for="noi">Nơi sản xuất</label><select id="noi"><option value="">Tất cả</option></select></div>
+<div class="o-loc"><label for="tuoi">Tiêm được ở tuổi (tháng)</label><input id="tuoi" type="number" min="0" inputmode="numeric" placeholder="Ví dụ: 18"></div>
+</div></form><div id="noi-dung"></div></main></div>
+<p id="thong-bao" role="status" hidden></p>
+<script>
+function ve(ds,k){const lo=t=>ds.flatMap(v=>v.lo.filter(l=>l.tt===t).map(l=>({...l,ten:v.ten}))).sort((a,b)=>a.con-b.con)
+ const phieu=(t,ten)=>{const x=lo(t);return x.length?`<section class="phieu ${t}"><h2>${HINH[t].replace(/"12"/g,'"20"').replace('0 0 20 20','0 0 12 12')}${ten}</h2><ul>${x.map(l=>`<li><span class="lon so">${so(l.sl)}<small>liều</small></span><div><b>${l.ten}</b><span class="so">Lô ${l.so}<br>${conLai(l.con)}<br>Hạn dùng ${ngay(l.han)}</span></div>${t==='het'?`<button class="phu" data-ngoai aria-label="Lập phiếu hủy lô ${l.so}">Lập phiếu hủy</button>`:''}</li>`).join('')}</ul></section>`:''}
+ const viec=phieu('het','Hết hạn, cần hủy')+phieu('sap','Sắp hết hạn, dùng trước')
+ k.innerHTML=`<div class="${viec?'hai':''}">${viec?`<div class="viec">${viec}</div>`:''}<section><h2 class="tieu">Tất cả vắc xin</h2>${ds.map(v=>{const n=dungDuoc(v);return `<details class="vx ${n?'':'khong'}"><summary><span class="lon so">${so(n)}<small>${n?'liều còn hạn':'hết hàng'}</small></span><span><b>${v.ten}</b><span class="nho">Phòng ${phong(v)}</span></span><span class="nho phu2">${v.loai}, ${v.noi}<br>${doTuoi(v)}</span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></summary><ul class="cactlo">${v.lo.map(l=>`<li><span>${l.so}</span><span class="nho so">Hạn ${ngay(l.han)} <span class="dau-tt ${l.tt}">${conLai(l.con)}</span></span><strong class="so">${so(l.sl)} liều</strong><button data-ngoai aria-label="${viecXuat(l)} lô ${l.so}">${viecXuat(l)}</button></li>`).join('')||'<li>Chưa có lô nào.</li>'}</ul></details>`}).join('')}</section></div>`
+ const d=k.querySelector('.vx');if(d)d.open=true}
+// Dữ liệu giả, chỉ để xem bố cục. Tuổi tính bằng tháng (D3), hạn dùng theo từng lô (D1).
+const HOM_NAY = new Date('2026-12-28T00:00:00Z'), NGUONG_SAP_HET = 90
+const DS = [
+ ['BCG','BCG','Lao','Sống giảm độc lực','Việt Nam',0,12,[['BCG-2605',180,'2027-11-30'],['BCG-2602',40,'2027-02-14']]],
+ ['VGB','Viêm gan B','Viêm gan B','Tái tổ hợp','Việt Nam',0,null,[['VGB-2608',500,'2028-08-31'],['VGB-2604',240,'2027-10-15'],['VGB-2511',35,'2026-11-30']]],
+ ['5IN1','5 trong 1','Bạch hầu, ho gà, uốn ván, viêm gan B, Hib','Phối hợp','Ấn Độ',2,24,[['5N1-2607',320,'2028-04-30'],['5N1-2603',95,'2027-03-10']]],
+ ['MR','Sởi - Rubella','Sởi, rubella','Sống giảm độc lực','Việt Nam',9,120,[['MR-2606',260,'2027-12-20']]],
+ ['UV','Uốn ván','Uốn ván','Giải độc tố','Việt Nam',84,null,[['UV-2609',400,'2028-10-31'],['UV-2601',120,'2027-06-30']]],
+ ['CUM','Cúm mùa','Cúm','Bất hoạt','Pháp',6,null,[['CUM-2609',150,'2027-08-31'],['CUM-2603',60,'2027-01-31']]],
+ ['DAI','Dại','Dại','Bất hoạt','Pháp',0,null,[['DAI-2607',85,'2028-05-31'],['DAI-2512',12,'2026-12-15']]],
+ ['HPV','HPV','Bệnh do vi rút HPV','Tái tổ hợp','Mỹ',108,540,[['HPV-2605',70,'2028-02-28']]],
+ ['VNNB','Viêm não Nhật Bản','Viêm não Nhật Bản','Bất hoạt','Việt Nam',12,180,[]],
+].map(([ma,ten,phong,loai,noi,tu,den,lo])=>({ma,ten,phong,loai,noi,tu,den,lo:lo.map(([so,sl,han])=>{
+  const con=Math.round((new Date(han)-HOM_NAY)/864e5)
+  return {so,sl,han,con,tt:con<0?'het':con<=NGUONG_SAP_HET?'sap':'con'}}).sort((a,b)=>a.con-b.con)}))
+const $=(s,g=document)=>g.querySelector(s), $$=(s,g=document)=>[...g.querySelectorAll(s)]
+const so=n=>n.toLocaleString('vi-VN'), ngay=s=>s.split('-').reverse().join('/')
+const conLai=n=>n<0?`Quá hạn ${-n} ngày`:n<=NGUONG_SAP_HET?`Còn ${n} ngày`:`Còn ${Math.floor(n/30.44)} tháng`
+const thang=n=>n>=24&&n%12===0?`${n/12} tuổi`:`${n} tháng`
+const doTuoi=v=>v.den===null?(v.tu?`Từ ${thang(v.tu)}`:'Mọi lứa tuổi'):v.tu===0?`Đến ${thang(v.den)}`:`${thang(v.tu)} đến ${thang(v.den)}`
+const dungDuoc=v=>v.lo.reduce((t,l)=>t+(l.tt==='het'?0:l.sl),0)
+const phong=v=>v.phong[0].toLowerCase()+v.phong.slice(1), viecXuat=l=>l.tt==='het'?'Hủy':'Xuất'
+const boDau=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase()
+const HINH={con:'<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+ sap:'<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l5.5 10H.5z" fill="currentColor"/></svg>',
+ het:'<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="2.6"/></svg>'}
+let hen; const bao=t=>{const e=$('#thong-bao');e.textContent=t;e.hidden=false;clearTimeout(hen);hen=setTimeout(()=>e.hidden=true,3000)}
+function locDS(){const q=boDau($('#q').value.trim()),l=$('#loai').value,n=$('#noi').value,t=$('#tuoi').value
+ return DS.filter(v=>(!l||v.loai===l)&&(!n||v.noi===n)&&(t===''||(+t>=v.tu&&(v.den===null||+t<=v.den)))&&(!q||boDau([v.ma,v.ten,v.phong,...v.lo.map(x=>x.so)].join(' ')).includes(q)))}
+function capNhat(){const tt=$('#tt-trang').value,ds=locDS(),k=$('#noi-dung')
+ k.setAttribute('aria-busy',tt==='tai');$('#tom-tat').textContent=tt==='co'?`${ds.length} vắc xin, ${so(ds.reduce((t,v)=>t+dungDuoc(v),0))} liều còn hạn`:' '
+ if(tt==='tai')k.innerHTML='<div class="tt"><p role="status">Đang tải tồn kho…</p><i></i><i></i><i></i><i></i></div>'
+ else if(tt==='loi')k.innerHTML='<div class="tt" role="alert"><h2>Không tải được tồn kho</h2><p>Máy chủ gặp lỗi. Thử lại, nếu vẫn lỗi thì báo quản trị viên mã yêu cầu <b>mau-7f3a21</b>.</p><button class="phu" data-dat="co">Thử lại</button></div>'
+ else if(tt==='trong')k.innerHTML='<div class="tt"><h2>Kho chưa có lô nào</h2><p>Nhập lô đầu tiên để bắt đầu theo dõi số liều và hạn dùng.</p><button class="chinh" data-ngoai>Nhập lô</button></div>'
+ else if(!ds.length)k.innerHTML='<div class="tt"><h2>Không có vắc xin nào khớp</h2><p>Thử tên khác hoặc bỏ bớt bộ lọc.</p><button class="phu" data-xoa>Xóa bộ lọc</button></div>'
+ else ve(ds,k)}
+function doiTrang(){const tk=location.hash==='#ton-kho';$('#trang-dn').hidden=tk;$('#trang-tk').hidden=!tk;$('#chon-tt').hidden=!tk
+ document.title=(tk?'Tồn kho':'Đăng nhập')+' - hướng C: Phiếu ba liên';$$('.mau a').forEach(a=>a.toggleAttribute('aria-current',a.hash===(tk?'#ton-kho':'#dang-nhap')));scrollTo(0,0)}
+for(const [id,k] of [['loai','loai'],['noi','noi']])$('#'+id).append(...[...new Set(DS.map(v=>v[k]))].map(x=>new Option(x)))
+$('#loc').addEventListener('input',capNhat);$('#loc').addEventListener('submit',e=>e.preventDefault());$('#tt-trang').addEventListener('change',capNhat)
+$('#mo-loc').onclick=e=>{const m=$('#loc').classList.toggle('mo');e.target.setAttribute('aria-expanded',m)}
+$('#hien').onclick=e=>{const h=$('#mk').type==='password';$('#mk').type=h?'text':'password';e.target.textContent=h?'Ẩn':'Hiện';e.target.setAttribute('aria-pressed',h)}
+$('#f-dn').addEventListener('submit',e=>{e.preventDefault();let loi=null
+ for(const id of ['mk','ten']){const o=$('#'+id),t=!o.value;$('#loi-'+id).hidden=!t;o.setAttribute('aria-invalid',t);if(t)loi=o}
+ const sai=!loi&&$('#mk').value==='sai';$('#loi-chung').hidden=!sai;if(loi)loi.focus();else if(!sai)location.hash='ton-kho'})
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ngoai],[data-dat],[data-xoa]');if(!a)return
+ if(a.matches('[data-ngoai]')){e.preventDefault();bao('Bản mẫu chỉ có trang đăng nhập và tồn kho.')}
+ else if(a.dataset.dat){$('#tt-trang').value=a.dataset.dat;capNhat()}else{$('#loc').reset();capNhat()}})
+addEventListener('hashchange',doiTrang);capNhat();doiTrang()
+</script></body></html>

@@ -1,6 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { FormProvider, useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
+import Button, { kieuNut } from '@/components/Button'
+import DauTrang from '@/components/DauTrang'
+import Phieu from '@/components/Phieu'
 import ThongBaoLoi from '@/components/ThongBaoLoi'
 import { ganLoiVaoForm } from '@/lib/ganLoiVaoForm'
 import { thanhLoiApi } from '@/lib/loiApi'
@@ -27,12 +30,21 @@ export default function TaoKhachHangPage() {
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={(e) => void khiGui(e)} className="hep" noValidate>
-        <h1>Tạo tài khoản khách hàng</h1>
-        <ThongBaoLoi loi={error} />
-        <ThongTinChungFields />
-        <button disabled={isLoading}>Tạo tài khoản</button>
-        <Link to={DANH_SACH}>Hủy</Link>
+      <form onSubmit={(e) => void khiGui(e)} className="max-w-xl" noValidate>
+        <DauTrang tieuDe="Tạo tài khoản khách hàng" />
+        <Phieu
+          chan={
+            <>
+              <Button disabled={isLoading}>Tạo tài khoản</Button>
+              <Link to={DANH_SACH} className={kieuNut({ kieu: 'dong', co: 'dong' })}>
+                Hủy
+              </Link>
+            </>
+          }
+        >
+          <ThongBaoLoi loi={error} />
+          <ThongTinChungFields />
+        </Phieu>
       </form>
     </FormProvider>
   )

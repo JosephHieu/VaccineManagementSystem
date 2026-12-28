@@ -1,4 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom'
+import DangTai from '@/components/DangTai'
 import ThongBaoLoi from '@/components/ThongBaoLoi'
 import { useSuaTaiKhoanMutation, useTaiKhoanQuery } from '../api'
 import TaiKhoanForm from '../components/TaiKhoanForm'
@@ -14,7 +15,7 @@ export default function SuaTaiKhoanPage() {
 
   if (error) return <ThongBaoLoi loi={error} thuLai={() => void refetch()} />
   // Form chỉ đọc giá trị ban đầu một lần, nên chờ dữ liệu mới nhất; khi đang lưu thì không gỡ form ra
-  if (!currentData || (isFetching && !isLoading)) return <p>Đang tải…</p>
+  if (!currentData || (isFetching && !isLoading)) return <DangTai />
   return (
     <TaiKhoanForm
       tieuDe="Sửa tài khoản"

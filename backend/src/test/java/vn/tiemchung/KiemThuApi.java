@@ -17,7 +17,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import vn.tiemchung.common.security.VaiTro;
-import vn.tiemchung.taikhoan.dto.TaoTaiKhoanRequest;
+import vn.tiemchung.taikhoan.dto.request.TaoTaiKhoanRequest;
 import vn.tiemchung.taikhoan.service.MatKhauService;
 import vn.tiemchung.taikhoan.service.TaiKhoanService;
 

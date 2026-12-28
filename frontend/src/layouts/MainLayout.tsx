@@ -1,38 +1,41 @@
-import { Link, Navigate, NavLink, Outlet } from 'react-router-dom'
+import { Navigate, Outlet } from 'react-router-dom'
 import { useAppSelector } from '@/app/hooks'
 import ThongBaoLoi from '@/components/ThongBaoLoi'
 import { useDangXuatMutation } from '@/features/auth/api'
 import { selectNguoiDung } from '@/lib/phienSlice'
 import { MENU } from '@/lib/vaiTro'
+import MenuChinh from './MenuChinh'
 
-/** Trang sau đăng nhập; menu theo vai trò. */
+/** Khung của mọi trang sau đăng nhập; menu theo vai trò. */
 export default function MainLayout() {
   const nguoiDung = useAppSelector(selectNguoiDung)
   const [dangXuat, { isLoading, error }] = useDangXuatMutation()
   if (!nguoiDung) return <Navigate to="/dang-nhap" replace />
 
+  const { phaiDoiMatKhau, vaiTro, hoTen } = nguoiDung
+
   return (
-    <>
-      <header>
-        <strong>Quản lý tiêm chủng</strong>
-        <nav aria-label="Chức năng">
-          {!nguoiDung.phaiDoiMatKhau &&
-            MENU.filter((m) => nguoiDung.vaiTro.includes(m.vaiTro)).map((m) => (
-              <NavLink key={m.duongDan} to={m.duongDan}>
-                {m.nhan}
-              </NavLink>
-            ))}
-        </nav>
-        <span>{nguoiDung.hoTen}</span>
-        {!nguoiDung.phaiDoiMatKhau && <Link to="/doi-mat-khau">Đổi mật khẩu</Link>}
-        <button className="phu" onClick={() => void dangXuat()} disabled={isLoading}>
-          Đăng xuất
-        </button>
+    <div className="md:grid md:min-h-dvh md:grid-cols-[5rem_minmax(0,1fr)] lg:grid-cols-[13rem_minmax(0,1fr)]">
+      <header className="tren-than fixed inset-x-0 bottom-0 z-10 pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:overflow-y-auto md:pb-0">
+        <p className="hidden px-5 py-7 font-tieu-de text-muc-lon font-semibold lg:block">
+          Trung&nbsp;tâm tiêm&nbsp;chủng
+        </p>
+        <MenuChinh
+          chucNang={phaiDoiMatKhau ? [] : MENU.filter((m) => vaiTro.includes(m.vaiTro))}
+          chiDangXuat={phaiDoiMatKhau}
+          dangXuat={() => void dangXuat()}
+          dangXuLy={isLoading}
+        />
       </header>
-      <main>
-        <ThongBaoLoi loi={error} />
+      <main className="w-full max-w-350 px-4 pt-4 pb-28 md:px-6 md:pt-5 md:pb-10 lg:px-8">
+        <p className="mb-3 text-chu-nho wrap-anywhere text-mo">Đang đăng nhập: {hoTen}</p>
+        {error && (
+          <div className="mb-5">
+            <ThongBaoLoi loi={error} />
+          </div>
+        )}
         <Outlet />
       </main>
-    </>
+    </div>
   )
 }

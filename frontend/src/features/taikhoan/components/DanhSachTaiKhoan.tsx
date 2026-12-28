@@ -1,8 +1,12 @@
 import type { ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
+import Button, { kieuNut } from '@/components/Button'
+import DangTai from '@/components/DangTai'
+import DauTrang from '@/components/DauTrang'
 import Input from '@/components/Input'
 import PhanTrang from '@/components/PhanTrang'
+import Phieu from '@/components/Phieu'
 import ThongBaoLoi from '@/components/ThongBaoLoi'
 import type { PageResponse } from '@/lib/pageResponse'
 import type { MatKhauTam, TaiKhoan } from '../types'
@@ -29,24 +33,31 @@ export default function DanhSachTaiKhoan(p: Props) {
 
   return (
     <>
-      <div className="dau-trang">
-        <h1>{p.tieuDe}</h1>
-        <Link className="nut" to={p.duongDanTao}>
+      <DauTrang tieuDe={p.tieuDe} tomTat={data && `${data.totalItems.toLocaleString('vi-VN')} tài khoản`}>
+        <Link className={kieuNut()} to={p.duongDanTao}>
           Tạo tài khoản
         </Link>
-      </div>
-      <form className="tim" role="search" onSubmit={(e) => void khiTim(e)}>
-        <Input nhan="Tìm theo tên đăng nhập, họ tên hoặc email" {...register('tuKhoa')} />
-        <button>Tìm</button>
+      </DauTrang>
+      <form className="mb-5 flex max-w-xl items-end gap-2" role="search" onSubmit={(e) => void khiTim(e)}>
+        <Input
+          kieu="loc"
+          type="search"
+          className="min-w-0 grow"
+          nhan="Tìm theo tên đăng nhập, họ tên hoặc email"
+          {...register('tuKhoa')}
+        />
+        <Button kieu="phu">Tìm</Button>
       </form>
-      <ThongBaoLoi loi={p.loiThaoTac} />
-      {p.matKhauTam && <MatKhauTamNotice ketQua={p.matKhauTam} />}
+      <div className="mb-5 grid gap-3 empty:hidden">
+        <ThongBaoLoi loi={p.loiThaoTac} />
+        {p.matKhauTam && <MatKhauTamNotice ketQua={p.matKhauTam} />}
+      </div>
       {error ? (
         <ThongBaoLoi loi={error} thuLai={() => void refetch()} />
       ) : !data ? (
-        <p>Đang tải…</p>
+        <DangTai />
       ) : data.totalItems === 0 ? (
-        <p>Không có tài khoản nào.</p>
+        <KhongCo tuKhoa={p.loc.boLoc.tuKhoa} xoaLoc={() => p.loc.tim('')} />
       ) : (
         <>
           <TaiKhoanTable items={data.items} hienQuyen={p.hienQuyen} thaoTac={p.thaoTac} />
@@ -54,5 +65,23 @@ export default function DanhSachTaiKhoan(p: Props) {
         </>
       )}
     </>
+  )
+}
+
+function KhongCo({ tuKhoa, xoaLoc }: { tuKhoa: string; xoaLoc: () => void }) {
+  return (
+    <Phieu>
+      <h2 className="text-muc-lon">{tuKhoa ? 'Không có tài khoản nào khớp' : 'Chưa có tài khoản nào'}</h2>
+      {tuKhoa ? (
+        <>
+          <p className="wrap-anywhere">Không tìm thấy “{tuKhoa}”. Thử tên khác hoặc xem lại toàn bộ danh sách.</p>
+          <Button kieu="phu" className="justify-self-start" onClick={xoaLoc}>
+            Xóa bộ lọc
+          </Button>
+        </>
+      ) : (
+        <p>Bấm “Tạo tài khoản” để thêm người đầu tiên.</p>
+      )}
+    </Phieu>
   )
 }
