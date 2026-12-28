@@ -2,13 +2,13 @@ package vn.tiemchung.taikhoan.mapper;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import vn.tiemchung.taikhoan.dto.SuaTaiKhoanRequest;
-import vn.tiemchung.taikhoan.dto.TaiKhoanChiTietResponse;
 import vn.tiemchung.taikhoan.dto.TaiKhoanDangNhap;
-import vn.tiemchung.taikhoan.dto.TaiKhoanResponse;
-import vn.tiemchung.taikhoan.dto.TaoKhachHangRequest;
-import vn.tiemchung.taikhoan.dto.TaoTaiKhoanRequest;
 import vn.tiemchung.taikhoan.dto.ThongTinTaiKhoan;
+import vn.tiemchung.taikhoan.dto.request.SuaTaiKhoanRequest;
+import vn.tiemchung.taikhoan.dto.request.TaoKhachHangRequest;
+import vn.tiemchung.taikhoan.dto.request.TaoTaiKhoanRequest;
+import vn.tiemchung.taikhoan.dto.response.TaiKhoanChiTietResponse;
+import vn.tiemchung.taikhoan.dto.response.TaiKhoanResponse;
 import vn.tiemchung.taikhoan.entity.NhanVien;
 import vn.tiemchung.taikhoan.entity.TaiKhoan;
 

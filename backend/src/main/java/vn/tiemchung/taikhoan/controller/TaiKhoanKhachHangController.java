@@ -19,9 +19,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import vn.tiemchung.common.dto.ApiResponse;
 import vn.tiemchung.common.dto.PageResponse;
-import vn.tiemchung.taikhoan.dto.MatKhauTamResponse;
-import vn.tiemchung.taikhoan.dto.TaiKhoanResponse;
-import vn.tiemchung.taikhoan.dto.TaoKhachHangRequest;
+import vn.tiemchung.taikhoan.dto.request.TaoKhachHangRequest;
+import vn.tiemchung.taikhoan.dto.response.MatKhauTamResponse;
+import vn.tiemchung.taikhoan.dto.response.TaiKhoanResponse;
 import vn.tiemchung.taikhoan.service.TaiKhoanService;
 
 /** TK-04. Chỉ chạm được tài khoản thuần khách hàng. */

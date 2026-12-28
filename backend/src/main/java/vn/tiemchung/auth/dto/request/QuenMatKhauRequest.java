@@ -1,4 +1,4 @@
-package vn.tiemchung.auth.dto;
+package vn.tiemchung.auth.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

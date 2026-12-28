@@ -20,12 +20,12 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import vn.tiemchung.common.dto.ApiResponse;
 import vn.tiemchung.common.dto.PageResponse;
-import vn.tiemchung.taikhoan.dto.DoiTrangThaiRequest;
-import vn.tiemchung.taikhoan.dto.MatKhauTamResponse;
-import vn.tiemchung.taikhoan.dto.SuaTaiKhoanRequest;
-import vn.tiemchung.taikhoan.dto.TaiKhoanChiTietResponse;
-import vn.tiemchung.taikhoan.dto.TaiKhoanResponse;
-import vn.tiemchung.taikhoan.dto.TaoTaiKhoanRequest;
+import vn.tiemchung.taikhoan.dto.request.DoiTrangThaiRequest;
+import vn.tiemchung.taikhoan.dto.request.SuaTaiKhoanRequest;
+import vn.tiemchung.taikhoan.dto.request.TaoTaiKhoanRequest;
+import vn.tiemchung.taikhoan.dto.response.MatKhauTamResponse;
+import vn.tiemchung.taikhoan.dto.response.TaiKhoanChiTietResponse;
+import vn.tiemchung.taikhoan.dto.response.TaiKhoanResponse;
 import vn.tiemchung.taikhoan.service.TaiKhoanService;
 
 /** TK-03 */

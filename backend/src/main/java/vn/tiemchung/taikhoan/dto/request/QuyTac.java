@@ -1,4 +1,4 @@
-package vn.tiemchung.taikhoan.dto;
+package vn.tiemchung.taikhoan.dto.request;
 
 /** Mẫu và thông báo kiểm tra dùng chung cho các request tài khoản. */
 final class QuyTac {
