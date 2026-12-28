@@ -18,7 +18,8 @@ src/main/java/vn/tiemchung/
 │   ├── config/       # cấu hình dùng chung
 │   ├── dto/          # ApiResponse, PageResponse
 │   ├── exception/    # ErrorCode, AppException, GlobalExceptionHandler
-│   └── security/     # SecurityConfig, JWT
+│   ├── security/     # SecurityConfig, JWT
+│   └── util/         # TimKiem (tìm, phân trang), RangBuoc (đổi lỗi ràng buộc thành 409), Chuoi
 └── <tính năng>/      # auth, taikhoan, vacxin, kho, benhnhan, lichtiem, tiemchung, hoadon, hotro, dichbenh
     ├── controller/
     ├── service/        # interface: LoVacXinService
@@ -102,6 +103,7 @@ src/main/java/vn/tiemchung/
 
 ## Database
 
+- Trùng dữ liệu hay còn nơi dùng: để ràng buộc database quyết định, `flush()` rồi đổi lỗi bằng `RangBuoc`. Không kiểm tra trước bằng `exists`.
 - Chỉ đổi cấu trúc bằng migration Flyway mới: `V2__them_lo_vac_xin.sql`. Không sửa migration đã commit.
 - `ddl-auto: validate`, `open-in-view: false`.
 - Đặt ràng buộc ở database: `NOT NULL`, `UNIQUE`, khóa ngoại, `CHECK`. Tạo index cho khóa ngoại.

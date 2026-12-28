@@ -2,15 +2,15 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Button, { kieuNut } from '@/components/Button'
 import HopXacNhan, { type YeuCauXacNhan } from '@/components/HopXacNhan'
+import { useBoLoc } from '@/hooks/useBoLoc'
 import { useCapMatKhauTamMutation, useDanhSachTaiKhoanQuery, useDoiTrangThaiMutation } from '../api'
 import DanhSachTaiKhoan from '../components/DanhSachTaiKhoan'
 import type { TaiKhoan } from '../types'
-import { useBoLocTaiKhoan } from '../useBoLocTaiKhoan'
 import { hoiCapMatKhau, hoiKhoa } from '../xacNhan'
 
 /** TK-03 */
 export default function DanhSachTaiKhoanPage() {
-  const loc = useBoLocTaiKhoan()
+  const loc = useBoLoc('tuKhoa')
   const ketQua = useDanhSachTaiKhoanQuery(loc.boLoc, { refetchOnMountOrArgChange: true })
   const [yeuCau, setYeuCau] = useState<YeuCauXacNhan | null>(null)
   const [capMatKhau, cap] = useCapMatKhauTamMutation()

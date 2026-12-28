@@ -1,9 +1,8 @@
 import { z } from 'zod'
+import { BAT_BUOC, QUA_DAI } from '@/lib/quyTac'
 import { CAC_VAI_TRO } from '@/lib/vaiTro'
 
 // Cùng quy tắc với QuyTac.java ở backend
-const BAT_BUOC = 'Không được để trống'
-const QUA_DAI = 'Nội dung quá dài'
 const LOI_NAM_SINH = 'Năm sinh chưa đúng'
 
 export const khachHangSchema = z.object({

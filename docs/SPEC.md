@@ -55,7 +55,7 @@ Một tài khoản có thể có nhiều quyền [DB].
 
 ### 3.5 Khách hàng
 
-- **KH-01** Xem và tìm vắc xin theo mã, tên, bệnh phòng ngừa. [SRS]
+- **KH-01** Xem và tìm vắc xin theo mã, tên, bệnh phòng ngừa. Tìm được khi gõ không dấu; không hiện vắc xin đã ngừng sử dụng. [SRS, ĐX]
 - **KH-02** Xem lịch tiêm và đăng ký, có bước xác nhận; gửi email khi thành công. [SRS]
 - **KH-03** Xem, sửa hồ sơ cá nhân; xem lịch sử tiêm. [SRS]
 - **KH-04** Gửi phản hồi sau tiêm: vắc xin, thời gian, địa điểm, nhân viên phụ trách, triệu chứng. [SRS]
@@ -120,7 +120,7 @@ Dùng `db-schema.svg` (20 bảng) làm gốc. So với ảnh dbdiagram (18 bản
 | --- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | D1  | `HanSuDung` nằm ở `VACXIN`, trong khi mỗi lô có hạn riêng                  | Chuyển sang `LOVACXIN`                                                                        |
 | D2  | `CHITIET_DK_TIEM` chỉ có `MaLo`. Lúc kê đơn mới biết vắc xin, chưa biết lô | Thêm `MaVacXin` bắt buộc; `MaLo` để trống đến khi tiêm                                        |
-| D3  | `DoTuoiTiemChung` là chữ, không kiểm tra tự động được                      | Thêm `TuoiToiThieuThang`, `TuoiToiDaThang`; giữ cột chữ để hiển thị                           |
+| D3  | `DoTuoiTiemChung` là chữ, không kiểm tra tự động được                      | Thêm `TuoiToiThieuThang`, `TuoiToiDaThang`; giữ cột chữ để hiển thị. Tính cả hai đầu theo tháng tròn; tối đa để trống là không giới hạn |
 | D4  | Không phân biệt được phản hồi thường và cấp cao                            | Thêm `PHANHOI.CapCao` (boolean)                                                               |
 | D5  | `MaHoaDon` có ở cả `HOSOBENHAN` và `CHITIET_DK_TIEM`                       | Chỉ giữ ở `CHITIET_DK_TIEM`                                                                   |
 | D6  | Không lưu giá tại thời điểm bán                                            | Thêm `CHITIET_DK_TIEM.DonGia`                                                                 |
@@ -128,6 +128,7 @@ Dùng `db-schema.svg` (20 bảng) làm gốc. So với ảnh dbdiagram (18 bản
 | D8  | Màn hình dịch bệnh có cột vắc xin phòng bệnh, schema không có              | Thêm `DICHBENH.MaVacXin`, cho phép trống                                                      |
 | D9  | Nhiều cột quan trọng cho phép trống; `TenDangNhap` chưa rõ có unique       | Thêm `NOT NULL`, `UNIQUE`, `CHECK (so_luong >= 0)`                                            |
 | D10 | Không có bảng phác đồ: số mũi, khoảng cách giữa các mũi                    | Bản đầu: nhân viên y tế tự nhập ngày tiêm tiếp theo như SRS. Phác đồ tự động để giai đoạn sau |
+| D11 | `VACXIN` chưa có mã ngắn, trạng thái (Q12, Q13)                            | Thêm `MaHienThi` (duy nhất), `TrangThai`, `NgayTao`, `NgayCapNhat`; tên và hàm lượng không trùng cả đôi |
 
 ## 6. Yêu cầu phi chức năng
 
@@ -158,6 +159,10 @@ SMS (dùng email trước), thanh toán trực tuyến, phác đồ tự động
 | Q9  | Tổng tồn kho có tính lô hết hạn không?                                     | Không, chỉ cộng lô còn hạn; lô hết hạn hiện riêng (duyệt 2026-12-28)                    |
 | Q10 | Giới hạn số lần thử đăng nhập và quên mật khẩu thế nào?                    | Sai 5 lần trong 15 phút thì chặn tên đăng nhập đó 15 phút; đặt lại mật khẩu thì hết chặn. Mỗi email yêu cầu tối đa 3 liên kết mỗi giờ (duyệt 2026-12-28) |
 | Q11 | `HO_TRO` có xem lại được CMND và nơi ở của khách không?                    | Chưa, chờ hồ sơ bệnh nhân ở giai đoạn 3 (duyệt 2026-12-28)                              |
+| Q12 | Khách tìm vắc xin theo mã nào, vì `MaVacXin` là UUID?                      | Mã hiển thị do hệ thống sinh, dạng `VX-0001`, không sửa được (duyệt 2026-12-28)         |
+| Q13 | "Xóa" vắc xin và loại vắc xin hoạt động thế nào?                           | Vắc xin chỉ ngừng sử dụng, bật lại được. Loại xóa thật khi chưa có vắc xin nào thuộc loại đó (duyệt 2026-12-28) |
+| Q14 | Ai được tra cứu vắc xin (KH-01)?                                           | Mọi người đã đăng nhập; menu chỉ hiện với `KHACH_HANG`, `HO_TRO`, `Y_TE` (duyệt 2026-12-28) |
+| Q15 | Giá vắc xin có được để trống không?                                        | Không. Từ 0 trở lên, số đồng nguyên; 0 là miễn phí (duyệt 2026-12-28)                   |
 
 ## 9. Lộ trình
 
@@ -166,6 +171,7 @@ Mỗi giai đoạn gồm migration, API, giao diện và test.
 - [x] **0. Khung dự án:** backend, frontend, PostgreSQL bằng Docker Compose, migration đầu tiên
 - [x] **1. Tài khoản:** TK-01 đến TK-04
 - [ ] **2. Danh mục và kho:** TC-01, KHO-01 đến KHO-03, KH-01
+  - Đã xong TC-01, KH-01. Còn lại phần kho; `HanSuDung` (D1) tạo cùng bảng `LOVACXIN`.
 - [ ] **3. Bệnh nhân:** YT-01, YT-02, KH-03
 - [ ] **4. Lịch và đăng ký:** LT-01, LT-02, KH-02
 - [ ] **5. Tiêm và kê đơn:** YT-03, YT-04

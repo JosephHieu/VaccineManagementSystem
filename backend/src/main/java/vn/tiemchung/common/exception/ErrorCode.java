@@ -30,7 +30,16 @@ public enum ErrorCode {
     TAI_KHOAN_KHONG_TON_TAI(HttpStatus.NOT_FOUND, "Không tìm thấy tài khoản"),
     TEN_DANG_NHAP_DA_DUNG(HttpStatus.CONFLICT, "Tên đăng nhập đã được sử dụng"),
     EMAIL_DA_DUNG(HttpStatus.CONFLICT, "Email đã được sử dụng"),
-    PHAI_CON_QUAN_TRI_VIEN(HttpStatus.CONFLICT, "Phải còn ít nhất một quản trị viên đang hoạt động");
+    PHAI_CON_QUAN_TRI_VIEN(HttpStatus.CONFLICT, "Phải còn ít nhất một quản trị viên đang hoạt động"),
+
+    VAC_XIN_KHONG_TON_TAI(HttpStatus.NOT_FOUND, "Không tìm thấy vắc xin"),
+    VAC_XIN_DA_CO(HttpStatus.CONFLICT, "Đã có vắc xin cùng tên và hàm lượng"),
+    TUOI_TOI_DA_CHUA_DUNG(HttpStatus.BAD_REQUEST, "Tuổi tối đa không được nhỏ hơn tuổi tối thiểu"),
+    LOAI_VAC_XIN_KHONG_TON_TAI(HttpStatus.NOT_FOUND, "Không tìm thấy loại vắc xin"),
+    LOAI_VAC_XIN_CHUA_DUNG(HttpStatus.BAD_REQUEST, "Loại vắc xin này không còn. Hãy chọn loại khác"),
+    TEN_LOAI_VAC_XIN_DA_DUNG(HttpStatus.CONFLICT, "Đã có loại vắc xin tên này"),
+    LOAI_VAC_XIN_DANG_DUNG(HttpStatus.CONFLICT,
+            "Loại này đang có vắc xin nên không xóa được. Hãy chuyển các vắc xin đó sang loại khác trước");
 
     private final HttpStatus status;
     private final String message;

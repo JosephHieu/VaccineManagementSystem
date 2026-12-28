@@ -7,9 +7,7 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +16,9 @@ import vn.tiemchung.common.exception.AppException;
 import vn.tiemchung.common.exception.ErrorCode;
 import vn.tiemchung.common.security.VaiTro;
 import vn.tiemchung.common.security.service.GioiHanThuService;
+import vn.tiemchung.common.util.Chuoi;
+import vn.tiemchung.common.util.RangBuoc;
+import vn.tiemchung.common.util.TimKiem;
 import vn.tiemchung.taikhoan.dto.ThongTinTaiKhoan;
 import vn.tiemchung.taikhoan.dto.request.SuaTaiKhoanRequest;
 import vn.tiemchung.taikhoan.dto.request.TaoKhachHangRequest;
@@ -64,15 +65,8 @@ class TaiKhoanServiceImpl implements TaiKhoanService {
     }
 
     private PageResponse<TaiKhoanResponse> tim(String tuKhoa, Pageable trang, boolean chiKhachHang) {
-        if (!trang.getSort().stream().allMatch(o -> COT_SAP_XEP.contains(o.getProperty()))) {
-            throw new AppException(ErrorCode.VALIDATION_ERROR, "sort");
-        }
-        String thoat = tuKhoa.strip().toLowerCase(Locale.ROOT)
-                .replace("!", "!!").replace("%", "!%").replace("_", "!_");
-        // Thêm khóa chính để thứ tự luôn cố định, không lặp hay sót dòng giữa các trang
-        var sapXep = trang.getSort().and(Sort.by("maTaiKhoan"));
         return PageResponse.from(taiKhoan
-                .tim("%" + thoat + "%", chiKhachHang, PageRequest.of(trang.getPageNumber(), trang.getPageSize(), sapXep))
+                .tim(TimKiem.mauChua(tuKhoa), chiKhachHang, TimKiem.trang(trang, COT_SAP_XEP, "maTaiKhoan"))
                 .map(mapper::toResponse));
     }
 
@@ -152,11 +146,10 @@ class TaiKhoanServiceImpl implements TaiKhoanService {
         try {
             taiKhoan.flush();
         } catch (DataIntegrityViolationException e) {
-            String chiTiet = String.valueOf(e.getMostSpecificCause().getMessage());
-            if (chiTiet.contains("uq_tai_khoan_ten_dang_nhap")) {
+            if (RangBuoc.biViPham(e, "uq_tai_khoan_ten_dang_nhap")) {
                 throw new AppException(ErrorCode.TEN_DANG_NHAP_DA_DUNG, "tenDangNhap");
             }
-            if (chiTiet.contains("uq_tai_khoan_email")) {
+            if (RangBuoc.biViPham(e, "uq_tai_khoan_email")) {
                 throw new AppException(ErrorCode.EMAIL_DA_DUNG, "email");
             }
             throw e;
@@ -217,8 +210,8 @@ class TaiKhoanServiceImpl implements TaiKhoanService {
     }
 
     private static void ganThongTin(TaiKhoan t, ThongTinTaiKhoan i) {
-        t.capNhatThongTin(i.hoTen().strip(), chuanHoa(i.email()), boTrong(i.cmnd()), boTrong(i.noiO()),
-                boTrong(i.moTa()));
+        t.capNhatThongTin(i.hoTen().strip(), chuanHoa(i.email()), Chuoi.boTrong(i.cmnd()), Chuoi.boTrong(i.noiO()),
+                Chuoi.boTrong(i.moTa()));
     }
 
     /** Có quyền nhân viên thì có hồ sơ nhân viên; mất quyền vẫn giữ hồ sơ để không mất lịch sử. */
@@ -228,16 +221,12 @@ class TaiKhoanServiceImpl implements TaiKhoanService {
             return;
         }
         NhanVien nv = hoSo.orElseGet(() -> new NhanVien(t.getMaTaiKhoan()));
-        nv.capNhat(t.getHoTen(), i.namSinh(), boTrong(i.sdt()));
+        nv.capNhat(t.getHoTen(), i.namSinh(), Chuoi.boTrong(i.sdt()));
         nhanVien.save(nv);
     }
 
     static String chuanHoa(String s) {
         return s.strip().toLowerCase(Locale.ROOT);
-    }
-
-    private static String boTrong(String s) {
-        return s == null || s.isBlank() ? null : s.strip();
     }
 
     private static AppException khongTimThay() {

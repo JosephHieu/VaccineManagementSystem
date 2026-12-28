@@ -2,6 +2,7 @@ import { Navigate, Outlet } from 'react-router-dom'
 import { useAppSelector } from '@/app/hooks'
 import TaiTrang from '@/components/TaiTrang'
 import ThongBaoLoi from '@/components/ThongBaoLoi'
+import ThongBaoNgan from '@/components/ThongBaoNgan'
 import { useDangXuatMutation } from '@/features/auth/api'
 import { selectNguoiDung } from '@/lib/phienSlice'
 import { MENU } from '@/lib/vaiTro'
@@ -22,7 +23,7 @@ export default function MainLayout() {
           Trung&nbsp;tâm tiêm&nbsp;chủng
         </p>
         <MenuChinh
-          chucNang={phaiDoiMatKhau ? [] : MENU.filter((m) => vaiTro.includes(m.vaiTro))}
+          chucNang={phaiDoiMatKhau ? [] : MENU.filter((m) => m.vaiTro.some((v) => vaiTro.includes(v)))}
           chiDangXuat={phaiDoiMatKhau}
           dangXuat={() => void dangXuat()}
           dangXuLy={isLoading}
@@ -39,6 +40,7 @@ export default function MainLayout() {
           <Outlet />
         </TaiTrang>
       </main>
+      <ThongBaoNgan />
     </div>
   )
 }

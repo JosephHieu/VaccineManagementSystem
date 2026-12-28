@@ -1,6 +1,7 @@
 import { AlertDialog } from 'radix-ui'
-import { useRef } from 'react'
+import { useTraFocus } from '@/hooks/useTraFocus'
 import { kieuNut } from './Button'
+import { kieuChanHop, kieuHop, kieuNenHop } from './HopThoai'
 
 export interface YeuCauXacNhan {
   tieuDe: string
@@ -12,25 +13,15 @@ export interface YeuCauXacNhan {
 
 /** Hỏi lại trước thao tác khó hoàn tác. Hộp mở khi có `yeuCau`. */
 export default function HopXacNhan({ yeuCau, onDong }: { yeuCau: YeuCauXacNhan | null; onDong: () => void }) {
-  const nutDaMo = useRef<Element | null>(null)
+  const traFocus = useTraFocus()
   return (
     <AlertDialog.Root open={yeuCau !== null} onOpenChange={(mo) => !mo && onDong()}>
       <AlertDialog.Portal>
-        <AlertDialog.Overlay className="fixed inset-0 z-20 bg-muc/45" />
-        <AlertDialog.Content
-          className="fixed inset-x-0 bottom-0 z-30 max-h-dvh overflow-y-auto bg-giay p-5 md:inset-x-auto md:top-1/2 md:bottom-auto md:left-1/2 md:w-md md:-translate-1/2 md:p-7"
-          // Hộp không có nút mở cố định nên tự trả focus về nút vừa bấm
-          onOpenAutoFocus={() => {
-            nutDaMo.current = document.activeElement
-          }}
-          onCloseAutoFocus={(e) => {
-            e.preventDefault()
-            if (nutDaMo.current instanceof HTMLElement) nutDaMo.current.focus()
-          }}
-        >
+        <AlertDialog.Overlay className={kieuNenHop} />
+        <AlertDialog.Content className={kieuHop} {...traFocus}>
           <AlertDialog.Title className="text-muc-lon">{yeuCau?.tieuDe}</AlertDialog.Title>
           <AlertDialog.Description className="mt-3 wrap-anywhere">{yeuCau?.noiDung}</AlertDialog.Description>
-          <div className="mt-5 flex flex-wrap gap-3 border-t-2 border-dashed border-ke pt-5 *:flex-1">
+          <div className={kieuChanHop}>
             <AlertDialog.Cancel className={kieuNut({ kieu: 'phu' })}>Không</AlertDialog.Cancel>
             <AlertDialog.Action className={kieuNut()} onClick={yeuCau?.khiDongY}>
               {yeuCau?.nut}

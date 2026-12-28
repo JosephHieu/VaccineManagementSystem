@@ -1,15 +1,15 @@
 import { useState } from 'react'
 import Button from '@/components/Button'
 import HopXacNhan, { type YeuCauXacNhan } from '@/components/HopXacNhan'
+import { useBoLoc } from '@/hooks/useBoLoc'
 import { useCapMatKhauTamChoKhachMutation, useDanhSachKhachHangQuery } from '../api'
 import DanhSachTaiKhoan from '../components/DanhSachTaiKhoan'
 import type { TaiKhoan } from '../types'
-import { useBoLocTaiKhoan } from '../useBoLocTaiKhoan'
 import { hoiCapMatKhau } from '../xacNhan'
 
 /** TK-04: xem, tạo và đặt lại mật khẩu. Sửa và khóa chỉ dành cho Admin. */
 export default function DanhSachKhachHangPage() {
-  const loc = useBoLocTaiKhoan()
+  const loc = useBoLoc('tuKhoa')
   const ketQua = useDanhSachKhachHangQuery(loc.boLoc, { refetchOnMountOrArgChange: true })
   const [yeuCau, setYeuCau] = useState<YeuCauXacNhan | null>(null)
   const [capMatKhau, cap] = useCapMatKhauTamChoKhachMutation()

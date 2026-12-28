@@ -16,7 +16,8 @@ test.each<[VaiTro[], string]>([
   [['ADMIN'], 'Tài khoản'],
   [['HO_TRO'], 'Tài khoản khách hàng'],
   [['KHO'], 'Xin chào, Người Thử'],
-  [['KHACH_HANG'], 'Xin chào, Người Thử'],
+  [['TAI_CHINH'], 'Vắc xin'],
+  [['KHACH_HANG'], 'Tra cứu vắc xin'],
 ])('TK-01: %s đăng nhập thì đến trang "%s"', async (vaiTro, tieuDe) => {
   const lanGoi = giaLap({ [LAM_MOI]: CHUA_DANG_NHAP, [DANG_NHAP]: () => phien(nguoi(vaiTro)) })
   mo()

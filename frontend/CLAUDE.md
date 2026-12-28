@@ -95,6 +95,7 @@ Dùng Redux Toolkit. Chọn nơi lưu theo loại dữ liệu:
 - Thao tác khó hoàn tác (hủy lịch, xuất kho, khóa tài khoản) phải có bước xác nhận.
 - Mọi ô nhập có `label`, dùng được bằng bàn phím, không chỉ dùng màu để báo trạng thái.
 - Dùng tốt từ 1024px; các trang của khách hàng dùng tốt cả trên điện thoại.
+- Trang danh sách: `useBoLoc` (bộ lọc trên URL), `OTimKiem`, `DanhSachTrang` (đủ bốn trạng thái và phân trang). Làm xong một việc thì `dispatch(baoXong('...'))`.
 - Dùng lại component trong `components/` trước khi tạo mới. Chỉ dùng một cách viết CSS trong cả dự án.
 - Ngày hiện `dd/MM/yyyy`, tiền hiện `1.500.000 ₫`, qua hàm trong `lib/`.
 

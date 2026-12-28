@@ -32,6 +32,15 @@ export const LAM_MOI = 'POST /api/v1/auth/access-token'
 export const CHUA_DANG_NHAP: XuLy = () => loi(401, 'PHIEN_HET_HAN', 'Phiên đăng nhập đã hết hạn')
 export const TRANG_RONG = { items: [], page: 0, size: 20, totalItems: 0, totalPages: 0 }
 
+/** Danh sách không giả lập riêng thì trống. */
+const DANH_SACH_RONG = [
+  'GET /api/v1/tai-khoan',
+  'GET /api/v1/khach-hang/tai-khoan',
+  'GET /api/v1/vac-xin',
+  'GET /api/v1/quan-ly/vac-xin',
+  'GET /api/v1/loai-vac-xin',
+]
+
 /** Trả lời theo "PHƯƠNG THỨC /đường-dẫn"; ghi lại mọi lần gọi. */
 export function giaLap(cac: Record<string, XuLy>): LanGoi[] {
   const lanGoi: LanGoi[] = []
@@ -49,7 +58,7 @@ export function giaLap(cac: Record<string, XuLy>): LanGoi[] {
     const xuLy = cac[lan.khoa]
     if (xuLy) return xuLy(lan)
     if (lan.khoa === 'GET /api/health') return Response.json({ status: 'UP' })
-    if (lan.khoa === 'GET /api/v1/tai-khoan' || lan.khoa === 'GET /api/v1/khach-hang/tai-khoan') return ok(TRANG_RONG)
+    if (DANH_SACH_RONG.includes(lan.khoa)) return ok(TRANG_RONG)
     throw new Error(`Chưa giả lập ${lan.khoa}`)
   }
   vi.stubGlobal('fetch', goi)

@@ -1,4 +1,4 @@
-import { IdCard, Users, type LucideIcon } from 'lucide-react'
+import { IdCard, Search, Syringe, Users, type LucideIcon } from 'lucide-react'
 
 /** Theo thứ tự ở mục 2 của SPEC. */
 export const CAC_VAI_TRO = ['ADMIN', 'KHO', 'TAI_CHINH', 'HO_TRO', 'Y_TE', 'KHACH_HANG'] as const
@@ -18,16 +18,19 @@ export interface MucChucNang {
   duongDan: string
   nhan: string
   bieuTuong: LucideIcon
-  vaiTro: VaiTro
+  /** Hiện với người có một trong các vai trò này. */
+  vaiTro: VaiTro[]
 }
 
 export const MENU: MucChucNang[] = [
-  { duongDan: '/quan-tri/tai-khoan', nhan: 'Tài khoản', bieuTuong: IdCard, vaiTro: 'ADMIN' },
-  { duongDan: '/ho-tro/khach-hang', nhan: 'Khách hàng', bieuTuong: Users, vaiTro: 'HO_TRO' },
+  { duongDan: '/quan-tri/tai-khoan', nhan: 'Tài khoản', bieuTuong: IdCard, vaiTro: ['ADMIN'] },
+  { duongDan: '/ho-tro/khach-hang', nhan: 'Khách hàng', bieuTuong: Users, vaiTro: ['HO_TRO'] },
+  { duongDan: '/tai-chinh/vac-xin', nhan: 'Vắc xin', bieuTuong: Syringe, vaiTro: ['TAI_CHINH', 'ADMIN'] },
+  { duongDan: '/vac-xin', nhan: 'Tra cứu vắc xin', bieuTuong: Search, vaiTro: ['KHACH_HANG', 'HO_TRO', 'Y_TE'] },
 ]
 
 /** Trang đầu tiên sau đăng nhập: theo vai trò đứng trước; chưa có chức năng thì vào trang chào. */
 export function trangDau(vaiTro: VaiTro[]): string {
   const chinh = CAC_VAI_TRO.find((v) => vaiTro.includes(v))
-  return MENU.find((m) => m.vaiTro === chinh)?.duongDan ?? '/trang-chu'
+  return MENU.find((m) => chinh && m.vaiTro.includes(chinh))?.duongDan ?? '/trang-chu'
 }
