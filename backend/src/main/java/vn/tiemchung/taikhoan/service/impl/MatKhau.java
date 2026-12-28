@@ -1,4 +1,4 @@
-package vn.tiemchung.taikhoan.service;
+package vn.tiemchung.taikhoan.service.impl;
 
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;

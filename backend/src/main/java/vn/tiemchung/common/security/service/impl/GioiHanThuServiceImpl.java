@@ -1,4 +1,4 @@
-package vn.tiemchung.common.security;
+package vn.tiemchung.common.security.service.impl;
 
 import java.time.Duration;
 import java.util.Locale;
@@ -9,15 +9,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.tiemchung.common.exception.AppException;
 import vn.tiemchung.common.exception.ErrorCode;
+import vn.tiemchung.common.security.OpaqueToken;
+import vn.tiemchung.common.security.service.GioiHanThuService;
 
-/**
- * Giới hạn số lần thử của TK-01 và TK-02 (Q10). Đếm cả tên và email không tồn tại, để việc bị chặn không
- * tiết lộ tài khoản nào có thật. Bị từ chối không làm rollback, nếu không số đã đếm sẽ mất.
- */
+/** Bị từ chối không làm rollback, nếu không số đã đếm sẽ mất. */
 @Service
 @Transactional(noRollbackFor = AppException.class)
 @RequiredArgsConstructor
-public class GioiHanThu {
+class GioiHanThuServiceImpl implements GioiHanThuService {
 
     private static final int SO_LAN_DANG_NHAP = 5;
     private static final Duration CHAN_DANG_NHAP = Duration.ofMinutes(15);
@@ -26,21 +25,19 @@ public class GioiHanThu {
 
     private final JdbcClient jdbc;
 
-    /**
-     * Gọi trước khi so mật khẩu: lần thử được tính ngay, đúng thì {@link #xoaDangNhap} xóa đi. Nhờ vậy nhiều
-     * request cùng lúc không vượt được giới hạn. Lần thứ 5 bắt đầu tính lại 15 phút chặn.
-     */
+    @Override
     public void demDangNhap(String tenDangNhap) {
         if (dem(khoaDangNhap(tenDangNhap), SO_LAN_DANG_NHAP, CHAN_DANG_NHAP, true) > SO_LAN_DANG_NHAP) {
             throw new AppException(ErrorCode.DANG_NHAP_SAI_QUA_NHIEU);
         }
     }
 
-    /** Khi đăng nhập đúng, hoặc khi mật khẩu vừa được đặt lại. */
+    @Override
     public void xoaDangNhap(String tenDangNhap) {
         jdbc.sql("DELETE FROM gioi_han_thu WHERE khoa = ?").param(khoaDangNhap(tenDangNhap)).update();
     }
 
+    @Override
     public void demYeuCauDatLai(String email) {
         if (dem(khoa("DAT_LAI", email), SO_LAN_DAT_LAI, KY_DAT_LAI, false) > SO_LAN_DAT_LAI) {
             throw new AppException(ErrorCode.YEU_CAU_DAT_LAI_QUA_NHIEU);

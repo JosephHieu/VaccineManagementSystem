@@ -1,4 +1,4 @@
-package vn.tiemchung.common.security;
+package vn.tiemchung.common.security.service.impl;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -10,16 +10,16 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 import vn.tiemchung.common.config.AppProperties;
+import vn.tiemchung.common.security.service.JwtService;
 
 @Service
 @RequiredArgsConstructor
-public class JwtService {
-
-    static final String PHIEN_BAN = "phienBanPhien";
+class JwtServiceImpl implements JwtService {
 
     private final JwtEncoder encoder;
     private final AppProperties properties;
 
+    @Override
     public String issue(UUID maTaiKhoan, int phienBanPhien) {
         Instant now = Instant.now();
         var claims = JwtClaimsSet.builder()

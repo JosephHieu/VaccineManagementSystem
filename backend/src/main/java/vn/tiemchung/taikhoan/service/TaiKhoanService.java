@@ -1,237 +1,38 @@
 package vn.tiemchung.taikhoan.service;
 
-import java.util.EnumSet;
-import java.util.Locale;
-import java.util.Set;
 import java.util.UUID;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import vn.tiemchung.common.dto.PageResponse;
-import vn.tiemchung.common.exception.AppException;
-import vn.tiemchung.common.exception.ErrorCode;
-import vn.tiemchung.common.security.GioiHanThu;
-import vn.tiemchung.common.security.VaiTro;
-import vn.tiemchung.taikhoan.dto.ThongTinTaiKhoan;
 import vn.tiemchung.taikhoan.dto.request.SuaTaiKhoanRequest;
 import vn.tiemchung.taikhoan.dto.request.TaoKhachHangRequest;
 import vn.tiemchung.taikhoan.dto.request.TaoTaiKhoanRequest;
 import vn.tiemchung.taikhoan.dto.response.MatKhauTamResponse;
 import vn.tiemchung.taikhoan.dto.response.TaiKhoanChiTietResponse;
 import vn.tiemchung.taikhoan.dto.response.TaiKhoanResponse;
-import vn.tiemchung.taikhoan.entity.NhanVien;
-import vn.tiemchung.taikhoan.entity.TaiKhoan;
-import vn.tiemchung.taikhoan.mapper.TaiKhoanMapper;
-import vn.tiemchung.taikhoan.repository.NhanVienRepository;
-import vn.tiemchung.taikhoan.repository.PhanQuyenRepository;
-import vn.tiemchung.taikhoan.repository.TaiKhoanRepository;
-import vn.tiemchung.taikhoan.repository.TokenDatLaiRepository;
 
-/**
- * TK-03 và TK-04. Thứ tự khóa dòng luôn là quyền ADMIN, tài khoản, rồi token, để không khóa chéo nhau.
- */
-@Service
-@Transactional
-@RequiredArgsConstructor
-@Slf4j
-public class TaiKhoanService {
+/** TK-03 và TK-04. */
+public interface TaiKhoanService {
 
-    private static final Set<String> COT_SAP_XEP = Set.of("tenDangNhap", "hoTen", "email", "ngayTao");
+    PageResponse<TaiKhoanResponse> tim(String tuKhoa, Pageable trang);
 
-    private final TaiKhoanRepository taiKhoan;
-    private final PhanQuyenRepository phanQuyen;
-    private final NhanVienRepository nhanVien;
-    private final TokenDatLaiRepository token;
-    private final PasswordEncoder bam;
-    private final TaiKhoanMapper mapper;
-    private final GioiHanThu gioiHan;
+    PageResponse<TaiKhoanResponse> timKhachHang(String tuKhoa, Pageable trang);
 
-    @Transactional(readOnly = true)
-    public PageResponse<TaiKhoanResponse> tim(String tuKhoa, Pageable trang) {
-        return tim(tuKhoa, trang, false);
-    }
+    TaiKhoanChiTietResponse xem(UUID ma);
 
-    @Transactional(readOnly = true)
-    public PageResponse<TaiKhoanResponse> timKhachHang(String tuKhoa, Pageable trang) {
-        return tim(tuKhoa, trang, true);
-    }
+    MatKhauTamResponse tao(TaoTaiKhoanRequest yeuCau);
 
-    private PageResponse<TaiKhoanResponse> tim(String tuKhoa, Pageable trang, boolean chiKhachHang) {
-        if (!trang.getSort().stream().allMatch(o -> COT_SAP_XEP.contains(o.getProperty()))) {
-            throw new AppException(ErrorCode.VALIDATION_ERROR, "sort");
-        }
-        String thoat = tuKhoa.strip().toLowerCase(Locale.ROOT)
-                .replace("!", "!!").replace("%", "!%").replace("_", "!_");
-        // Thêm khóa chính để thứ tự luôn cố định, không lặp hay sót dòng giữa các trang
-        var sapXep = trang.getSort().and(Sort.by("maTaiKhoan"));
-        return PageResponse.from(taiKhoan
-                .tim("%" + thoat + "%", chiKhachHang, PageRequest.of(trang.getPageNumber(), trang.getPageSize(), sapXep))
-                .map(mapper::toResponse));
-    }
-
-    @Transactional(readOnly = true)
-    public TaiKhoanChiTietResponse xem(UUID ma) {
-        return chiTiet(taiKhoan.timKemQuyen(ma).orElseThrow(TaiKhoanService::khongTimThay));
-    }
-
-    private TaiKhoanChiTietResponse chiTiet(TaiKhoan t) {
-        return mapper.toChiTiet(t, nhanVien.findByMaTaiKhoan(t.getMaTaiKhoan()).orElse(null));
-    }
-
-    public MatKhauTamResponse tao(TaoTaiKhoanRequest yeuCau) {
-        return taoVoiMatKhauTam(yeuCau.tenDangNhap(), mapper.toThongTin(yeuCau), yeuCau.vaiTro());
-    }
-
-    public MatKhauTamResponse taoKhachHang(TaoKhachHangRequest yeuCau) {
-        return taoVoiMatKhauTam(yeuCau.tenDangNhap(), mapper.toThongTin(yeuCau), EnumSet.of(VaiTro.KHACH_HANG));
-    }
-
-    private MatKhauTamResponse taoVoiMatKhauTam(String tenDangNhap, ThongTinTaiKhoan thongTin, Set<VaiTro> vaiTro) {
-        String matKhau = MatKhau.sinhTam();
-        TaiKhoan t = luuMoi(tenDangNhap, matKhau, thongTin, vaiTro);
-        log.info("Tạo tài khoản maTaiKhoan={} vaiTro={}", t.getMaTaiKhoan(), vaiTro);
-        return new MatKhauTamResponse(t.getMaTaiKhoan(), t.getTenDangNhap(), matKhau);
-    }
+    MatKhauTamResponse taoKhachHang(TaoKhachHangRequest yeuCau);
 
     /** @return false nếu hệ thống đã có Admin nên không tạo gì */
-    public boolean taoAdminDauTien(String tenDangNhap, String email, String matKhau) {
-        phanQuyen.khoaQuyenAdmin();
-        if (taiKhoan.daCoAdmin()) {
-            return false;
-        }
-        MatKhau.kiemTra(matKhau);
-        luuMoi(tenDangNhap, matKhau, new ThongTinTaiKhoan("Quản trị viên", email, null, null, null, null, null),
-                EnumSet.of(VaiTro.ADMIN));
-        return true;
-    }
+    boolean taoAdminDauTien(String tenDangNhap, String email, String matKhau);
 
-    private TaiKhoan luuMoi(String tenDangNhap, String matKhau, ThongTinTaiKhoan thongTin, Set<VaiTro> vaiTro) {
-        TaiKhoan t = new TaiKhoan(chuanHoa(tenDangNhap), bam.encode(matKhau));
-        ganThongTin(t, thongTin);
-        t.datQuyen(phanQuyen.findByTenQuyenIn(vaiTro));
-        taiKhoan.save(t);
-        ghiNgay();
-        capNhatNhanVien(t, thongTin);
-        return t;
-    }
+    TaiKhoanChiTietResponse sua(UUID ma, SuaTaiKhoanRequest yeuCau);
 
-    public TaiKhoanChiTietResponse sua(UUID ma, SuaTaiKhoanRequest yeuCau) {
-        phanQuyen.khoaQuyenAdmin();
-        TaiKhoan t = layDeSua(ma);
-        if (!yeuCau.vaiTro().contains(VaiTro.ADMIN)) {
-            giuAdminCuoiCung(t);
-        }
-        ThongTinTaiKhoan thongTin = mapper.toThongTin(yeuCau);
-        String emailCu = t.getEmail();
-        ganThongTin(t, thongTin);
-        ghiNgay();
-        if (!t.getEmail().equals(emailCu)) {
-            token.xoaCua(ma);
-        }
-        if (!t.getVaiTro().equals(yeuCau.vaiTro())) {
-            t.datQuyen(phanQuyen.findByTenQuyenIn(yeuCau.vaiTro()));
-        }
-        capNhatNhanVien(t, thongTin);
-        log.info("Cập nhật tài khoản maTaiKhoan={} vaiTro={}", ma, t.getVaiTro());
-        return chiTiet(t);
-    }
+    TaiKhoanChiTietResponse khoa(UUID ma);
 
-    /** Ghi xuống database ngay để biết tên đăng nhập hay email có bị trùng không. */
-    private void ghiNgay() {
-        try {
-            taiKhoan.flush();
-        } catch (DataIntegrityViolationException e) {
-            String chiTiet = String.valueOf(e.getMostSpecificCause().getMessage());
-            if (chiTiet.contains("uq_tai_khoan_ten_dang_nhap")) {
-                throw new AppException(ErrorCode.TEN_DANG_NHAP_DA_DUNG, "tenDangNhap");
-            }
-            if (chiTiet.contains("uq_tai_khoan_email")) {
-                throw new AppException(ErrorCode.EMAIL_DA_DUNG, "email");
-            }
-            throw e;
-        }
-    }
+    TaiKhoanChiTietResponse moKhoa(UUID ma);
 
-    public TaiKhoanChiTietResponse khoa(UUID ma) {
-        phanQuyen.khoaQuyenAdmin();
-        TaiKhoan t = layDeSua(ma);
-        giuAdminCuoiCung(t);
-        t.datTrangThai(false);
-        token.xoaCua(ma);
-        log.info("Khóa tài khoản maTaiKhoan={}", ma);
-        return chiTiet(t);
-    }
+    MatKhauTamResponse capMatKhauTam(UUID ma);
 
-    public TaiKhoanChiTietResponse moKhoa(UUID ma) {
-        TaiKhoan t = layDeSua(ma);
-        t.datTrangThai(true);
-        log.info("Mở khóa tài khoản maTaiKhoan={}", ma);
-        return chiTiet(t);
-    }
-
-    public MatKhauTamResponse capMatKhauTam(UUID ma) {
-        return capMatKhauTam(layDeSua(ma));
-    }
-
-    public MatKhauTamResponse capMatKhauTamChoKhach(UUID ma) {
-        TaiKhoan t = layDeSua(ma);
-        if (!t.chiLaKhachHang()) {
-            throw khongTimThay();
-        }
-        return capMatKhauTam(t);
-    }
-
-    private MatKhauTamResponse capMatKhauTam(TaiKhoan t) {
-        String matKhau = MatKhau.sinhTam();
-        t.datMatKhau(bam.encode(matKhau), true);
-        token.xoaCua(t.getMaTaiKhoan());
-        gioiHan.xoaDangNhap(t.getTenDangNhap());
-        log.info("Cấp mật khẩu tạm maTaiKhoan={}", t.getMaTaiKhoan());
-        return new MatKhauTamResponse(t.getMaTaiKhoan(), t.getTenDangNhap(), matKhau);
-    }
-
-    private TaiKhoan layDeSua(UUID ma) {
-        return taiKhoan.timDeSua(ma).orElseThrow(TaiKhoanService::khongTimThay);
-    }
-
-    private void giuAdminCuoiCung(TaiKhoan t) {
-        boolean laAdminHoatDong = t.isTrangThai() && t.getVaiTro().contains(VaiTro.ADMIN);
-        if (laAdminHoatDong && taiKhoan.demAdminHoatDongKhac(t.getMaTaiKhoan()) == 0) {
-            throw new AppException(ErrorCode.PHAI_CON_QUAN_TRI_VIEN);
-        }
-    }
-
-    private static void ganThongTin(TaiKhoan t, ThongTinTaiKhoan i) {
-        t.capNhatThongTin(i.hoTen().strip(), chuanHoa(i.email()), boTrong(i.cmnd()), boTrong(i.noiO()),
-                boTrong(i.moTa()));
-    }
-
-    /** Có quyền nhân viên thì có hồ sơ nhân viên; mất quyền vẫn giữ hồ sơ để không mất lịch sử. */
-    private void capNhatNhanVien(TaiKhoan t, ThongTinTaiKhoan i) {
-        var hoSo = nhanVien.findByMaTaiKhoan(t.getMaTaiKhoan());
-        if (hoSo.isEmpty() && t.chiLaKhachHang()) {
-            return;
-        }
-        NhanVien nv = hoSo.orElseGet(() -> new NhanVien(t.getMaTaiKhoan()));
-        nv.capNhat(t.getHoTen(), i.namSinh(), boTrong(i.sdt()));
-        nhanVien.save(nv);
-    }
-
-    static String chuanHoa(String s) {
-        return s.strip().toLowerCase(Locale.ROOT);
-    }
-
-    private static String boTrong(String s) {
-        return s == null || s.isBlank() ? null : s.strip();
-    }
-
-    private static AppException khongTimThay() {
-        return new AppException(ErrorCode.TAI_KHOAN_KHONG_TON_TAI);
-    }
+    MatKhauTamResponse capMatKhauTamChoKhach(UUID ma);
 }
