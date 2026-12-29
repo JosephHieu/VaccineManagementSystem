@@ -30,4 +30,10 @@ public interface VacXinService {
     VacXinResponse ngungSuDung(UUID ma);
 
     VacXinResponse suDungLai(UUID ma);
+
+    /**
+     * Cho tính năng khác: từ chối, gắn vào ô "maVacXin", khi vắc xin không có hoặc đã ngừng sử dụng.
+     * Phải gọi trong transaction ghi dữ liệu: vắc xin không bị ngừng cho đến khi transaction đó kết thúc.
+     */
+    void kiemTraDangDung(UUID ma);
 }

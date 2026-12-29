@@ -23,6 +23,11 @@ public interface VacXinRepository extends JpaRepository<VacXin, UUID> {
     @Query("select v from VacXin v where v.maVacXin = :ma")
     Optional<VacXin> timDeSua(UUID ma);
 
+    /** Khóa chia sẻ: nhiều người cùng giữ được, nhưng {@link #timDeSua} phải chờ. */
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    @Query("select v from VacXin v where v.maVacXin = :ma")
+    Optional<VacXin> timDeDung(UUID ma);
+
     /**
      * Tìm trong mã, tên và bệnh phòng ngừa, không phân biệt hoa thường và dấu.
      *

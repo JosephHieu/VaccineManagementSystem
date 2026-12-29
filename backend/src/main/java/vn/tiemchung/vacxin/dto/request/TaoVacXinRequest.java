@@ -27,6 +27,6 @@ public record TaoVacXinRequest(
         @PositiveOrZero(message = QuyTac.LOI_TUOI) @Max(value = QuyTac.TUOI_LON_NHAT, message = QuyTac.LOI_TUOI) Integer tuoiToiDaThang,
         @Size(max = 255, message = QuyTacChung.QUA_DAI) String doTuoiTiemChung,
         @Size(max = 255, message = QuyTacChung.QUA_DAI) String dieuKienBaoQuan,
-        @NotNull(message = QuyTacChung.BAT_BUOC) @PositiveOrZero(message = QuyTac.LOI_GIA)
-        @Digits(integer = 13, fraction = 0, message = QuyTac.LOI_GIA) BigDecimal donGia) {
+        @NotNull(message = QuyTacChung.BAT_BUOC) @PositiveOrZero(message = QuyTacChung.LOI_GIA)
+        @Digits(integer = 13, fraction = 0, message = QuyTacChung.LOI_GIA) BigDecimal donGia) {
 }

@@ -130,6 +130,9 @@ Dùng `db-schema.svg` (20 bảng) làm gốc. So với ảnh dbdiagram (18 bản
 | D10 | Không có bảng phác đồ: số mũi, khoảng cách giữa các mũi                    | Bản đầu: nhân viên y tế tự nhập ngày tiêm tiếp theo như SRS. Phác đồ tự động để giai đoạn sau |
 | D11 | `VACXIN` chưa có mã ngắn, trạng thái (Q12, Q13)                            | Thêm `MaHienThi` (duy nhất), `TrangThai`, `NgayTao`, `NgayCapNhat`; tên và hàm lượng không trùng cả đôi |
 | D12 | Hai người cùng sửa thì người lưu sau ghi đè người trước                   | Thêm `PhienBan` vào `VACXIN`, `TAIKHOAN`; lưu từ form cũ thì bị từ chối                       |
+| D13 | `NHACUNGCAP` chỉ có tên (Q18)                                              | Tên duy nhất; thêm `SDT`, `Email`, `DiaChi` cho phép trống; thêm `PhienBan`, `NgayTao`, `NgayCapNhat` cho `NHACUNGCAP` và `LOVACXIN` |
+| D14 | Nhập nhầm số lượng thì không có chỗ sửa mà vẫn giữ dấu vết (Q16)           | Thêm bảng `DIEUCHINHTON`: lô, người điều chỉnh, số cũ, số mới, lý do, thời điểm               |
+| D15 | `LOVACXIN` có cột tính được hoặc chưa dùng tới                             | Bỏ `TinhTrang` (tính từ số lượng và hạn dùng); `MaHoaDon` thêm ở giai đoạn 6; chưa thêm `GhiChu` |
 
 ## 6. Yêu cầu phi chức năng
 
@@ -164,6 +167,10 @@ SMS (dùng email trước), thanh toán trực tuyến, phác đồ tự động
 | Q13 | "Xóa" vắc xin và loại vắc xin hoạt động thế nào?                           | Vắc xin chỉ ngừng sử dụng, bật lại được. Loại xóa thật khi chưa có vắc xin nào thuộc loại đó (duyệt 2026-12-28) |
 | Q14 | Ai được tra cứu vắc xin (KH-01)?                                           | Mọi người đã đăng nhập; menu chỉ hiện với `KHACH_HANG`, `HO_TRO`, `Y_TE` (duyệt 2026-12-28) |
 | Q15 | Giá vắc xin có được để trống không?                                        | Không. Từ 0 trở lên, số đồng nguyên; 0 là miễn phí (duyệt 2026-12-28)                   |
+| Q16 | Nhập nhầm số lượng của lô thì sửa thế nào?                                 | Thao tác riêng "Điều chỉnh số lượng", bắt buộc có lý do, lưu lịch sử. Form sửa lô không sửa được số lượng và vắc xin. `SoLuongNhap` giữ nguyên số lúc nhập, nên hóa đơn nhà cung cấp (TC-03) phải xem cả lịch sử điều chỉnh (duyệt 2026-12-29) |
+| Q17 | Cùng một số lô được giao nhiều đợt thì sao?                                | Mỗi đợt là một dòng riêng. Chỉ từ chối khi trùng cả vắc xin, số lô, nhà cung cấp và ngày nhận (duyệt 2026-12-29) |
+| Q18 | Nhà cung cấp lưu những gì?                                                 | Tên bắt buộc, không trùng; điện thoại, email, địa chỉ không bắt buộc (duyệt 2026-12-29) |
+| Q19 | Lô nào không được nhập?                                                    | Lô đã hết hạn, lô có ngày nhận ở tương lai, lô của vắc xin đã ngừng sử dụng. Để chặn gõ nhầm năm, cả khi nhập và sửa: ngày nhận không quá 10 năm trước, hạn sử dụng không quá 10 năm sau ngày nhận. Giá nhập từ 0 trở lên (duyệt 2026-12-29) |
 
 ## 9. Lộ trình
 
@@ -172,7 +179,7 @@ Mỗi giai đoạn gồm migration, API, giao diện và test.
 - [x] **0. Khung dự án:** backend, frontend, PostgreSQL bằng Docker Compose, migration đầu tiên
 - [x] **1. Tài khoản:** TK-01 đến TK-04
 - [ ] **2. Danh mục và kho:** TC-01, KHO-01 đến KHO-03, KH-01
-  - Đã xong TC-01, KH-01. Còn lại phần kho; `HanSuDung` (D1) tạo cùng bảng `LOVACXIN`.
+  - Đã xong TC-01, KH-01, KHO-01, KHO-02. Còn lại KHO-03.
 - [ ] **3. Bệnh nhân:** YT-01, YT-02, KH-03
 - [ ] **4. Lịch và đăng ký:** LT-01, LT-02, KH-02
 - [ ] **5. Tiêm và kê đơn:** YT-03, YT-04

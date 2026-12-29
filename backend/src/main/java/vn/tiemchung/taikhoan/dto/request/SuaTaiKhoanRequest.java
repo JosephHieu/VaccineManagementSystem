@@ -13,13 +13,13 @@ import vn.tiemchung.common.security.VaiTro;
 /** @param phienBan số nhận được lúc mở form */
 public record SuaTaiKhoanRequest(
         @NotBlank(message = QuyTacChung.BAT_BUOC) @Size(max = 255, message = QuyTacChung.QUA_DAI) String hoTen,
-        @NotBlank(message = QuyTacChung.BAT_BUOC) @Email(message = QuyTac.LOI_EMAIL)
+        @NotBlank(message = QuyTacChung.BAT_BUOC) @Email(message = QuyTacChung.LOI_EMAIL)
         @Size(max = 254, message = QuyTacChung.QUA_DAI) String email,
         @Pattern(regexp = QuyTac.MAU_CMND, message = QuyTac.LOI_CMND) String cmnd,
         @Size(max = 255, message = QuyTacChung.QUA_DAI) String noiO,
         @Size(max = 2000, message = QuyTacChung.QUA_DAI) String moTa,
         @NamSinh Integer namSinh,
-        @Pattern(regexp = QuyTac.MAU_SDT, message = QuyTac.LOI_SDT) String sdt,
+        @Pattern(regexp = QuyTacChung.MAU_SDT, message = QuyTacChung.LOI_SDT) String sdt,
         @NotEmpty(message = QuyTac.LOI_VAI_TRO) Set<@NotNull VaiTro> vaiTro,
         @NotNull(message = QuyTacChung.BAT_BUOC) Integer phienBan) {
 }

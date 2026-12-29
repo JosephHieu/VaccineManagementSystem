@@ -1,4 +1,5 @@
 import { baseApi } from '@/lib/baseApi'
+import { boLocTrong } from '@/lib/boLocTrong'
 import type { LoiApi } from '@/lib/loiApi'
 import type { PageResponse } from '@/lib/pageResponse'
 import type {
@@ -18,11 +19,6 @@ function tagKhiLoi(loi?: LoiApi) {
   return loi?.code === 'LOAI_VAC_XIN_CHUA_DUNG' ? (['LoaiVacXin'] as const) : []
 }
 
-/** Bỏ các bộ lọc đang để trống. */
-function boTrong(boLoc: BoLocTraCuu | BoLocVacXin) {
-  return Object.fromEntries(Object.entries(boLoc).filter(([, v]) => v !== ''))
-}
-
 export const {
   useTraCuuVacXinQuery,
   useDanhSachVacXinQuery,
@@ -31,7 +27,6 @@ export const {
   useSuaVacXinMutation,
   useDoiTrangThaiVacXinMutation,
   useDanhSachLoaiQuery,
-  useTatCaLoaiQuery,
   useThemLoaiMutation,
   useDoiTenLoaiMutation,
   useXoaLoaiMutation,
@@ -39,12 +34,12 @@ export const {
   endpoints: (build) => ({
     // KH-01
     traCuuVacXin: build.query<PageResponse<VacXinTraCuu>, BoLocTraCuu>({
-      query: (boLoc) => ({ url: '/vac-xin', params: boTrong(boLoc) }),
+      query: (boLoc) => ({ url: '/vac-xin', params: boLocTrong(boLoc) }),
       providesTags: [DANH_SACH],
     }),
     // TC-01: vắc xin
     danhSachVacXin: build.query<PageResponse<VacXin>, BoLocVacXin>({
-      query: (boLoc) => ({ url: '/quan-ly/vac-xin', params: boTrong(boLoc) }),
+      query: (boLoc) => ({ url: '/quan-ly/vac-xin', params: boLocTrong(boLoc) }),
       providesTags: [DANH_SACH],
     }),
     vacXin: build.query<VacXin, string>({
@@ -66,20 +61,6 @@ export const {
     // TC-01: loại vắc xin
     danhSachLoai: build.query<PageResponse<LoaiVacXin>, { page: number }>({
       query: (params) => ({ url: '/loai-vac-xin', params }),
-      providesTags: ['LoaiVacXin'],
-    }),
-    /** Cho ô chọn: tải lần lượt mọi trang, để không âm thầm thiếu loại. */
-    tatCaLoai: build.query<LoaiVacXin[], void>({
-      async queryFn(_, __, ___, goi) {
-        const tatCa: LoaiVacXin[] = []
-        for (let page = 0; ; page++) {
-          const kq = await goi({ url: '/loai-vac-xin', params: { page, size: 100 } })
-          if (kq.error) return { error: kq.error }
-          const trang = kq.data as PageResponse<LoaiVacXin>
-          tatCa.push(...trang.items)
-          if (page + 1 >= trang.totalPages) return { data: tatCa }
-        }
-      },
       providesTags: ['LoaiVacXin'],
     }),
     themLoai: build.mutation<LoaiVacXin, LoaiVacXinInput>({

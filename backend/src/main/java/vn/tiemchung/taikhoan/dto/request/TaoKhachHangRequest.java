@@ -12,7 +12,7 @@ public record TaoKhachHangRequest(
         @NotNull(message = QuyTacChung.BAT_BUOC) @Pattern(regexp = QuyTac.MAU_TEN, message = QuyTac.LOI_TEN)
         String tenDangNhap,
         @NotBlank(message = QuyTacChung.BAT_BUOC) @Size(max = 255, message = QuyTacChung.QUA_DAI) String hoTen,
-        @NotBlank(message = QuyTacChung.BAT_BUOC) @Email(message = QuyTac.LOI_EMAIL)
+        @NotBlank(message = QuyTacChung.BAT_BUOC) @Email(message = QuyTacChung.LOI_EMAIL)
         @Size(max = 254, message = QuyTacChung.QUA_DAI) String email,
         @Pattern(regexp = QuyTac.MAU_CMND, message = QuyTac.LOI_CMND) String cmnd,
         @Size(max = 255, message = QuyTacChung.QUA_DAI) String noiO) {

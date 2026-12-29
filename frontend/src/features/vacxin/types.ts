@@ -1,10 +1,8 @@
 import type { z } from 'zod'
+import type { LoaiVacXin } from '@/lib/loaiVacXinApi'
 import type { loaiVacXinSchema, vacXinSchema } from './schemas'
 
-export interface LoaiVacXin {
-  maLoaiVacXin: string
-  tenLoaiVacXin: string
-}
+export type { LoaiVacXin }
 
 /** KH-01: phần ai cũng xem được. */
 export interface VacXinTraCuu {

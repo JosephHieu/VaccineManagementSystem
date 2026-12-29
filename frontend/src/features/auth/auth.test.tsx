@@ -16,7 +16,7 @@ async function dangNhap() {
 test.each<[VaiTro[], string]>([
   [['ADMIN'], 'Tài khoản'],
   [['HO_TRO'], 'Tài khoản khách hàng'],
-  [['KHO'], 'Xin chào, Người Thử'],
+  [['KHO'], 'Tồn kho'],
   [['TAI_CHINH'], 'Vắc xin'],
   [['KHACH_HANG'], 'Tra cứu vắc xin'],
 ])('TK-01: %s đăng nhập thì đến trang "%s"', async (vaiTro, tieuDe) => {
@@ -60,7 +60,7 @@ test('TK-01: mất kết nối lúc mở trang thì thử lại được', async
   mo()
   expect(await screen.findByRole('alert')).toHaveTextContent('Không kết nối được')
   bam('Thử lại')
-  expect(await screen.findByRole('heading', { name: 'Xin chào, Người Thử' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Tồn kho' })).toBeInTheDocument()
 })
 
 test('TK-01: mật khẩu tạm buộc đổi trước khi vào trang khác', async () => {
