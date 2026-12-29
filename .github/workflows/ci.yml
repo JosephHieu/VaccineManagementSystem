@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Push mới thì hủy lần chạy cũ của cùng nhánh hoặc cùng pull request
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      # Testcontainers dùng Docker có sẵn trên máy chạy
+      - run: ./mvnw --batch-mode --no-transfer-progress verify
+      - name: Lưu báo cáo test
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bao-cao-test-backend
+          path: backend/target/surefire-reports/
+          # Lỗi biên dịch thì chưa có báo cáo
+          if-no-files-found: ignore
+          retention-days: 7
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - name: Test
+        id: test
+        run: >-
+          npm test --
+          --reporter=default --reporter=github-actions --reporter=junit
+          --outputFile.junit=test-results/vitest/junit.xml
+      - run: npm run build
+      - name: Lưu báo cáo test
+        if: failure() && steps.test.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: bao-cao-test-frontend
+          path: frontend/test-results/vitest/
+          retention-days: 7
