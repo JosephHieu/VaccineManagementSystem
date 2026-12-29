@@ -27,7 +27,11 @@ export default function DanhSachTaiKhoanPage() {
   }
 
   function khiDoiTrangThai(t: TaiKhoan) {
-    const doiNgay = () => void doiTrangThai({ ma: t.maTaiKhoan, trangThai: !t.trangThai })
+    const doiNgay = () => {
+      // Chỉ bỏ lỗi cũ; mật khẩu tạm vừa cấp thì giữ lại vì không xem lại được
+      if (cap.isError) cap.reset()
+      void doiTrangThai({ ma: t.maTaiKhoan, trangThai: !t.trangThai })
+    }
     if (t.trangThai) setYeuCau(hoiKhoa(t, doiNgay))
     else doiNgay()
   }

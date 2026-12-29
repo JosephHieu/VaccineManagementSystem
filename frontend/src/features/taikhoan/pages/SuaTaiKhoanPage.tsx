@@ -25,7 +25,7 @@ export default function SuaTaiKhoanPage() {
       dangGui={isLoading}
       loi={loiSua}
       onGui={async (body) => {
-        const kq = await sua({ ma, body })
+        const kq = await sua({ ma, body: { ...body, phienBan: currentData.phienBan } })
         if (!kq.error) await chuyenTrang(DANH_SACH)
         return kq.error
       }}

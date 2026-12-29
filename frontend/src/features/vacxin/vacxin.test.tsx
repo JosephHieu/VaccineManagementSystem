@@ -18,6 +18,7 @@ const VAC_XIN = {
   dieuKienBaoQuan: null,
   donGia: 150000,
   trangThai: true,
+  phienBan: 3,
 }
 const trang = (...items: object[]) => ok({ items, page: 0, size: 20, totalItems: items.length, totalPages: 1 })
 const la =
@@ -127,6 +128,113 @@ test('TC-01: ô chọn loại tải đủ mọi trang', async () => {
   expect(screen.getByRole('option', { name: 'Loại trang 0' })).toBeInTheDocument()
 })
 
+test('TC-01: người khác vừa sửa thì báo lại và giữ dữ liệu đang nhập', async () => {
+  giaLap({
+    ...taiChinh,
+    'GET /api/v1/quan-ly/vac-xin/v1': () => ok(VAC_XIN),
+    [SUA]: () => loi(409, 'DU_LIEU_DA_THAY_DOI', 'Vừa được người khác sửa'),
+  })
+  mo('/tai-chinh/vac-xin/v1')
+  await screen.findByLabelText(/Giá một liều/)
+  nhap(/Giá một liều/, '99')
+  bam('Lưu')
+  expect(await screen.findByRole('alert')).toHaveTextContent('người khác sửa')
+  expect(screen.getByLabelText(/Giá một liều/)).toHaveValue('99')
+})
+
+test('TC-01: loại vừa bị xóa thì biến khỏi ô chọn, các ô khác giữ nguyên', async () => {
+  let conLoai = true
+  giaLap({
+    ...taiChinh,
+    'GET /api/v1/quan-ly/vac-xin/v1': () => ok(VAC_XIN),
+    [DS_LOAI]: () => trang({ maLoaiVacXin: 'l2', tenLoaiVacXin: 'Loại Hai' }, ...(conLoai ? [LOAI] : [])),
+    [SUA]: () => {
+      conLoai = false
+      return loi(400, 'LOAI_VAC_XIN_CHUA_DUNG', 'Loại không còn', [
+        { field: 'maLoaiVacXin', message: 'Hãy chọn loại khác' },
+      ])
+    },
+  })
+  mo('/tai-chinh/vac-xin/v1')
+  expect(await screen.findByLabelText(/Loại vắc xin/)).toHaveValue('l1')
+  nhap(/Giá một liều/, '99')
+  bam('Lưu')
+  await waitFor(() => expect(screen.queryByRole('option', { name: 'Loại Một' })).not.toBeInTheDocument())
+  expect(screen.getByLabelText(/Loại vắc xin/)).toHaveValue('')
+  expect(screen.getByLabelText(/Loại vắc xin/)).toHaveAccessibleDescription('Hãy chọn loại khác')
+  expect(screen.getByLabelText(/Giá một liều/)).toHaveValue('99')
+})
+
+test('TC-01: loại duy nhất bị xóa khi đang nhập thì form và dữ liệu còn nguyên', async () => {
+  let dsLoai = [LOAI]
+  const lanGoi = giaLap({
+    ...taiChinh,
+    [DS_LOAI]: () => (dsLoai.length > 0 ? trang(...dsLoai) : ok(TRANG_RONG)),
+    [THEM]: () => {
+      dsLoai = []
+      return loi(400, 'LOAI_VAC_XIN_CHUA_DUNG', 'Loại vắc xin này không còn', [
+        { field: 'maLoaiVacXin', message: 'Hãy chọn loại khác' },
+      ])
+    },
+  })
+  mo('/tai-chinh/vac-xin/moi')
+  await screen.findByLabelText(/Tên vắc xin/)
+  nhap(/Tên vắc xin/, 'Vắc xin A')
+  nhap(/Loại vắc xin/, 'l1')
+  nhap(/Bệnh phòng ngừa/, 'bệnh thử')
+  nhap(/Giá một liều/, '1000')
+  nhap(/Tối thiểu/, '7')
+  bam('Thêm vắc xin')
+  expect(await screen.findByText('Chưa có loại vắc xin')).toBeInTheDocument()
+  expect(screen.getByLabelText(/Tên vắc xin/)).toHaveValue('Vắc xin A')
+  expect(screen.getByLabelText(/Giá một liều/)).toHaveValue('1000')
+  expect(screen.getByRole('alert')).toHaveTextContent('Loại vắc xin này không còn')
+  // Mở tab mới, vì rời trang là mất dữ liệu đang nhập
+  expect(screen.getByRole('link', { name: /Đến trang loại vắc xin/ })).toHaveAttribute('target', '_blank')
+
+  dsLoai = [{ maLoaiVacXin: 'l2', tenLoaiVacXin: 'Loại Hai' }]
+  bam('Tải lại danh sách loại')
+  expect(await screen.findByRole('option', { name: 'Loại Hai' })).toBeInTheDocument()
+  expect(screen.queryByText('Chưa có loại vắc xin')).not.toBeInTheDocument()
+  expect(screen.getByLabelText(/Tên vắc xin/)).toHaveValue('Vắc xin A')
+  expect(lanGoi.filter((l) => l.khoa === THEM)).toHaveLength(1)
+})
+
+test('TC-01: mở form thì thấy loại người khác vừa thêm', async () => {
+  let dsLoai = [LOAI]
+  giaLap({ ...taiChinh, [DS_LOAI]: () => trang(...dsLoai) })
+  mo('/tai-chinh/vac-xin')
+  await screen.findByRole('option', { name: 'Loại Một' })
+  dsLoai = [LOAI, { maLoaiVacXin: 'l2', tenLoaiVacXin: 'Loại Hai' }]
+  fireEvent.click(screen.getByRole('link', { name: 'Thêm vắc xin' }))
+  await screen.findByLabelText(/Tên vắc xin/)
+  expect(screen.getByRole('option', { name: 'Loại Hai' })).toBeInTheDocument()
+})
+
+test('TC-01: xóa dòng cuối của trang cuối thì lùi về trang trước', async () => {
+  let daXoa = false
+  const lanGoi = giaLap({
+    ...taiChinh,
+    [DS_LOAI]: ({ url }) => {
+      const page = Number(url.searchParams.get('page'))
+      const items = page === 0 ? [{ maLoaiVacXin: 'l0', tenLoaiVacXin: 'Loại trang đầu' }] : daXoa ? [] : [LOAI]
+      return ok({ items, page, size: 20, totalItems: daXoa ? 20 : 21, totalPages: daXoa ? 1 : 2 })
+    },
+    'DELETE /api/v1/loai-vac-xin/l1': () => {
+      daXoa = true
+      return new Response(null, { status: 204 })
+    },
+  })
+  mo('/tai-chinh/vac-xin/loai?page=1')
+  await screen.findByText('Loại Một')
+  bam('Xóa')
+  await screen.findByRole('alertdialog')
+  bam('Xóa loại')
+  expect(await screen.findByText('Loại trang đầu')).toBeInTheDocument()
+  expect(screen.getByText('Trang 1/1 (20 loại)')).toBeInTheDocument()
+  expect(lanGoi.filter((l) => l.khoa === DS_LOAI).length).toBeLessThan(6)
+})
+
 test('TC-01: sửa giá, các ô khác giữ nguyên', async () => {
   const lanGoi = giaLap({
     ...taiChinh,
@@ -145,6 +253,7 @@ test('TC-01: sửa giá, các ô khác giữ nguyên', async () => {
     tuoiToiThieuThang: 2,
     tuoiToiDaThang: 60,
     donGia: 0,
+    phienBan: 3,
   })
 })
 

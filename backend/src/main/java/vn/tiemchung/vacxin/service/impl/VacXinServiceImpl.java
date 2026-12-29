@@ -15,7 +15,9 @@ import vn.tiemchung.common.exception.ErrorCode;
 import vn.tiemchung.common.util.Chuoi;
 import vn.tiemchung.common.util.RangBuoc;
 import vn.tiemchung.common.util.TimKiem;
-import vn.tiemchung.vacxin.dto.request.LuuVacXinRequest;
+import vn.tiemchung.vacxin.dto.ThongTinVacXin;
+import vn.tiemchung.vacxin.dto.request.SuaVacXinRequest;
+import vn.tiemchung.vacxin.dto.request.TaoVacXinRequest;
 import vn.tiemchung.vacxin.dto.response.VacXinResponse;
 import vn.tiemchung.vacxin.dto.response.VacXinTraCuuResponse;
 import vn.tiemchung.vacxin.entity.LoaiVacXin;
@@ -60,10 +62,11 @@ class VacXinServiceImpl implements VacXinService {
     }
 
     @Override
-    public VacXinResponse tao(LuuVacXinRequest yeuCau) {
-        LoaiVacXin loai = kiemTra(yeuCau);
+    public VacXinResponse tao(TaoVacXinRequest yeuCau) {
+        ThongTinVacXin thongTin = mapper.toThongTin(yeuCau);
+        LoaiVacXin loai = kiemTra(thongTin);
         VacXin v = new VacXin(vacXin.soThuTuMoi());
-        ganThongTin(v, loai, yeuCau);
+        ganThongTin(v, loai, thongTin);
         vacXin.save(v);
         ghiNgay();
         log.info("Tạo vắc xin maVacXin={} donGia={}", v.getMaVacXin(), v.getDonGia());
@@ -71,10 +74,14 @@ class VacXinServiceImpl implements VacXinService {
     }
 
     @Override
-    public VacXinResponse sua(UUID ma, LuuVacXinRequest yeuCau) {
+    public VacXinResponse sua(UUID ma, SuaVacXinRequest yeuCau) {
         VacXin v = layDeSua(ma);
+        if (v.getPhienBan() != yeuCau.phienBan()) {
+            throw new AppException(ErrorCode.DU_LIEU_DA_THAY_DOI);
+        }
+        ThongTinVacXin thongTin = mapper.toThongTin(yeuCau);
         var giaCu = v.getDonGia();
-        ganThongTin(v, kiemTra(yeuCau), yeuCau);
+        ganThongTin(v, kiemTra(thongTin), thongTin);
         ghiNgay();
         log.info("Cập nhật vắc xin maVacXin={} giaCu={} giaMoi={}", ma, giaCu, v.getDonGia());
         return mapper.toResponse(v);
@@ -97,14 +104,14 @@ class VacXinServiceImpl implements VacXinService {
     }
 
     /** @return loại vắc xin đã chọn */
-    private LoaiVacXin kiemTra(LuuVacXinRequest r) {
+    private LoaiVacXin kiemTra(ThongTinVacXin r) {
         if (r.tuoiToiDaThang() != null && r.tuoiToiDaThang() < r.tuoiToiThieuThang()) {
             throw new AppException(ErrorCode.TUOI_TOI_DA_CHUA_DUNG, "tuoiToiDaThang");
         }
         return loaiVacXin.findById(r.maLoaiVacXin()).orElseThrow(VacXinServiceImpl::loaiChuaDung);
     }
 
-    private static void ganThongTin(VacXin v, LoaiVacXin loai, LuuVacXinRequest r) {
+    private static void ganThongTin(VacXin v, LoaiVacXin loai, ThongTinVacXin r) {
         v.capNhatThongTin(loai, r.tenVacXin().strip(), r.phongNguaBenh().strip(), Chuoi.boTrong(r.hamLuong()),
                 Chuoi.boTrong(r.dieuKienBaoQuan()));
         v.datDoTuoi(Chuoi.boTrong(r.doTuoiTiemChung()), r.tuoiToiThieuThang(), r.tuoiToiDaThang());

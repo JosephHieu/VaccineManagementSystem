@@ -9,7 +9,7 @@ interface Props {
 
 /** Bộ lọc theo loại vắc xin. */
 export default function ChonLoai({ maLoai, onChon, className }: Props) {
-  const { data, isError } = useTatCaLoaiQuery()
+  const { data, isError } = useTatCaLoaiQuery(undefined, { refetchOnMountOrArgChange: true })
   return (
     <Select
       kieu="loc"

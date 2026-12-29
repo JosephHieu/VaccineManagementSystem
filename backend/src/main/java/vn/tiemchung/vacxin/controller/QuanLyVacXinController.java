@@ -20,7 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 import vn.tiemchung.common.dto.ApiResponse;
 import vn.tiemchung.common.dto.DoiTrangThaiRequest;
 import vn.tiemchung.common.dto.PageResponse;
-import vn.tiemchung.vacxin.dto.request.LuuVacXinRequest;
+import vn.tiemchung.vacxin.dto.request.SuaVacXinRequest;
+import vn.tiemchung.vacxin.dto.request.TaoVacXinRequest;
 import vn.tiemchung.vacxin.dto.response.VacXinResponse;
 import vn.tiemchung.vacxin.service.VacXinService;
 
@@ -49,13 +50,13 @@ class QuanLyVacXinController {
 
     @PostMapping
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", useReturnTypeSchema = true)
-    ResponseEntity<ApiResponse<VacXinResponse>> tao(@Valid @RequestBody LuuVacXinRequest yeuCau) {
+    ResponseEntity<ApiResponse<VacXinResponse>> tao(@Valid @RequestBody TaoVacXinRequest yeuCau) {
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.ok(service.tao(yeuCau)));
     }
 
     @PutMapping("/{ma}")
     ResponseEntity<ApiResponse<VacXinResponse>> sua(
-            @PathVariable UUID ma, @Valid @RequestBody LuuVacXinRequest yeuCau) {
+            @PathVariable UUID ma, @Valid @RequestBody SuaVacXinRequest yeuCau) {
         return ResponseEntity.ok(ApiResponse.ok(service.sua(ma, yeuCau)));
     }
 

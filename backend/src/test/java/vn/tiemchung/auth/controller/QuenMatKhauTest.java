@@ -43,6 +43,38 @@ class QuenMatKhauTest extends KiemThuApi {
     }
 
     @Test
+    void TK02_datLaiThanhCongThiHuyPhienTrongCookieDuLaCuaNguoiKhac() {
+        var nhanVien = taoNguoi(VaiTro.HO_TRO);
+        var mayChung = dangNhap(nhanVien);
+        var mayKhac = dangNhap(nhanVien);
+        var khach = taoNguoi(VaiTro.KHACH_HANG);
+        String lienKet = yeuCau(khach);
+        mayChung.quenAccessToken();
+
+        var kq = mayChung.post("/api/v1/auth/mat-khau-moi", Map.of("token", lienKet, "matKhauMoi", MOI));
+        assertThat(kq.ma()).isEqualTo(204);
+        assertThat(mayChung.refreshCookie()).isNull();
+        assertThat(jdbc.sql("SELECT count(*) FROM refresh_token WHERE ma_tai_khoan = ?").param(nhanVien.ma())
+                .query(Integer.class).single()).isEqualTo(1);
+        assertThat(mayKhac.post("/api/v1/auth/access-token", null).ma()).isEqualTo(200);
+    }
+
+    @Test
+    void TK02_datLaiThatBaiThiGiuNguyenPhienTrongCookie() {
+        var t = dangNhapMoi(VaiTro.HO_TRO);
+        String cookie = t.refreshCookie().getValue();
+        String lienKet = yeuCau(taoNguoi(VaiTro.KHACH_HANG));
+        t.quenAccessToken();
+        for (var sai : List.of(Map.of("token", "khong-co", "matKhauMoi", MOI), Map.of("token", lienKet, "matKhauMoi", "ngan"))) {
+            var kq = t.post("/api/v1/auth/mat-khau-moi", sai);
+            assertThat(kq.ma()).isEqualTo(400);
+            assertThat(kq.header().firstValue("Set-Cookie")).isEmpty();
+        }
+        assertThat(t.refreshCookie().getValue()).isEqualTo(cookie);
+        assertThat(t.post("/api/v1/auth/access-token", null).ma()).isEqualTo(200);
+    }
+
+    @Test
     void TK02_databaseChiLuuTokenDaBam() {
         var nguoi = taoNguoi(VaiTro.KHACH_HANG);
         String token = yeuCau(nguoi);
@@ -83,7 +115,7 @@ class QuenMatKhauTest extends KiemThuApi {
         String t2 = yeuCau(doiEmail);
         var yc = thongTin(doiEmail.ten(), VaiTro.KHACH_HANG);
         yc.put("email", "moi-" + doiEmail.email());
-        assertThat(dangNhapMoi(VaiTro.ADMIN).put("/api/v1/tai-khoan/" + doiEmail.ma(), yc).ma()).isEqualTo(200);
+        assertThat(sua(dangNhapMoi(VaiTro.ADMIN), "/api/v1/tai-khoan/" + doiEmail.ma(), yc).ma()).isEqualTo(200);
         assertThat(datLai(t2, MOI).ma()).isEqualTo(400);
 
         var doiMatKhau = taoNguoi(VaiTro.KHACH_HANG);

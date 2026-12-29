@@ -31,7 +31,9 @@ class TaiKhoanControllerTest extends KiemThuApi {
         assertThat(t.get("/api/v1/tai-khoan").ma()).isEqualTo(403);
         assertThat(t.get(goc).ma()).isEqualTo(403);
         assertThat(t.post("/api/v1/tai-khoan", thongTin(tenMoi(), VaiTro.ADMIN)).ma()).isEqualTo(403);
-        assertThat(t.put(goc, thongTin(nanNhan.ten(), VaiTro.ADMIN)).ma()).isEqualTo(403);
+        var sua = thongTin(nanNhan.ten(), VaiTro.ADMIN);
+        sua.put("phienBan", 0);
+        assertThat(t.put(goc, sua).ma()).isEqualTo(403);
         assertThat(t.put(goc + "/trang-thai", Map.of("trangThai", false)).ma()).isEqualTo(403);
         assertThat(t.post(goc + "/mat-khau-tam", null).ma()).isEqualTo(403);
     }
@@ -49,7 +51,7 @@ class TaiKhoanControllerTest extends KiemThuApi {
 
         yeuCau.put("hoTen", "Tên Mới");
         yeuCau.put("vaiTro", new VaiTro[] {VaiTro.KHO, VaiTro.Y_TE});
-        assertThat(admin.put(goc, yeuCau).ma()).isEqualTo(200);
+        assertThat(sua(admin, goc, yeuCau).ma()).isEqualTo(200);
         var xem = admin.get(goc).data();
         assertThat(xem.get("hoTen").asString()).isEqualTo("Tên Mới");
         assertThat(xem.get("sdt").asString()).isEqualTo("0900000000");
@@ -75,7 +77,7 @@ class TaiKhoanControllerTest extends KiemThuApi {
         assertThat(kq.oLoi()).contains("email");
 
         var khac = taoNguoi(VaiTro.KHO);
-        assertThat(admin.put("/api/v1/tai-khoan/" + khac.ma(), trungEmail).ma()).isEqualTo(409);
+        assertThat(sua(admin, "/api/v1/tai-khoan/" + khac.ma(), trungEmail).ma()).isEqualTo(409);
     }
 
     @Test
@@ -114,17 +116,53 @@ class TaiKhoanControllerTest extends KiemThuApi {
         var yeuCau = thongTin(nguoi.ten(), VaiTro.KHO);
         for (int dung : new int[] {1900, namNay}) {
             yeuCau.put("namSinh", dung);
-            assertThat(admin.put(goc, yeuCau).ma()).isEqualTo(200);
+            assertThat(sua(admin, goc, yeuCau).ma()).isEqualTo(200);
         }
         for (int sai : new int[] {1899, namNay + 1}) {
             yeuCau.put("namSinh", sai);
-            assertThat(admin.put(goc, yeuCau).oLoi()).containsExactly("namSinh");
+            assertThat(sua(admin, goc, yeuCau).oLoi()).containsExactly("namSinh");
             var tao = thongTin(tenMoi(), VaiTro.KHO);
             tao.put("namSinh", sai);
             var kq = admin.post("/api/v1/tai-khoan", tao);
             assertThat(kq.ma()).isEqualTo(400);
             assertThat(kq.oLoi()).containsExactly("namSinh");
         }
+    }
+
+    @Test
+    void TK03_suaTuFormCuBiTuChoiDeKhongMatThayDoiCuaNguoiKhac() {
+        var admin = dangNhapMoi(VaiTro.ADMIN);
+        var nguoi = taoNguoi(VaiTro.KHO);
+        String goc = "/api/v1/tai-khoan/" + nguoi.ma();
+        var formCu = thongTin(nguoi.ten(), VaiTro.KHO);
+        assertThat(admin.put(goc, formCu).oLoi()).containsExactly("phienBan");
+        formCu.put("phienBan", admin.get(goc).data().get("phienBan").asInt());
+        // Đổi mật khẩu không phải là sửa thông tin nên không làm form hết hiệu lực
+        admin.post(goc + "/mat-khau-tam", null);
+        assertThat(admin.get(goc).data().get("phienBan").asInt()).isEqualTo(formCu.get("phienBan"));
+
+        assertThat(sua(admin, goc, thongTin(nguoi.ten(), VaiTro.KHO, VaiTro.Y_TE)).ma()).isEqualTo(200);
+        var kq = admin.put(goc, formCu);
+        assertThat(kq.ma()).isEqualTo(409);
+        assertThat(kq.code()).isEqualTo("DU_LIEU_DA_THAY_DOI");
+        assertThat(admin.get(goc).data().get("vaiTro").size()).isEqualTo(2);
+    }
+
+    @Test
+    void TK03_namSinhVaSdtCuaTaiKhoanThuanKhachBiTuChoi() {
+        var admin = dangNhapMoi(VaiTro.ADMIN);
+        for (var o : Map.of("namSinh", (Object) 1990, "sdt", "0900000000").entrySet()) {
+            var yeuCau = thongTin(tenMoi(), VaiTro.KHACH_HANG);
+            yeuCau.put(o.getKey(), o.getValue());
+            var kq = admin.post("/api/v1/tai-khoan", yeuCau);
+            assertThat(kq.ma()).isEqualTo(400);
+            assertThat(kq.oLoi()).containsExactly(o.getKey());
+        }
+        // Từng là nhân viên thì vẫn còn hồ sơ để lưu
+        var nguoi = taoNguoi(VaiTro.KHO);
+        var yeuCau = thongTin(nguoi.ten(), VaiTro.KHACH_HANG);
+        yeuCau.put("namSinh", 1990);
+        assertThat(sua(admin, "/api/v1/tai-khoan/" + nguoi.ma(), yeuCau).data().get("namSinh").asInt()).isEqualTo(1990);
     }
 
     @Test
@@ -149,9 +187,9 @@ class TaiKhoanControllerTest extends KiemThuApi {
         var phien = dangNhap(nguoi);
         var yeuCau = thongTin(nguoi.ten(), VaiTro.KHO);
         yeuCau.put("hoTen", "Tên Mới");
-        admin.put("/api/v1/tai-khoan/" + nguoi.ma(), yeuCau);
+        sua(admin, "/api/v1/tai-khoan/" + nguoi.ma(), yeuCau);
         assertThat(phien.get("/api/v1/auth/nguoi-dung").ma()).isEqualTo(200);
-        admin.put("/api/v1/tai-khoan/" + nguoi.ma(), thongTin(nguoi.ten(), VaiTro.Y_TE));
+        sua(admin, "/api/v1/tai-khoan/" + nguoi.ma(), thongTin(nguoi.ten(), VaiTro.Y_TE));
         assertThat(phien.get("/api/v1/auth/nguoi-dung").ma()).isEqualTo(401);
     }
 
@@ -194,7 +232,7 @@ class TaiKhoanControllerTest extends KiemThuApi {
         var admin = dangNhap(nguoi);
         chiConAdmin(nguoi);
         assertThat(admin.put("/api/v1/tai-khoan/" + nguoi.ma() + "/trang-thai", Map.of("trangThai", false)).ma()).isEqualTo(409);
-        assertThat(admin.put("/api/v1/tai-khoan/" + nguoi.ma(), thongTin(nguoi.ten(), VaiTro.KHO)).ma()).isEqualTo(409);
+        assertThat(sua(admin, "/api/v1/tai-khoan/" + nguoi.ma(), thongTin(nguoi.ten(), VaiTro.KHO)).ma()).isEqualTo(409);
         assertThat(admin.get("/api/v1/auth/nguoi-dung").ma()).isEqualTo(200);
     }
 

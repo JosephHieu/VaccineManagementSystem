@@ -3,7 +3,8 @@ package vn.tiemchung.vacxin.service;
 import java.util.UUID;
 import org.springframework.data.domain.Pageable;
 import vn.tiemchung.common.dto.PageResponse;
-import vn.tiemchung.vacxin.dto.request.LuuVacXinRequest;
+import vn.tiemchung.vacxin.dto.request.SuaVacXinRequest;
+import vn.tiemchung.vacxin.dto.request.TaoVacXinRequest;
 import vn.tiemchung.vacxin.dto.response.VacXinResponse;
 import vn.tiemchung.vacxin.dto.response.VacXinTraCuuResponse;
 
@@ -21,9 +22,10 @@ public interface VacXinService {
 
     VacXinResponse xem(UUID ma);
 
-    VacXinResponse tao(LuuVacXinRequest yeuCau);
+    VacXinResponse tao(TaoVacXinRequest yeuCau);
 
-    VacXinResponse sua(UUID ma, LuuVacXinRequest yeuCau);
+    /** Bị từ chối nếu người khác đã sửa sau khi form được mở. */
+    VacXinResponse sua(UUID ma, SuaVacXinRequest yeuCau);
 
     VacXinResponse ngungSuDung(UUID ma);
 

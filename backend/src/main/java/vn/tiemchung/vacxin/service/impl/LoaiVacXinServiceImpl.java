@@ -48,7 +48,7 @@ class LoaiVacXinServiceImpl implements LoaiVacXinService {
 
     @Override
     public LoaiVacXinResponse doiTen(UUID ma, LuuLoaiVacXinRequest yeuCau) {
-        LoaiVacXin l = lay(ma);
+        LoaiVacXin l = layDeSua(ma);
         l.doiTen(yeuCau.tenLoaiVacXin().strip());
         ghiNgay();
         log.info("Đổi tên loại vắc xin maLoaiVacXin={}", ma);
@@ -57,7 +57,7 @@ class LoaiVacXinServiceImpl implements LoaiVacXinService {
 
     @Override
     public void xoa(UUID ma) {
-        loaiVacXin.delete(lay(ma));
+        loaiVacXin.delete(layDeSua(ma));
         ghiNgay();
         log.info("Xóa loại vắc xin maLoaiVacXin={}", ma);
     }
@@ -77,7 +77,8 @@ class LoaiVacXinServiceImpl implements LoaiVacXinService {
         }
     }
 
-    private LoaiVacXin lay(UUID ma) {
-        return loaiVacXin.findById(ma).orElseThrow(() -> new AppException(ErrorCode.LOAI_VAC_XIN_KHONG_TON_TAI));
+    /** Khóa dòng, để hai người cùng xóa hay đổi tên thì người sau nhận 404 thay vì lỗi hệ thống. */
+    private LoaiVacXin layDeSua(UUID ma) {
+        return loaiVacXin.timDeSua(ma).orElseThrow(() -> new AppException(ErrorCode.LOAI_VAC_XIN_KHONG_TON_TAI));
     }
 }

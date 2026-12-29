@@ -26,6 +26,8 @@ export interface VacXinTraCuu {
 export interface VacXin extends VacXinTraCuu {
   dieuKienBaoQuan: string | null
   trangThai: boolean
+  /** Gửi lại khi sửa, để không ghi đè thay đổi của người khác. */
+  phienBan: number
 }
 
 export interface BoLocTraCuu {

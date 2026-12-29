@@ -55,6 +55,8 @@ test('TK-03: sửa tài khoản giữ giá trị cũ và gửi năm sinh dạng 
   const SUA = 'PUT /api/v1/tai-khoan/k1'
   const chiTiet = {
     ...KHACH,
+    // Admin đầu tiên tạo từ cấu hình cũ có thể mang tên không theo quy tắc
+    tenDangNhap: 'ten@cu',
     vaiTro: ['KHO'],
     cmnd: null,
     noiO: null,
@@ -62,6 +64,7 @@ test('TK-03: sửa tài khoản giữ giá trị cũ và gửi năm sinh dạng 
     namSinh: 1990,
     sdt: null,
     ngayTao: '',
+    phienBan: 4,
   }
   const lanGoi = giaLap({
     [LAM_MOI]: laAdmin,
@@ -78,6 +81,7 @@ test('TK-03: sửa tài khoản giữ giá trị cũ và gửi năm sinh dạng 
     hoTen: 'Tên Mới',
     namSinh: 1990,
     vaiTro: ['KHO'],
+    phienBan: 4,
   })
 })
 
@@ -105,6 +109,24 @@ test('TK-03: khóa phải xác nhận, xong thì danh sách tự tải lại', a
   bam('Khóa tài khoản')
   expect(await screen.findByText('Đã khóa')).toBeInTheDocument()
   expect(lanGoi.find((l) => l.khoa === KHOA)?.noiDung).toEqual({ trangThai: false })
+})
+
+test('TK-03: khóa thành công thì lỗi cũ của việc đặt lại mật khẩu biến mất', async () => {
+  giaLap({
+    [LAM_MOI]: laAdmin,
+    'GET /api/v1/tai-khoan': () => motTrang(KHACH),
+    'POST /api/v1/tai-khoan/k1/mat-khau-tam': () => loi(500, 'INTERNAL_ERROR', 'Hệ thống gặp lỗi'),
+    'PUT /api/v1/tai-khoan/k1/trang-thai': () => ok({ ...KHACH, trangThai: false }),
+  })
+  mo('/quan-tri/tai-khoan')
+  await screen.findByText('khach1')
+  bam('Đặt lại mật khẩu')
+  fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Đặt lại mật khẩu' }))
+  await screen.findByRole('alert')
+  bam('Khóa')
+  await screen.findByRole('alertdialog')
+  bam('Khóa tài khoản')
+  await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
 })
 
 test('TK-03: danh sách lỗi thì có nút thử lại; tìm kiếm nằm trên URL', async () => {

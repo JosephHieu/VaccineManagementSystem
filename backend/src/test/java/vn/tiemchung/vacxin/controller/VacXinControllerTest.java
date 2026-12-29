@@ -78,7 +78,7 @@ class VacXinControllerTest extends KiemThuVacXin {
         var yeuCau = vacXin(ten, taoLoai(taiChinh));
         String goc = tao(taiChinh, yeuCau);
         yeuCau.put("donGia", 2500);
-        taiChinh.put(goc, yeuCau);
+        sua(taiChinh, goc, yeuCau);
         assertThat(tim(dangNhapMoi(VaiTro.KHACH_HANG), ten).data().get("items").get(0).get("donGia").asInt())
                 .isEqualTo(2500);
     }

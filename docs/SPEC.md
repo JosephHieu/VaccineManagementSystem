@@ -129,6 +129,7 @@ Dùng `db-schema.svg` (20 bảng) làm gốc. So với ảnh dbdiagram (18 bản
 | D9  | Nhiều cột quan trọng cho phép trống; `TenDangNhap` chưa rõ có unique       | Thêm `NOT NULL`, `UNIQUE`, `CHECK (so_luong >= 0)`                                            |
 | D10 | Không có bảng phác đồ: số mũi, khoảng cách giữa các mũi                    | Bản đầu: nhân viên y tế tự nhập ngày tiêm tiếp theo như SRS. Phác đồ tự động để giai đoạn sau |
 | D11 | `VACXIN` chưa có mã ngắn, trạng thái (Q12, Q13)                            | Thêm `MaHienThi` (duy nhất), `TrangThai`, `NgayTao`, `NgayCapNhat`; tên và hàm lượng không trùng cả đôi |
+| D12 | Hai người cùng sửa thì người lưu sau ghi đè người trước                   | Thêm `PhienBan` vào `VACXIN`, `TAIKHOAN`; lưu từ form cũ thì bị từ chối                       |
 
 ## 6. Yêu cầu phi chức năng
 

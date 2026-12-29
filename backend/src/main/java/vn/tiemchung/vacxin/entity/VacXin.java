@@ -38,6 +38,7 @@ public class VacXin {
     private String dieuKienBaoQuan;
     private BigDecimal donGia;
     private boolean trangThai = true;
+    private int phienBan;
     private Instant ngayTao = Instant.now();
     private Instant ngayCapNhat;
 
@@ -53,6 +54,7 @@ public class VacXin {
         this.phongNguaBenh = phongNguaBenh;
         this.hamLuong = hamLuong;
         this.dieuKienBaoQuan = dieuKienBaoQuan;
+        this.phienBan++;
         this.ngayCapNhat = Instant.now();
     }
 

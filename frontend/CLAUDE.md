@@ -78,6 +78,7 @@ Dùng Redux Toolkit. Chọn nơi lưu theo loại dữ liệu:
 
 - Cả ứng dụng có một `baseApi` trong `lib/`. Mỗi tính năng thêm endpoint bằng `injectEndpoints`.
 - Base query bóc `data` từ `ApiResponse`; khi lỗi trả về `status`, `code`, `message`, `errors`, `requestId`.
+- API công khai (đăng nhập, quên và đặt lại mật khẩu) khai báo `extraOptions: { congKhai: true }`: không gửi access token, không làm mới phiên khi gặp 401.
 - Khai báo `providesTags` và `invalidatesTags` để danh sách tự tải lại sau khi thêm, sửa, xóa.
 - Xử lý theo `code`, không so sánh câu chữ của `message`.
 - Access token chỉ giữ trong store (bộ nhớ). Không lưu `localStorage`, không dùng redux-persist cho token. Refresh token do backend đặt trong cookie HttpOnly.

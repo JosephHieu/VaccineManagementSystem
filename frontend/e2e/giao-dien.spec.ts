@@ -24,6 +24,7 @@ const TAI_KHOAN = [
   namSinh: null,
   sdt: null,
   ngayTao: '2026-01-01T00:00:00Z',
+  phienBan: 0,
 }))
 const TAM = { maTaiKhoan: 'm1', tenDangNhap: 'kho01', matKhauTam: 'Tam23456' }
 
@@ -49,7 +50,26 @@ const VAC_XIN = [
   dieuKienBaoQuan: null,
   donGia,
   trangThai,
+  phienBan: 0,
 }))
+
+/** Loại bị người khác xóa trong lúc đang nhập form. */
+async function xoaHetLoai(page: Page) {
+  await page.route('**/api/v1/loai-vac-xin*', (route) =>
+    route.fulfill({ json: { success: true, data: { items: [], page: 0, size: 100, totalItems: 0, totalPages: 0 } } }),
+  )
+  await page.route('**/api/v1/quan-ly/vac-xin', (route) =>
+    route.fulfill({
+      status: 400,
+      json: {
+        success: false,
+        code: 'LOAI_VAC_XIN_CHUA_DUNG',
+        message: 'Loại vắc xin này không còn. Hãy chọn loại khác',
+        errors: [{ field: 'maLoaiVacXin', message: 'Loại vắc xin này không còn. Hãy chọn loại khác' }],
+      },
+    }),
+  )
+}
 
 type NguoiThu = 'KHACH_VANG_LAI' | 'QUAN_TRI' | 'MAT_KHAU_TAM' | 'KHACH_HANG'
 
@@ -235,6 +255,24 @@ const TRANG: {
       },
     },
     { ten: 'sua-vac-xin', duongDan: '/tai-chinh/vac-xin/v1', nguoi: 'QUAN_TRI' },
+    {
+      ten: 'them-vac-xin-het-loai',
+      duongDan: '/tai-chinh/vac-xin/moi',
+      nguoi: 'QUAN_TRI',
+      lam: async (p) => {
+        await p.getByLabel('Tên vắc xin').fill('Vắc xin mẫu')
+        await p.getByLabel('Loại vắc xin').selectOption('l0')
+        await p.getByLabel('Bệnh phòng ngừa').fill('bệnh mẫu')
+        await p.getByLabel('Giá một liều').fill('1000')
+        await p.getByLabel('Tối thiểu').fill('1')
+        await xoaHetLoai(p)
+        await p.getByRole('button', { name: 'Thêm vắc xin' }).click()
+        await expect(p.getByText('Chưa có loại vắc xin')).toBeVisible()
+        await expect(p.getByLabel('Tên vắc xin')).toHaveValue('Vắc xin mẫu')
+        await p.unroute('**/api/v1/loai-vac-xin*')
+        await p.unroute('**/api/v1/quan-ly/vac-xin')
+      },
+    },
     { ten: 'loai-vac-xin', duongDan: '/tai-chinh/vac-xin/loai', nguoi: 'QUAN_TRI' },
     {
       ten: 'them-loai',

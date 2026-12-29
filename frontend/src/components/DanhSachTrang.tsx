@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Navigate, useLocation } from 'react-router-dom'
 import type { PageResponse } from '@/lib/pageResponse'
 import Button from './Button'
 import DangTai from './DangTai'
@@ -24,6 +25,7 @@ export default function DanhSachTrang<T>(p: Props<T>) {
   const { data, error, refetch } = p.ketQua
   if (error) return <ThongBaoLoi loi={error} thuLai={() => void refetch()} />
   if (!data) return <DangTai />
+  if (data.totalItems > 0 && data.items.length === 0) return <VeTrangCuoi trang={data} />
   if (data.totalItems > 0) {
     return (
       <>
@@ -47,4 +49,13 @@ export default function DanhSachTrang<T>(p: Props<T>) {
       )}
     </Phieu>
   )
+}
+
+/** Trang trên URL không còn, ví dụ vừa xóa dòng cuối của trang cuối. */
+function VeTrangCuoi({ trang }: { trang: PageResponse<unknown> }) {
+  const thamSo = new URLSearchParams(useLocation().search)
+  // URL đã đổi mà dữ liệu trang mới chưa về
+  if (Number(thamSo.get('page')) !== trang.page) return <DangTai />
+  thamSo.set('page', String(trang.totalPages - 1))
+  return <Navigate replace to={{ search: thamSo.toString() }} />
 }

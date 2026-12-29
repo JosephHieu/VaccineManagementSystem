@@ -103,6 +103,7 @@ src/main/java/vn/tiemchung/
 
 ## Database
 
+- Request sửa toàn bộ thông tin gửi kèm `phienBan` nhận được lúc mở form; khác số hiện tại thì trả 409 `DU_LIEU_DA_THAY_DOI`. So sánh sau khi đã khóa dòng.
 - Trùng dữ liệu hay còn nơi dùng: để ràng buộc database quyết định, `flush()` rồi đổi lỗi bằng `RangBuoc`. Không kiểm tra trước bằng `exists`.
 - Chỉ đổi cấu trúc bằng migration Flyway mới: `V2__them_lo_vac_xin.sql`. Không sửa migration đã commit.
 - `ddl-auto: validate`, `open-in-view: false`.

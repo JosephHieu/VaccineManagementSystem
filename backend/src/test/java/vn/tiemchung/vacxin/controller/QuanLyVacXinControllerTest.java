@@ -30,6 +30,7 @@ class QuanLyVacXinControllerTest extends KiemThuVacXin {
         assertThat(t.get(QUAN_LY).ma()).isEqualTo(403);
         assertThat(t.get(goc).ma()).isEqualTo(403);
         assertThat(t.post(QUAN_LY, yeuCau).ma()).isEqualTo(403);
+        yeuCau.put("phienBan", 0);
         assertThat(t.put(goc, yeuCau).ma()).isEqualTo(403);
         assertThat(t.put(goc + "/trang-thai", Map.of("trangThai", false)).ma()).isEqualTo(403);
     }
@@ -60,7 +61,7 @@ class QuanLyVacXinControllerTest extends KiemThuVacXin {
         yeuCau.putAll(Map.of("tenVacXin", ten + " mới", "maLoaiVacXin", loaiMoi, "hamLuong", "liều thử",
                 "tuoiToiThieuThang", 7, "tuoiToiDaThang", 7, "doTuoiTiemChung", "chữ thử",
                 "dieuKienBaoQuan", "bảo quản thử", "donGia", 0));
-        assertThat(t.put(goc, yeuCau).ma()).isEqualTo(200);
+        assertThat(sua(t, goc, yeuCau).ma()).isEqualTo(200);
         v = t.get(goc).data();
         assertThat(v.get("maHienThi").asString()).isEqualTo(ma);
         assertThat(v.get("tenVacXin").asString()).isEqualTo(ten + " mới");
@@ -101,7 +102,7 @@ class QuanLyVacXinControllerTest extends KiemThuVacXin {
         var yeuCau = vacXin(tenMoi(), taoLoai(t));
         String goc = tao(t, yeuCau);
         yeuCau.put(o, sai);
-        for (var kq : new TrinhDuyet.PhanHoi[] {t.post(QUAN_LY, yeuCau), t.put(goc, yeuCau)}) {
+        for (var kq : new TrinhDuyet.PhanHoi[] {t.post(QUAN_LY, yeuCau), sua(t, goc, yeuCau)}) {
             assertThat(kq.ma()).isEqualTo(400);
             assertThat(kq.oLoi()).containsExactly(o);
         }
@@ -129,7 +130,7 @@ class QuanLyVacXinControllerTest extends KiemThuVacXin {
         yeuCau.put("hamLuong", "loại nhỏ");
         String khac = tao(t, yeuCau);
         yeuCau.remove("hamLuong");
-        assertThat(t.put(khac, yeuCau).ma()).isEqualTo(409);
+        assertThat(sua(t, khac, yeuCau).ma()).isEqualTo(409);
     }
 
     @RepeatedTest(5)
@@ -139,6 +140,35 @@ class QuanLyVacXinControllerTest extends KiemThuVacXin {
         var yeuCau = vacXin(tenMoi(), taoLoai(a));
         assertThat(dongThoi(() -> a.post(QUAN_LY, yeuCau).ma(), () -> b.post(QUAN_LY, yeuCau).ma()))
                 .containsExactlyInAnyOrder(201, 409);
+    }
+
+    @Test
+    void TC01_suaTuFormCuBiTuChoiDeKhongMatGiaMoi() {
+        var a = dangNhapMoi(VaiTro.TAI_CHINH);
+        var b = dangNhapMoi(VaiTro.TAI_CHINH);
+        var formCu = vacXin(tenMoi(), taoLoai(a));
+        String goc = tao(a, formCu);
+        assertThat(a.put(goc, formCu).oLoi()).containsExactly("phienBan");
+        formCu.put("phienBan", a.get(goc).data().get("phienBan").asInt());
+
+        var cuaB = new HashMap<>(formCu);
+        cuaB.put("donGia", 2500);
+        assertThat(b.put(goc, cuaB).ma()).isEqualTo(200);
+        var kq = a.put(goc, formCu);
+        assertThat(kq.ma()).isEqualTo(409);
+        assertThat(kq.code()).isEqualTo("DU_LIEU_DA_THAY_DOI");
+        assertThat(a.get(goc).data().get("donGia").asInt()).isEqualTo(2500);
+    }
+
+    @RepeatedTest(5)
+    void TC01_haiNguoiLuuCungLucThiChiMotNguoiDuoc() throws Exception {
+        var a = dangNhapMoi(VaiTro.TAI_CHINH);
+        var b = dangNhapMoi(VaiTro.TAI_CHINH);
+        var yeuCau = vacXin(tenMoi(), taoLoai(a));
+        String goc = tao(a, yeuCau);
+        yeuCau.put("phienBan", a.get(goc).data().get("phienBan").asInt());
+        assertThat(dongThoi(() -> a.put(goc, yeuCau).ma(), () -> b.put(goc, yeuCau).ma()))
+                .containsExactlyInAnyOrder(200, 409);
     }
 
     @Test
@@ -165,6 +195,7 @@ class QuanLyVacXinControllerTest extends KiemThuVacXin {
         String la = QUAN_LY + "/" + UUID.randomUUID();
         var yeuCau = new HashMap<>(vacXin(tenMoi(), taoLoai(t)));
         assertThat(t.get(la).ma()).isEqualTo(404);
+        yeuCau.put("phienBan", 0);
         assertThat(t.put(la, yeuCau).ma()).isEqualTo(404);
         assertThat(t.put(la + "/trang-thai", Map.of("trangThai", false)).ma()).isEqualTo(404);
         assertThat(t.get(QUAN_LY + "/khong-phai-uuid").ma()).isEqualTo(400);
@@ -180,7 +211,7 @@ class QuanLyVacXinControllerTest extends KiemThuVacXin {
         var yeuCau = vacXin(tenMoi(), taoLoai(t));
         String goc = tao(t, yeuCau);
         yeuCau.put("donGia", 2500);
-        var kq = t.put(goc, yeuCau);
+        var kq = sua(t, goc, yeuCau);
         assertThat(NhatKy.cua(output, kq)).anySatisfy(d -> assertThat(d)
                 .contains("giaCu=1000", "giaMoi=2500", nguoi.ma().toString()));
     }

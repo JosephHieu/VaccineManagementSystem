@@ -88,6 +88,19 @@ class LoaiVacXinControllerTest extends KiemThuVacXin {
         assertThat(kq).isIn(java.util.List.of(204, 400), java.util.List.of(409, 201));
     }
 
+    @RepeatedTest(5)
+    void TC01_haiNguoiCungXoaHoacDoiTenMotLoaiThiKhongLoiHeThong() throws Exception {
+        var a = dangNhapMoi(VaiTro.TAI_CHINH);
+        var b = dangNhapMoi(VaiTro.TAI_CHINH);
+        String xoa = LOAI + "/" + taoLoai(a);
+        assertThat(dongThoi(() -> a.delete(xoa).ma(), () -> b.delete(xoa).ma())).containsExactlyInAnyOrder(204, 404);
+        String doi = LOAI + "/" + taoLoai(a);
+        var ten = Map.of("tenLoaiVacXin", "Loại " + tenMoi());
+        var kq = dongThoi(() -> a.delete(doi).ma(), () -> b.put(doi, ten).ma());
+        assertThat(kq.get(0)).isEqualTo(204);
+        assertThat(kq.get(1)).isIn(200, 404);
+    }
+
     @Test
     void TC01_danhSachLoaiPhanTrangVaChiSapXepTheoTen() {
         var t = dangNhapMoi(VaiTro.TAI_CHINH);

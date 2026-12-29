@@ -123,6 +123,9 @@ class TaiKhoanServiceImpl implements TaiKhoanService {
     public TaiKhoanChiTietResponse sua(UUID ma, SuaTaiKhoanRequest yeuCau) {
         phanQuyen.khoaQuyenAdmin();
         TaiKhoan t = layDeSua(ma);
+        if (t.getPhienBan() != yeuCau.phienBan()) {
+            throw new AppException(ErrorCode.DU_LIEU_DA_THAY_DOI);
+        }
         if (!yeuCau.vaiTro().contains(VaiTro.ADMIN)) {
             giuAdminCuoiCung(t);
         }
@@ -218,6 +221,13 @@ class TaiKhoanServiceImpl implements TaiKhoanService {
     private void capNhatNhanVien(TaiKhoan t, ThongTinTaiKhoan i) {
         var hoSo = nhanVien.findByMaTaiKhoan(t.getMaTaiKhoan());
         if (hoSo.isEmpty() && t.chiLaKhachHang()) {
+            // Không có chỗ lưu, nên báo lại thay vì lặng lẽ bỏ đi
+            if (i.namSinh() != null) {
+                throw new AppException(ErrorCode.CHI_DANH_CHO_NHAN_VIEN, "namSinh");
+            }
+            if (Chuoi.boTrong(i.sdt()) != null) {
+                throw new AppException(ErrorCode.CHI_DANH_CHO_NHAN_VIEN, "sdt");
+            }
             return;
         }
         NhanVien nv = hoSo.orElseGet(() -> new NhanVien(t.getMaTaiKhoan()));

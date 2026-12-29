@@ -12,6 +12,8 @@ public enum ErrorCode {
     UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "Bạn chưa đăng nhập"),
     FORBIDDEN(HttpStatus.FORBIDDEN, "Bạn không có quyền thực hiện"),
     NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy nội dung yêu cầu"),
+    DU_LIEU_DA_THAY_DOI(HttpStatus.CONFLICT,
+            "Thông tin này vừa được người khác sửa. Hãy tải lại trang để xem bản mới rồi sửa lại"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Hệ thống gặp lỗi. Hãy thử lại sau"),
 
     SAI_THONG_TIN_DANG_NHAP(HttpStatus.UNAUTHORIZED, "Tên đăng nhập hoặc mật khẩu không đúng"),
@@ -30,6 +32,7 @@ public enum ErrorCode {
     TAI_KHOAN_KHONG_TON_TAI(HttpStatus.NOT_FOUND, "Không tìm thấy tài khoản"),
     TEN_DANG_NHAP_DA_DUNG(HttpStatus.CONFLICT, "Tên đăng nhập đã được sử dụng"),
     EMAIL_DA_DUNG(HttpStatus.CONFLICT, "Email đã được sử dụng"),
+    CHI_DANH_CHO_NHAN_VIEN(HttpStatus.BAD_REQUEST, "Chỉ nhập cho tài khoản nhân viên. Hãy bỏ trống hoặc chọn thêm quyền"),
     PHAI_CON_QUAN_TRI_VIEN(HttpStatus.CONFLICT, "Phải còn ít nhất một quản trị viên đang hoạt động"),
 
     VAC_XIN_KHONG_TON_TAI(HttpStatus.NOT_FOUND, "Không tìm thấy vắc xin"),

@@ -25,7 +25,7 @@ export default function SuaVacXinPage() {
       dangGui={isLoading}
       loi={loiSua}
       onGui={async (body) => {
-        const kq = await sua({ ma, body })
+        const kq = await sua({ ma, body: { ...body, phienBan: currentData.phienBan } })
         if (kq.error) return kq.error
         dispatch(baoXong(`Đã lưu vắc xin ${kq.data.maHienThi}`))
         await chuyenTrang('/tai-chinh/vac-xin')

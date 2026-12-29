@@ -1,0 +1,32 @@
+package vn.tiemchung.vacxin.dto.request;
+
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
+import java.util.UUID;
+import vn.tiemchung.common.dto.QuyTacChung;
+
+/**
+ * Không có mã hiển thị vì hệ thống tự sinh.
+ *
+ * @param doTuoiTiemChung chữ để hiển thị; để trống thì giao diện ghi từ hai số tháng
+ * @param tuoiToiDaThang để trống là không giới hạn
+ * @param donGia số đồng nguyên, 0 là miễn phí
+ */
+public record TaoVacXinRequest(
+        @NotBlank(message = QuyTacChung.BAT_BUOC) @Size(max = 255, message = QuyTacChung.QUA_DAI) String tenVacXin,
+        @NotNull(message = QuyTacChung.BAT_BUOC) UUID maLoaiVacXin,
+        @NotBlank(message = QuyTacChung.BAT_BUOC) @Size(max = 255, message = QuyTacChung.QUA_DAI) String phongNguaBenh,
+        @Size(max = 255, message = QuyTacChung.QUA_DAI) String hamLuong,
+        @NotNull(message = QuyTacChung.BAT_BUOC) @PositiveOrZero(message = QuyTac.LOI_TUOI)
+        @Max(value = QuyTac.TUOI_LON_NHAT, message = QuyTac.LOI_TUOI) Integer tuoiToiThieuThang,
+        @PositiveOrZero(message = QuyTac.LOI_TUOI) @Max(value = QuyTac.TUOI_LON_NHAT, message = QuyTac.LOI_TUOI) Integer tuoiToiDaThang,
+        @Size(max = 255, message = QuyTacChung.QUA_DAI) String doTuoiTiemChung,
+        @Size(max = 255, message = QuyTacChung.QUA_DAI) String dieuKienBaoQuan,
+        @NotNull(message = QuyTacChung.BAT_BUOC) @PositiveOrZero(message = QuyTac.LOI_GIA)
+        @Digits(integer = 13, fraction = 0, message = QuyTac.LOI_GIA) BigDecimal donGia) {
+}

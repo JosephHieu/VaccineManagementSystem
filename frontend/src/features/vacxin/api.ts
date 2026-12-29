@@ -1,4 +1,5 @@
 import { baseApi } from '@/lib/baseApi'
+import type { LoiApi } from '@/lib/loiApi'
 import type { PageResponse } from '@/lib/pageResponse'
 import type {
   BoLocTraCuu,
@@ -11,6 +12,11 @@ import type {
 } from './types'
 
 const DANH_SACH = { type: 'VacXin', id: 'DANH_SACH' } as const
+
+/** Loại đang chọn đã bị xóa thì tải lại danh sách loại, để không chọn nhầm lần nữa. */
+function tagKhiLoi(loi?: LoiApi) {
+  return loi?.code === 'LOAI_VAC_XIN_CHUA_DUNG' ? (['LoaiVacXin'] as const) : []
+}
 
 /** Bỏ các bộ lọc đang để trống. */
 function boTrong(boLoc: BoLocTraCuu | BoLocVacXin) {
@@ -47,11 +53,11 @@ export const {
     }),
     themVacXin: build.mutation<VacXin, VacXinInput>({
       query: (body) => ({ url: '/quan-ly/vac-xin', method: 'POST', body }),
-      invalidatesTags: (kq) => (kq ? [DANH_SACH] : []),
+      invalidatesTags: (kq, loi) => (kq ? [DANH_SACH] : tagKhiLoi(loi)),
     }),
-    suaVacXin: build.mutation<VacXin, { ma: string; body: VacXinInput }>({
+    suaVacXin: build.mutation<VacXin, { ma: string; body: VacXinInput & { phienBan: number } }>({
       query: ({ ma, body }) => ({ url: `/quan-ly/vac-xin/${ma}`, method: 'PUT', body }),
-      invalidatesTags: (kq, _, { ma }) => (kq ? [DANH_SACH, { type: 'VacXin', id: ma }] : []),
+      invalidatesTags: (kq, loi, { ma }) => (kq ? [DANH_SACH, { type: 'VacXin', id: ma }] : tagKhiLoi(loi)),
     }),
     doiTrangThaiVacXin: build.mutation<VacXin, { ma: string; trangThai: boolean }>({
       query: ({ ma, trangThai }) => ({ url: `/quan-ly/vac-xin/${ma}/trang-thai`, method: 'PUT', body: { trangThai } }),

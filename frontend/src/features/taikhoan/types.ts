@@ -18,6 +18,8 @@ export interface TaiKhoanChiTiet extends TaiKhoan {
   namSinh: number | null
   sdt: string | null
   ngayTao: string
+  /** Gửi lại khi sửa, để không ghi đè thay đổi của người khác. */
+  phienBan: number
 }
 
 export interface MatKhauTam {

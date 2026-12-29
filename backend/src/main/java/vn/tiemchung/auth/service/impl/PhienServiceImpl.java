@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.tiemchung.auth.dto.PhienMoi;
 import vn.tiemchung.auth.dto.request.DangNhapRequest;
+import vn.tiemchung.auth.dto.request.DatLaiMatKhauRequest;
 import vn.tiemchung.auth.dto.request.DoiMatKhauRequest;
 import vn.tiemchung.auth.dto.response.NguoiDungResponse;
 import vn.tiemchung.auth.dto.response.PhienResponse;
@@ -72,6 +73,12 @@ class PhienServiceImpl implements PhienService {
         TaiKhoanDangNhap t = matKhau.doiMatKhau(maTaiKhoan, yeuCau.matKhauHienTai(), yeuCau.matKhauMoi());
         refreshToken.xoaCua(maTaiKhoan);
         return moPhien(t);
+    }
+
+    @Override
+    public void datLaiMatKhau(DatLaiMatKhauRequest yeuCau, String token) {
+        matKhau.datLai(yeuCau.token(), yeuCau.matKhauMoi());
+        dangXuat(token);
     }
 
     @Override

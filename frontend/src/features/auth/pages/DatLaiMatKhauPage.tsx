@@ -1,13 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { Link, useLocation } from 'react-router-dom'
 import { useAppDispatch } from '@/app/hooks'
 import Button, { kieuNut } from '@/components/Button'
 import Phieu from '@/components/Phieu'
 import ThongBaoLoi, { KhoiLoi } from '@/components/ThongBaoLoi'
+import { ketThucPhien } from '@/lib/baseApi'
 import { ganLoiVaoForm } from '@/lib/ganLoiVaoForm'
 import { thanhLoiApi } from '@/lib/loiApi'
-import { xoaPhien } from '@/lib/phienSlice'
 import { useDatLaiMatKhauMutation } from '../api'
 import MatKhauMoiFields from '../components/MatKhauMoiFields'
 import { datLaiMatKhauSchema } from '../schemas'
@@ -16,13 +17,15 @@ import { datLaiMatKhauSchema } from '../schemas'
 export default function DatLaiMatKhauPage() {
   const token = new URLSearchParams(useLocation().hash.slice(1)).get('token')
   const dispatch = useAppDispatch()
-  const [datLai, { isLoading, isSuccess, error }] = useDatLaiMatKhauMutation()
+  const [datLai, { isLoading, error }] = useDatLaiMatKhauMutation()
+  // Giữ riêng, vì kết thúc phiên sẽ xóa luôn trạng thái của mutation
+  const [daXong, setDaXong] = useState(false)
   const form = useForm({
     resolver: zodResolver(datLaiMatKhauSchema),
     defaultValues: { matKhauMoi: '', nhapLai: '' },
   })
 
-  if (isSuccess) {
+  if (daXong) {
     return (
       <Phieu>
         <h2 className="text-trang text-than">Đã đặt lại mật khẩu</h2>
@@ -46,9 +49,13 @@ export default function DatLaiMatKhauPage() {
 
   const khiGui = form.handleSubmit(async ({ matKhauMoi }) => {
     const kq = await datLai({ token, matKhauMoi })
-    if (kq.error) ganLoiVaoForm(thanhLoiApi(kq.error), form, ['matKhauMoi'])
-    // Nếu trình duyệt đang đăng nhập tài khoản này thì phiên đó vừa bị kết thúc
-    else dispatch(xoaPhien())
+    if (kq.error) {
+      ganLoiVaoForm(thanhLoiApi(kq.error), form, ['matKhauMoi'])
+      return
+    }
+    setDaXong(true)
+    // Backend đã hủy phiên và cookie của trình duyệt này; ở đây chỉ còn dữ liệu trong bộ nhớ
+    ketThucPhien(dispatch)
   })
 
   return (
