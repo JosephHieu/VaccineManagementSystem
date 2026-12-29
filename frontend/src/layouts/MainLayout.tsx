@@ -2,6 +2,7 @@ import { Navigate, Outlet } from 'react-router-dom'
 import { useAppSelector } from '@/app/hooks'
 import TaiTrang from '@/components/TaiTrang'
 import ThongBaoLoi from '@/components/ThongBaoLoi'
+import ThongBaoNgan from '@/components/ThongBaoNgan'
 import { useDangXuatMutation } from '@/features/auth/api'
 import { selectNguoiDung } from '@/lib/phienSlice'
 import { MENU } from '@/lib/vaiTro'
@@ -13,7 +14,7 @@ export default function MainLayout() {
   const [dangXuat, { isLoading, error }] = useDangXuatMutation()
   if (!nguoiDung) return <Navigate to="/dang-nhap" replace />
 
-  const { phaiDoiMatKhau, vaiTro, hoTen } = nguoiDung
+  const { maTaiKhoan, phaiDoiMatKhau, vaiTro, hoTen } = nguoiDung
 
   return (
     <div className="md:grid md:min-h-dvh md:grid-cols-[5rem_minmax(0,1fr)] lg:grid-cols-[13rem_minmax(0,1fr)]">
@@ -22,7 +23,7 @@ export default function MainLayout() {
           Trung&nbsp;tâm tiêm&nbsp;chủng
         </p>
         <MenuChinh
-          chucNang={phaiDoiMatKhau ? [] : MENU.filter((m) => vaiTro.includes(m.vaiTro))}
+          chucNang={phaiDoiMatKhau ? [] : MENU.filter((m) => m.vaiTro.some((v) => vaiTro.includes(v)))}
           chiDangXuat={phaiDoiMatKhau}
           dangXuat={() => void dangXuat()}
           dangXuLy={isLoading}
@@ -35,10 +36,12 @@ export default function MainLayout() {
             <ThongBaoLoi loi={error} />
           </div>
         )}
-        <TaiTrang>
+        {/* Đổi người thì dựng lại trang, để form đang nhập dở không sang tay người khác */}
+        <TaiTrang key={maTaiKhoan}>
           <Outlet />
         </TaiTrang>
       </main>
+      <ThongBaoNgan />
     </div>
   )
 }

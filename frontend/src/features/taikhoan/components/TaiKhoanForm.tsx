@@ -9,7 +9,7 @@ import ThongBaoLoi from '@/components/ThongBaoLoi'
 import { ganLoiVaoForm } from '@/lib/ganLoiVaoForm'
 import { thanhLoiApi } from '@/lib/loiApi'
 import { CAC_VAI_TRO, TEN_VAI_TRO } from '@/lib/vaiTro'
-import { taiKhoanSchema } from '../schemas'
+import { suaTaiKhoanSchema, taiKhoanSchema } from '../schemas'
 import type { TaiKhoanChiTiet, TaiKhoanFormValues, TaiKhoanInput } from '../types'
 import ThongTinChungFields from './ThongTinChungFields'
 
@@ -41,7 +41,7 @@ function giaTriDau(cu?: TaiKhoanChiTiet): TaiKhoanFormValues {
 
 /** TK-03: dùng cho cả tạo mới và sửa. */
 export default function TaiKhoanForm({ tieuDe, nutGui, veDanhSach, cu, dangGui, loi, onGui }: Props) {
-  const form = useForm({ resolver: zodResolver(taiKhoanSchema), defaultValues: giaTriDau(cu) })
+  const form = useForm({ resolver: zodResolver(cu ? suaTaiKhoanSchema : taiKhoanSchema), defaultValues: giaTriDau(cu) })
   const { errors } = form.formState
 
   const khiGui = form.handleSubmit(async (v) => {

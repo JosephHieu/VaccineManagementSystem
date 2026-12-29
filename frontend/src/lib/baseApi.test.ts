@@ -48,3 +48,17 @@ test('TK-01: mất mạng lúc làm mới thì giữ phiên để thử lại', 
   expect(kq.error).toMatchObject({ code: 'MAT_KET_NOI' })
   expect(store.getState().phien.phien).not.toBeNull()
 })
+
+test('TK-01: tab khác đã đăng nhập người khác thì không gửi lại và xóa dữ liệu của người trước', async () => {
+  const nguoiMoi = { ...nguoi(['KHO']), maTaiKhoan: 'm2', hoTen: 'Người Mới' }
+  const { store, lanGoi, soLanLamMoi } = await moPhien(() => phien(nguoiMoi, 'token-2'))
+  const kq = await Promise.all([
+    store.dispatch(api.endpoints.thu.initiate('a')),
+    store.dispatch(api.endpoints.thu.initiate('b')),
+  ])
+  expect(kq.map((k) => k.data)).toEqual([undefined, undefined])
+  expect(soLanLamMoi()).toBe(1)
+  expect(lanGoi.filter((l) => l.khoa.includes('/thu/')).map((l) => l.token)).toEqual(['Bearer token-1', 'Bearer token-1'])
+  expect(store.getState().phien.phien?.nguoiDung.maTaiKhoan).toBe('m2')
+  expect(store.getState().thongBao.hienTai?.noiDung).toContain('Người Mới')
+})

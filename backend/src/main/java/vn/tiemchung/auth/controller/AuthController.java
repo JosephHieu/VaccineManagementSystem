@@ -28,7 +28,6 @@ import vn.tiemchung.common.config.AppProperties;
 import vn.tiemchung.common.dto.ApiResponse;
 import vn.tiemchung.common.security.CurrentUser;
 import vn.tiemchung.common.security.service.GioiHanThuService;
-import vn.tiemchung.taikhoan.service.MatKhauService;
 
 /** TK-01 và TK-02. */
 @RestController
@@ -41,7 +40,6 @@ class AuthController {
 
     private final PhienService phien;
     private final QuenMatKhauService quenMatKhau;
-    private final MatKhauService matKhau;
     private final GioiHanThuService gioiHan;
     private final AppProperties properties;
 
@@ -58,8 +56,7 @@ class AuthController {
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "204", useReturnTypeSchema = true)
     ResponseEntity<Void> dangXuat(@CookieValue(name = COOKIE, required = false) String refreshToken) {
         phien.dangXuat(refreshToken);
-        return ResponseEntity.noContent()
-                .header(HttpHeaders.SET_COOKIE, cookie("").maxAge(0).build().toString()).build();
+        return xoaCookie();
     }
 
     /** Cấp access token mới từ refresh token trong cookie. */
@@ -89,12 +86,18 @@ class AuthController {
                 ApiResponse.message("Nếu email thuộc một tài khoản đang hoạt động, liên kết sẽ được gửi đến"));
     }
 
-    /** Đặt lại mật khẩu bằng token trong email. */
+    /** Đặt lại mật khẩu bằng token trong email; thành công thì trình duyệt này cũng bị đăng xuất. */
     @PostMapping("/mat-khau-moi")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "204", useReturnTypeSchema = true)
-    ResponseEntity<Void> datLaiMatKhau(@Valid @RequestBody DatLaiMatKhauRequest yeuCau) {
-        matKhau.datLai(yeuCau.token(), yeuCau.matKhauMoi());
-        return ResponseEntity.noContent().build();
+    ResponseEntity<Void> datLaiMatKhau(@Valid @RequestBody DatLaiMatKhauRequest yeuCau,
+            @CookieValue(name = COOKIE, required = false) String refreshToken) {
+        phien.datLaiMatKhau(yeuCau, refreshToken);
+        return xoaCookie();
+    }
+
+    private ResponseEntity<Void> xoaCookie() {
+        return ResponseEntity.noContent()
+                .header(HttpHeaders.SET_COOKIE, cookie("").maxAge(0).build().toString()).build();
     }
 
     private ResponseEntity<ApiResponse<PhienResponse>> kemCookie(HttpStatus status, PhienMoi moi) {

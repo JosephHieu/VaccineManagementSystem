@@ -30,7 +30,7 @@ Giao diện lấy từ tập phiếu giấy than nhiều liên: mực xanh, gi�
 
 | Token      | Mã        | Nghĩa                           | Ví dụ                                    |
 | ---------- | --------- | ------------------------------- | ---------------------------------------- |
-| `lien-hong`| `#FFC4D2` | Hỏng, bị chặn, phải xử lý       | Lô hết hạn, lỗi đăng nhập, lịch đã hủy   |
+| `lien-hong`| `#FFC4D2` | Hỏng, bị chặn, phải xử lý       | Lô hết hạn, lỗi đăng nhập, lịch đã hủy, vắc xin ngừng sử dụng |
 | `lien-vang`| `#FFE07A` | Sắp tới hạn, cần chú ý          | Lô sắp hết hạn, hóa đơn chờ thanh toán   |
 | `lien-la`  | `#C4EBCF` | Đã xong                         | Đã tiêm, đã thanh toán, lưu thành công   |
 | `do`       | `#A80F35` | Chữ lỗi, số 0 khi hết hàng      | Lỗi dưới ô nhập                          |

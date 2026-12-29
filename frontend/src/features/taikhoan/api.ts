@@ -29,7 +29,7 @@ export const {
       query: (body) => ({ url: '/tai-khoan', method: 'POST', body }),
       invalidatesTags: (kq) => (kq ? [DANH_SACH] : []),
     }),
-    suaTaiKhoan: build.mutation<TaiKhoanChiTiet, { ma: string; body: TaiKhoanInput }>({
+    suaTaiKhoan: build.mutation<TaiKhoanChiTiet, { ma: string; body: TaiKhoanInput & { phienBan: number } }>({
       query: ({ ma, body }) => ({ url: `/tai-khoan/${ma}`, method: 'PUT', body }),
       invalidatesTags: (kq, _, { ma }) => (kq ? [DANH_SACH, { type: 'TaiKhoan', id: ma }] : []),
     }),

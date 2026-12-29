@@ -6,6 +6,9 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:${POSTGRES_PORT:5433}/${POSTGRES_DB:tiem_chung}
     username: ${POSTGRES_USER:tiem_chung}
+  flyway:
+    # Thêm dữ liệu mẫu, chỉ ở máy phát triển
+    locations: classpath:db/migration,classpath:db/dev-data
   mail:
     # Mặc định là Mailpit trong docker-compose
     host: ${SMTP_HOST:localhost}

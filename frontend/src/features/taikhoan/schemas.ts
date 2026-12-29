@@ -1,9 +1,8 @@
 import { z } from 'zod'
+import { BAT_BUOC, QUA_DAI } from '@/lib/quyTac'
 import { CAC_VAI_TRO } from '@/lib/vaiTro'
 
 // Cùng quy tắc với QuyTac.java ở backend
-const BAT_BUOC = 'Không được để trống'
-const QUA_DAI = 'Nội dung quá dài'
 const LOI_NAM_SINH = 'Năm sinh chưa đúng'
 
 export const khachHangSchema = z.object({
@@ -33,3 +32,6 @@ export const taiKhoanSchema = khachHangSchema.extend({
     .regex(/^(|\+?[0-9 .-]{8,19})$/, 'Số điện thoại chưa đúng'),
   vaiTro: z.array(z.enum(CAC_VAI_TRO)).min(1, 'Chọn ít nhất một quyền'),
 })
+
+/** Tên đăng nhập không sửa được nên không kiểm tra lại, kẻo tên cũ khác quy tắc thì không lưu được gì. */
+export const suaTaiKhoanSchema = taiKhoanSchema.extend({ tenDangNhap: z.string() })

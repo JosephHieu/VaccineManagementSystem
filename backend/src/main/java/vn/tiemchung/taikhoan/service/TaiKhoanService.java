@@ -26,6 +26,7 @@ public interface TaiKhoanService {
     /** @return false nếu hệ thống đã có Admin nên không tạo gì */
     boolean taoAdminDauTien(String tenDangNhap, String email, String matKhau);
 
+    /** Bị từ chối nếu người khác đã sửa sau khi form được mở. */
     TaiKhoanChiTietResponse sua(UUID ma, SuaTaiKhoanRequest yeuCau);
 
     TaiKhoanChiTietResponse khoa(UUID ma);

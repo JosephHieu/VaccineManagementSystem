@@ -12,8 +12,6 @@ final class QuyTac {
     static final String LOI_NAM_SINH = "Năm sinh chưa đúng";
     static final String LOI_EMAIL = "Email chưa đúng";
     static final String LOI_VAI_TRO = "Chọn ít nhất một quyền";
-    static final String BAT_BUOC = "Không được để trống";
-    static final String QUA_DAI = "Nội dung quá dài";
 
     private QuyTac() {
     }

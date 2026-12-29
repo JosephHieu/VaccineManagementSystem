@@ -17,6 +17,11 @@ const DanhSachTaiKhoanPage = lazy(() => import('@/features/taikhoan/pages/DanhSa
 const SuaTaiKhoanPage = lazy(() => import('@/features/taikhoan/pages/SuaTaiKhoanPage'))
 const TaoKhachHangPage = lazy(() => import('@/features/taikhoan/pages/TaoKhachHangPage'))
 const TaoTaiKhoanPage = lazy(() => import('@/features/taikhoan/pages/TaoTaiKhoanPage'))
+const DanhMucVacXinPage = lazy(() => import('@/features/vacxin/pages/DanhMucVacXinPage'))
+const LoaiVacXinPage = lazy(() => import('@/features/vacxin/pages/LoaiVacXinPage'))
+const SuaVacXinPage = lazy(() => import('@/features/vacxin/pages/SuaVacXinPage'))
+const ThemVacXinPage = lazy(() => import('@/features/vacxin/pages/ThemVacXinPage'))
+const TraCuuVacXinPage = lazy(() => import('@/features/vacxin/pages/TraCuuVacXinPage'))
 const TrangChuPage = lazy(() => import('./TrangChuPage'))
 
 function VeTrangDau() {
@@ -36,6 +41,7 @@ export default function AppRoutes() {
         <Route path="/doi-mat-khau" element={<DoiMatKhauPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/trang-chu" element={<TrangChuPage />} />
+          <Route path="/vac-xin" element={<TraCuuVacXinPage />} />
         </Route>
         <Route element={<ProtectedRoute vaiTro={['ADMIN']} />}>
           <Route path="/quan-tri/tai-khoan" element={<DanhSachTaiKhoanPage />} />
@@ -45,6 +51,12 @@ export default function AppRoutes() {
         <Route element={<ProtectedRoute vaiTro={['HO_TRO', 'ADMIN']} />}>
           <Route path="/ho-tro/khach-hang" element={<DanhSachKhachHangPage />} />
           <Route path="/ho-tro/khach-hang/moi" element={<TaoKhachHangPage />} />
+        </Route>
+        <Route element={<ProtectedRoute vaiTro={['TAI_CHINH', 'ADMIN']} />}>
+          <Route path="/tai-chinh/vac-xin" element={<DanhMucVacXinPage />} />
+          <Route path="/tai-chinh/vac-xin/moi" element={<ThemVacXinPage />} />
+          <Route path="/tai-chinh/vac-xin/loai" element={<LoaiVacXinPage />} />
+          <Route path="/tai-chinh/vac-xin/:ma" element={<SuaVacXinPage />} />
         </Route>
       </Route>
       <Route path="*" element={<VeTrangDau />} />

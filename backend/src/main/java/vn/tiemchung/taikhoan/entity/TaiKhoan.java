@@ -39,6 +39,8 @@ public class TaiKhoan {
     private boolean trangThai = true;
     private boolean phaiDoiMatKhau = true;
     private int phienBanPhien;
+    /** Tăng khi sửa thông tin hoặc quyền, để phát hiện form mở từ trước. */
+    private int phienBan;
     private Instant ngayTao = Instant.now();
     private Instant ngayCapNhat;
 
@@ -62,12 +64,14 @@ public class TaiKhoan {
         this.cmnd = cmnd;
         this.noiO = noiO;
         this.moTa = moTa;
+        this.phienBan++;
         this.ngayCapNhat = Instant.now();
     }
 
     public void datQuyen(Collection<PhanQuyen> quyenMoi) {
         phanQuyen.clear();
         phanQuyen.addAll(quyenMoi);
+        phienBan++;
         ketThucMoiPhien();
     }
 

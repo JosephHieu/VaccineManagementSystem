@@ -78,6 +78,7 @@ Dùng Redux Toolkit. Chọn nơi lưu theo loại dữ liệu:
 
 - Cả ứng dụng có một `baseApi` trong `lib/`. Mỗi tính năng thêm endpoint bằng `injectEndpoints`.
 - Base query bóc `data` từ `ApiResponse`; khi lỗi trả về `status`, `code`, `message`, `errors`, `requestId`.
+- API công khai (đăng nhập, quên và đặt lại mật khẩu) khai báo `extraOptions: { congKhai: true }`: không gửi access token, không làm mới phiên khi gặp 401.
 - Khai báo `providesTags` và `invalidatesTags` để danh sách tự tải lại sau khi thêm, sửa, xóa.
 - Xử lý theo `code`, không so sánh câu chữ của `message`.
 - Access token chỉ giữ trong store (bộ nhớ). Không lưu `localStorage`, không dùng redux-persist cho token. Refresh token do backend đặt trong cookie HttpOnly.
@@ -95,6 +96,7 @@ Dùng Redux Toolkit. Chọn nơi lưu theo loại dữ liệu:
 - Thao tác khó hoàn tác (hủy lịch, xuất kho, khóa tài khoản) phải có bước xác nhận.
 - Mọi ô nhập có `label`, dùng được bằng bàn phím, không chỉ dùng màu để báo trạng thái.
 - Dùng tốt từ 1024px; các trang của khách hàng dùng tốt cả trên điện thoại.
+- Trang danh sách: `useBoLoc` (bộ lọc trên URL), `OTimKiem`, `DanhSachTrang` (đủ bốn trạng thái và phân trang). Làm xong một việc thì `dispatch(baoXong('...'))`.
 - Dùng lại component trong `components/` trước khi tạo mới. Chỉ dùng một cách viết CSS trong cả dự án.
 - Ngày hiện `dd/MM/yyyy`, tiền hiện `1.500.000 ₫`, qua hàm trong `lib/`.
 

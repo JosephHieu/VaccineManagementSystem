@@ -11,7 +11,7 @@ function moMenu(soChucNang: number, { duongDan = '/trang-1', chiDangXuat = false
     duongDan: `/trang-${i + 1}`,
     nhan: `Chức năng ${i + 1}`,
     bieuTuong: IdCard,
-    vaiTro: 'ADMIN',
+    vaiTro: ['ADMIN'],
   }))
   const dangXuat = vi.fn()
   render(

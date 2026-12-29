@@ -24,10 +24,54 @@ const TAI_KHOAN = [
   namSinh: null,
   sdt: null,
   ngayTao: '2026-01-01T00:00:00Z',
+  phienBan: 0,
 }))
 const TAM = { maTaiKhoan: 'm1', tenDangNhap: 'kho01', matKhauTam: 'Tam23456' }
 
-type NguoiThu = 'KHACH_VANG_LAI' | 'QUAN_TRI' | 'MAT_KHAU_TAM'
+/** Số bịa để thử giao diện, không phải số liệu y tế. */
+const LOAI = ['Loại mẫu 1', 'Loại mẫu có tên rất dài để xem xuống dòng thế nào'].map((tenLoaiVacXin, i) => ({
+  maLoaiVacXin: `l${i}`,
+  tenLoaiVacXin,
+}))
+const VAC_XIN = [
+  ['Vắc xin mẫu A', 'bệnh mẫu', null, 1, 11, null, 111000, true],
+  ['Vắc xin mẫu có tên rất dài để xem xuống dòng', 'bệnh mẫu một, bệnh mẫu hai, bệnh mẫu ba', '1 liều mẫu', 22, null, null, 12222000, true],
+  ['Vắc xin mẫu C', 'bệnh mẫu', '3 liều mẫu', 0, 60, 'Độ tuổi mẫu ghi riêng', 0, false],
+].map(([tenVacXin, phongNguaBenh, hamLuong, tu, den, doTuoiTiemChung, donGia, trangThai], i) => ({
+  maVacXin: `v${i}`,
+  maHienThi: `VX-000${i + 1}`,
+  tenVacXin,
+  loaiVacXin: LOAI[i % 2],
+  phongNguaBenh,
+  hamLuong,
+  tuoiToiThieuThang: tu,
+  tuoiToiDaThang: den,
+  doTuoiTiemChung,
+  dieuKienBaoQuan: null,
+  donGia,
+  trangThai,
+  phienBan: 0,
+}))
+
+/** Loại bị người khác xóa trong lúc đang nhập form. */
+async function xoaHetLoai(page: Page) {
+  await page.route('**/api/v1/loai-vac-xin*', (route) =>
+    route.fulfill({ json: { success: true, data: { items: [], page: 0, size: 100, totalItems: 0, totalPages: 0 } } }),
+  )
+  await page.route('**/api/v1/quan-ly/vac-xin', (route) =>
+    route.fulfill({
+      status: 400,
+      json: {
+        success: false,
+        code: 'LOAI_VAC_XIN_CHUA_DUNG',
+        message: 'Loại vắc xin này không còn. Hãy chọn loại khác',
+        errors: [{ field: 'maLoaiVacXin', message: 'Loại vắc xin này không còn. Hãy chọn loại khác' }],
+      },
+    }),
+  )
+}
+
+type NguoiThu = 'KHACH_VANG_LAI' | 'QUAN_TRI' | 'MAT_KHAU_TAM' | 'KHACH_HANG'
 
 async function giaLapApi(page: Page, nguoi: NguoiThu, danhSachLoi = false, matKetNoi = false) {
   await page.route(
@@ -52,13 +96,16 @@ async function giaLapApi(page: Page, nguoi: NguoiThu, danhSachLoi = false, matKe
             tenDangNhap: 'admin',
             hoTen: 'Quản Trị Thử',
             email: 'a@example.com',
-            vaiTro: ['ADMIN', 'HO_TRO'],
+            vaiTro: nguoi === 'KHACH_HANG' ? ['KHACH_HANG'] : ['ADMIN', 'HO_TRO'],
             phaiDoiMatKhau: nguoi === 'MAT_KHAU_TAM',
           },
         })
       }
       if (duongDan.endsWith('/mat-khau-tam')) return ok(TAM)
       if (/\/tai-khoan\/m\d$/.test(duongDan)) return ok(TAI_KHOAN[0])
+      if (duongDan.endsWith('/loai-vac-xin'))
+        return ok({ items: LOAI, page: 0, size: 20, totalItems: LOAI.length, totalPages: 1 })
+      if (/\/vac-xin\/v\d/.test(duongDan)) return ok(VAC_XIN[1])
       if (danhSachLoi)
         return route.fulfill({
           status: 500,
@@ -68,13 +115,13 @@ async function giaLapApi(page: Page, nguoi: NguoiThu, danhSachLoi = false, matKe
       return ok(
         tuKhoa === 'zzz'
           ? { items: [], page: 0, size: 20, totalItems: 0, totalPages: 0 }
-          : { items: TAI_KHOAN, page: 0, size: 20, totalItems: 43, totalPages: 3 },
+          : { items: duongDan.endsWith('/vac-xin') ? VAC_XIN : TAI_KHOAN, page: 0, size: 20, totalItems: 43, totalPages: 3 },
       )
     },
   )
 }
 
-/** Chưa vai trò nào có đủ chức năng để hiện "Thêm" nên nối thêm vào menu thật. */
+/** Chưa vai trò nào có quá 4 chức năng nên nối thêm vào menu thật. */
 async function themChucNang(page: Page) {
   await page.route(
     (url) => url.pathname === '/src/lib/vaiTro.ts',
@@ -92,7 +139,7 @@ async function kiemTra(page: Page, ten: string) {
   await page.evaluate(() => document.fonts.ready)
   const kq = await page.evaluate(() => ({
     tranNgang: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    chamNho: [...document.querySelectorAll('button, a, input:not([type=checkbox]), label:has([type=checkbox])')]
+    chamNho: [...document.querySelectorAll('button, a, select, summary, input:not([type=checkbox]), label:has([type=checkbox])')]
       .map((e) => ({ ten: e.textContent, o: e.getBoundingClientRect() }))
       .filter(({ o }) => o.width > 0 && (o.width < 44 || o.height < 44))
       .map(({ ten, o }) => `${ten} ${o.width}x${o.height}`),
@@ -185,6 +232,68 @@ const TRANG: {
     { ten: 'tao-tai-khoan', duongDan: '/quan-tri/tai-khoan/moi', nguoi: 'QUAN_TRI' },
     { ten: 'sua-tai-khoan', duongDan: '/quan-tri/tai-khoan/m0', nguoi: 'QUAN_TRI' },
     { ten: 'tao-khach-hang', duongDan: '/ho-tro/khach-hang/moi', nguoi: 'QUAN_TRI' },
+    { ten: 'danh-muc', duongDan: '/tai-chinh/vac-xin', nguoi: 'QUAN_TRI' },
+    { ten: 'danh-muc-loi', duongDan: '/tai-chinh/vac-xin', nguoi: 'QUAN_TRI', loi: true },
+    { ten: 'danh-muc-khong-khop', duongDan: '/tai-chinh/vac-xin?tuKhoa=zzz', nguoi: 'QUAN_TRI' },
+    {
+      ten: 'danh-muc-ngung-dung',
+      duongDan: '/tai-chinh/vac-xin',
+      nguoi: 'QUAN_TRI',
+      lam: async (p) => {
+        await p.getByRole('button', { name: 'Ngừng sử dụng' }).first().click()
+        await p.getByRole('alertdialog').getByRole('button', { name: 'Ngừng sử dụng' }).click()
+        await expect(p.getByText('Đã ngừng sử dụng Vắc xin mẫu A')).toBeVisible()
+      },
+    },
+    {
+      ten: 'them-vac-xin-loi',
+      duongDan: '/tai-chinh/vac-xin/moi',
+      nguoi: 'QUAN_TRI',
+      lam: async (p) => {
+        await p.getByRole('button', { name: 'Thêm vắc xin' }).click()
+        await expect(p.getByText('Chọn loại vắc xin')).toBeVisible()
+      },
+    },
+    { ten: 'sua-vac-xin', duongDan: '/tai-chinh/vac-xin/v1', nguoi: 'QUAN_TRI' },
+    {
+      ten: 'them-vac-xin-het-loai',
+      duongDan: '/tai-chinh/vac-xin/moi',
+      nguoi: 'QUAN_TRI',
+      lam: async (p) => {
+        await p.getByLabel('Tên vắc xin').fill('Vắc xin mẫu')
+        await p.getByLabel('Loại vắc xin').selectOption('l0')
+        await p.getByLabel('Bệnh phòng ngừa').fill('bệnh mẫu')
+        await p.getByLabel('Giá một liều').fill('1000')
+        await p.getByLabel('Tối thiểu').fill('1')
+        await xoaHetLoai(p)
+        await p.getByRole('button', { name: 'Thêm vắc xin' }).click()
+        await expect(p.getByText('Chưa có loại vắc xin')).toBeVisible()
+        await expect(p.getByLabel('Tên vắc xin')).toHaveValue('Vắc xin mẫu')
+        await p.unroute('**/api/v1/loai-vac-xin*')
+        await p.unroute('**/api/v1/quan-ly/vac-xin')
+      },
+    },
+    { ten: 'loai-vac-xin', duongDan: '/tai-chinh/vac-xin/loai', nguoi: 'QUAN_TRI' },
+    {
+      ten: 'them-loai',
+      duongDan: '/tai-chinh/vac-xin/loai',
+      nguoi: 'QUAN_TRI',
+      lam: async (p) => {
+        await p.getByRole('button', { name: 'Thêm loại' }).click()
+        await expect(p.getByRole('dialog').getByLabel('Tên loại')).toBeFocused()
+      },
+    },
+    {
+      ten: 'tra-cuu',
+      duongDan: '/vac-xin',
+      nguoi: 'KHACH_HANG',
+      lam: async (p) => {
+        await p.getByText('Vắc xin mẫu A').click()
+        await expect(p.getByText('Từ 1 tháng đến 11 tháng')).toBeVisible()
+      },
+    },
+    { ten: 'tra-cuu-loi', duongDan: '/vac-xin', nguoi: 'KHACH_HANG', loi: true },
+    { ten: 'tra-cuu-khong-khop', duongDan: '/vac-xin?tuKhoa=zzz', nguoi: 'KHACH_HANG' },
   ]
 
 for (const { ten, duongDan, nguoi, loi, matKetNoi, nhieuMenu, lam } of TRANG) {

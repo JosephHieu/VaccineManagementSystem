@@ -1,7 +1,8 @@
 import { screen, waitFor } from '@testing-library/react'
 import { expect, test } from 'vitest'
+import { baseApi } from '@/lib/baseApi'
 import type { VaiTro } from '@/lib/vaiTro'
-import { bam, CHUA_DANG_NHAP, giaLap, LAM_MOI, loi, mo, nguoi, nhap, ok, phien } from '@/test/giaLap'
+import { bam, CHUA_DANG_NHAP, giaLap, LAM_MOI, loi, mo, nguoi, nhap, ok, phien, type XuLy } from '@/test/giaLap'
 
 const DANG_NHAP = 'POST /api/v1/auth/phien'
 
@@ -16,7 +17,8 @@ test.each<[VaiTro[], string]>([
   [['ADMIN'], 'Tài khoản'],
   [['HO_TRO'], 'Tài khoản khách hàng'],
   [['KHO'], 'Xin chào, Người Thử'],
-  [['KHACH_HANG'], 'Xin chào, Người Thử'],
+  [['TAI_CHINH'], 'Vắc xin'],
+  [['KHACH_HANG'], 'Tra cứu vắc xin'],
 ])('TK-01: %s đăng nhập thì đến trang "%s"', async (vaiTro, tieuDe) => {
   const lanGoi = giaLap({ [LAM_MOI]: CHUA_DANG_NHAP, [DANG_NHAP]: () => phien(nguoi(vaiTro)) })
   mo()
@@ -124,6 +126,90 @@ test('TK-02: gửi token lấy từ liên kết', async () => {
   bam('Đặt lại mật khẩu')
   expect(await screen.findByText('Đã đặt lại mật khẩu')).toBeInTheDocument()
   expect(lanGoi.find((l) => l.khoa === DAT_LAI)?.noiDung).toEqual({ token: 'abc-123_x', matKhauMoi: 'mat-khau-moi' })
+})
+
+const DAT_LAI = 'POST /api/v1/auth/mat-khau-moi'
+const YEU_CAU_DAT_LAI = 'POST /api/v1/auth/yeu-cau-dat-lai-mat-khau'
+
+/** Như backend: access token hỏng thì từ chối, kể cả ở API công khai. */
+const tuChoiToken =
+  (xuLy: XuLy): XuLy =>
+  (g) =>
+    g.token ? loi(401, 'UNAUTHORIZED', 'Bạn chưa đăng nhập') : xuLy(g)
+
+async function guiMatKhauMoi() {
+  await screen.findByRole('heading', { name: 'Đặt lại mật khẩu' })
+  nhap(/^Mật khẩu mới/, 'mat-khau-moi')
+  nhap(/Nhập lại/, 'mat-khau-moi')
+  bam('Đặt lại mật khẩu')
+}
+
+/** Mở trang khi đang đăng nhập; tab khác đã đổi cookie sang người mới. */
+function moKhiTabKhacDaDoiNguoi(duongDan: string, cac: Record<string, XuLy>) {
+  let lan = 0
+  const lanGoi = giaLap({
+    [LAM_MOI]: () =>
+      lan++ === 0 ? phien(nguoi(['HO_TRO'])) : phien({ ...nguoi(['HO_TRO']), maTaiKhoan: 'm2' }, 'token-2'),
+    ...cac,
+  })
+  return { store: mo(duongDan), lanGoi, soLanLamMoi: () => lanGoi.filter((l) => l.khoa === LAM_MOI).length - 1 }
+}
+
+test('TK-02: đặt lại mật khẩu không gửi access token và không làm mới phiên', async () => {
+  const { lanGoi, soLanLamMoi } = moKhiTabKhacDaDoiNguoi('/dat-lai-mat-khau#token=abc', {
+    [DAT_LAI]: tuChoiToken(() => new Response(null, { status: 204 })),
+  })
+  await guiMatKhauMoi()
+  expect(await screen.findByText('Đã đặt lại mật khẩu')).toBeInTheDocument()
+  expect(lanGoi.filter((l) => l.khoa === DAT_LAI).map((l) => l.token)).toEqual([null])
+  expect(soLanLamMoi()).toBe(0)
+})
+
+test('TK-02: quên mật khẩu không gửi access token và không làm mới phiên', async () => {
+  const { lanGoi, soLanLamMoi } = moKhiTabKhacDaDoiNguoi('/quen-mat-khau', {
+    [YEU_CAU_DAT_LAI]: tuChoiToken(() => ok(undefined, 202)),
+  })
+  await screen.findByRole('heading', { name: 'Quên mật khẩu' })
+  nhap(/Email/, 'thu@example.com')
+  bam('Gửi liên kết')
+  expect(await screen.findByRole('heading', { name: 'Kiểm tra email' })).toBeInTheDocument()
+  expect(lanGoi.filter((l) => l.khoa === YEU_CAU_DAT_LAI).map((l) => l.token)).toEqual([null])
+  expect(soLanLamMoi()).toBe(0)
+})
+
+test.each([
+  ['liên kết hỏng', () => loi(400, 'LIEN_KET_DAT_LAI_KHONG_HOP_LE', 'Liên kết không hợp lệ'), 'Liên kết không hợp lệ'],
+  ['gặp 401', () => loi(401, 'UNAUTHORIZED', 'Bạn chưa đăng nhập'), 'Bạn chưa đăng nhập'],
+  ['mất mạng', () => Promise.reject(new TypeError('Failed to fetch')), 'Không kết nối được máy chủ'],
+])('TK-02: đặt lại thất bại vì %s thì báo lỗi và giữ phiên đang có', async (_, traLoi, thongBao) => {
+  const { store, soLanLamMoi } = moKhiTabKhacDaDoiNguoi('/dat-lai-mat-khau#token=abc', { [DAT_LAI]: traLoi })
+  await guiMatKhauMoi()
+  expect(await screen.findByRole('alert')).toHaveTextContent(thongBao)
+  expect(screen.getByLabelText(/^Mật khẩu mới/)).toHaveValue('mat-khau-moi')
+  expect(store.getState().phien.phien).toMatchObject({ accessToken: 'token-1', nguoiDung: { maTaiKhoan: 'm1' } })
+  expect(soLanLamMoi()).toBe(0)
+})
+
+test('TK-02: đặt lại xong thì xóa phiên và dữ liệu trong bộ nhớ, không gọi đăng xuất riêng', async () => {
+  const lanGoi = giaLap({
+    [LAM_MOI]: () => phien(nguoi(['HO_TRO'])),
+    [DAT_LAI]: () => new Response(null, { status: 204 }),
+    'DELETE /api/v1/auth/phien': () => loi(500, 'INTERNAL_ERROR', 'Hệ thống gặp lỗi'),
+    'GET /api/v1/rieng': () => ok('dữ liệu người trước'),
+  })
+  const store = mo('/dat-lai-mat-khau#token=abc')
+  await screen.findByRole('heading', { name: 'Đặt lại mật khẩu' })
+  const { rieng } = baseApi.injectEndpoints({
+    endpoints: (build) => ({ rieng: build.query<string, void>({ query: () => '/rieng' }) }),
+    overrideExisting: true,
+  }).endpoints
+  await store.dispatch(rieng.initiate())
+  expect(JSON.stringify(store.getState().api.queries)).toContain('dữ liệu người trước')
+  await guiMatKhauMoi()
+  await waitFor(() => expect(store.getState().phien.phien).toBeNull())
+  expect(screen.getByText('Đã đặt lại mật khẩu')).toBeInTheDocument()
+  expect(JSON.stringify(store.getState().api.queries)).not.toContain('dữ liệu người trước')
+  expect(lanGoi.some((l) => l.khoa.startsWith('DELETE'))).toBe(false)
 })
 
 test('TK-02: yêu cầu liên kết đặt lại', async () => {

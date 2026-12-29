@@ -10,8 +10,8 @@ export const { useKiemTraKetNoiQuery } = baseApi.injectEndpoints({
   endpoints: (build) => ({
     /** Backend trả UP chỉ khi cả backend và database đều hoạt động. */
     kiemTraKetNoi: build.query<KetQuaKetNoi, void>({
-      async queryFn(_, api, extraOptions) {
-        const { data } = await goiHealth('/health', api, extraOptions)
+      async queryFn(_, api) {
+        const { data } = await goiHealth('/health', api, {})
         const hoatDong = typeof data === 'object' && data !== null && 'status' in data && data.status === 'UP'
         return { data: hoatDong ? 'DA_KET_NOI' : 'MAT_KET_NOI' }
       },

@@ -89,6 +89,13 @@ public abstract class KiemThuApi {
         return dangNhap(taoNguoi(vaiTro));
     }
 
+    /** Mở form rồi lưu ngay: gửi kèm số phiên bản vừa đọc được. */
+    protected static TrinhDuyet.PhanHoi sua(TrinhDuyet t, String duongDan, Map<String, Object> yeuCau) {
+        Map<String, Object> m = new HashMap<>(yeuCau);
+        m.put("phienBan", t.get(duongDan).data().get("phienBan").asInt());
+        return t.put(duongDan, m);
+    }
+
     /** @param khoa ví dụ "DANG_NHAP:ten" hoặc "DAT_LAI:email" */
     protected void choHetGioiHan(String khoa) {
         int so = jdbc.sql("UPDATE gioi_han_thu SET het_han = now() - interval '1 second' WHERE khoa = ?")

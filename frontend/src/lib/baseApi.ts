@@ -9,7 +9,8 @@ import {
 } from '@reduxjs/toolkit/query/react'
 import { env } from './env'
 import { docLoiApi, type LoiApi } from './loiApi'
-import { datPhien, khoiPhucLoi, selectAccessToken, xoaPhien, type Phien } from './phienSlice'
+import { datPhien, khoiPhucLoi, selectAccessToken, selectNguoiDung, xoaPhien, type Phien } from './phienSlice'
+import { baoXong } from './thongBaoSlice'
 
 type TrangThaiCoPhien = Parameters<typeof selectAccessToken>[0]
 
@@ -17,6 +18,10 @@ const BASE_URL = `${window.location.origin}${env.apiUrl}`
 
 function tokenHienTai(getState: () => unknown): string | null {
   return selectAccessToken(getState() as TrangThaiCoPhien)
+}
+
+function maNguoiDung(getState: () => unknown): string | undefined {
+  return selectNguoiDung(getState() as TrangThaiCoPhien)?.maTaiKhoan
 }
 
 const goiKemToken = fetchBaseQuery({
@@ -64,13 +69,44 @@ async function guiLamMoi(api: BaseQueryApi): Promise<LoiApi | null> {
     {},
   )
   if (kq.error) return thanhLoi(kq.error)
-  api.dispatch(datPhien(bocData(kq.data) as Phien))
+  const phien = bocData(kq.data) as Phien
+  const cu = maNguoiDung(api.getState)
+  api.dispatch(datPhien(phien))
+  // Cookie dùng chung cho mọi tab: tab khác vừa đăng nhập người khác thì bỏ hết dữ liệu của người trước
+  if (cu && cu !== phien.nguoiDung.maTaiKhoan) {
+    api.dispatch(baseApi.util.resetApiState())
+    api.dispatch(baoXong(`Trình duyệt này vừa chuyển sang tài khoản của ${phien.nguoiDung.hoTen}`))
+  }
   return null
 }
 
-const baseQuery: BaseQueryFn<string | FetchArgs, unknown, LoiApi> = async (args, api, extraOptions) => {
+const DA_DOI_NGUOI: LoiApi = {
+  status: 401,
+  code: 'DA_DOI_TAI_KHOAN',
+  message: 'Trình duyệt này vừa chuyển sang tài khoản khác nên thao tác chưa được thực hiện',
+  errors: [],
+}
+
+interface TuyChon {
+  /**
+   * API không cần đăng nhập, ví dụ đặt lại mật khẩu. Không gửi access token, vì token hết hạn làm backend từ chối
+   * cả API công khai; gặp 401 thì báo lỗi luôn, không làm mới phiên.
+   */
+  congKhai?: boolean
+}
+
+const baseQuery: BaseQueryFn<string | FetchArgs, unknown, LoiApi, TuyChon | undefined> = async (
+  args,
+  api,
+  extraOptions,
+) => {
+  if (extraOptions?.congKhai) {
+    const kq = await goiKhongToken(args, api, {})
+    return kq.error ? { error: thanhLoi(kq.error) } : { data: bocData(kq.data) }
+  }
   const tokenDaGui = tokenHienTai(api.getState)
-  let kq = await goiKemToken(args, api, extraOptions)
+  const nguoiGui = maNguoiDung(api.getState)
+  let kq = await goiKemToken(args, api, {})
   if (kq.error?.status === 401 && tokenDaGui) {
     // Khác nhau nghĩa là request khác vừa làm mới hoặc vừa kết thúc phiên
     if (tokenHienTai(api.getState) === tokenDaGui) {
@@ -82,7 +118,9 @@ const baseQuery: BaseQueryFn<string | FetchArgs, unknown, LoiApi> = async (args,
       }
     }
     if (!tokenHienTai(api.getState)) return { error: thanhLoi(kq.error) }
-    kq = await goiKemToken(args, api, extraOptions)
+    // Không gửi lại thao tác của người này bằng quyền của người khác
+    if (maNguoiDung(api.getState) !== nguoiGui) return { error: DA_DOI_NGUOI }
+    kq = await goiKemToken(args, api, {})
   }
   if (kq.error) return { error: thanhLoi(kq.error) }
   return { data: bocData(kq.data) }
@@ -90,7 +128,7 @@ const baseQuery: BaseQueryFn<string | FetchArgs, unknown, LoiApi> = async (args,
 
 export const baseApi = createApi({
   baseQuery,
-  tagTypes: ['TaiKhoan'],
+  tagTypes: ['TaiKhoan', 'VacXin', 'LoaiVacXin'],
   endpoints: (build) => ({
     /** Gọi khi mở trang: lấy lại phiên từ cookie. Chưa đăng nhập không phải là lỗi. */
     khoiPhucPhien: build.mutation<null, void>({
