@@ -1,9 +1,9 @@
+import ChonLoai from '@/components/ChonLoai'
 import DanhSachTrang from '@/components/DanhSachTrang'
 import DauTrang from '@/components/DauTrang'
 import OTimKiem from '@/components/OTimKiem'
 import { useBoLoc } from '@/hooks/useBoLoc'
 import { useTraCuuVacXinQuery } from '../api'
-import ChonLoai from '../components/ChonLoai'
 import DongVacXin from '../components/DongVacXin'
 
 /** KH-01 */

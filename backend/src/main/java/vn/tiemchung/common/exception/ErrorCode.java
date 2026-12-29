@@ -42,7 +42,21 @@ public enum ErrorCode {
     LOAI_VAC_XIN_CHUA_DUNG(HttpStatus.BAD_REQUEST, "Loại vắc xin này không còn. Hãy chọn loại khác"),
     TEN_LOAI_VAC_XIN_DA_DUNG(HttpStatus.CONFLICT, "Đã có loại vắc xin tên này"),
     LOAI_VAC_XIN_DANG_DUNG(HttpStatus.CONFLICT,
-            "Loại này đang có vắc xin nên không xóa được. Hãy chuyển các vắc xin đó sang loại khác trước");
+            "Loại này đang có vắc xin nên không xóa được. Hãy chuyển các vắc xin đó sang loại khác trước"),
+    VAC_XIN_NGUNG_SU_DUNG(HttpStatus.BAD_REQUEST, "Vắc xin này không còn được sử dụng. Hãy chọn vắc xin khác"),
+
+    NHA_CUNG_CAP_KHONG_TON_TAI(HttpStatus.NOT_FOUND, "Không tìm thấy nhà cung cấp"),
+    NHA_CUNG_CAP_CHUA_DUNG(HttpStatus.BAD_REQUEST, "Không có nhà cung cấp này. Hãy chọn lại"),
+    TEN_NHA_CUNG_CAP_DA_DUNG(HttpStatus.CONFLICT, "Đã có nhà cung cấp tên này"),
+    LO_KHONG_TON_TAI(HttpStatus.NOT_FOUND, "Không tìm thấy lô vắc xin"),
+    LO_DA_NHAP(HttpStatus.CONFLICT,
+            "Lô này của cùng nhà cung cấp đã được nhập với cùng ngày nhận. Hãy kiểm tra lại số lô và ngày nhận"),
+    LO_DA_HET_HAN(HttpStatus.BAD_REQUEST, "Lô đã hết hạn nên không nhập được. Hãy kiểm tra lại hạn sử dụng"),
+    HAN_TRUOC_NGAY_NHAN(HttpStatus.BAD_REQUEST, "Hạn sử dụng không được trước ngày nhận"),
+    HAN_QUA_XA(HttpStatus.BAD_REQUEST, "Hạn sử dụng không được quá 10 năm sau ngày nhận. Hãy kiểm tra lại năm"),
+    NGAY_NHAN_TUONG_LAI(HttpStatus.BAD_REQUEST, "Ngày nhận không được sau hôm nay"),
+    NGAY_NHAN_QUA_XA(HttpStatus.BAD_REQUEST, "Ngày nhận không được quá 10 năm trước. Hãy kiểm tra lại năm"),
+    SO_LUONG_KHONG_DOI(HttpStatus.BAD_REQUEST, "Số lượng mới đang bằng số lượng hiện tại");
 
     private final HttpStatus status;
     private final String message;

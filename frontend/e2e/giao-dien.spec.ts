@@ -53,6 +53,50 @@ const VAC_XIN = [
   phienBan: 0,
 }))
 
+const NCC = [
+  ['Nhà cung cấp mẫu 1', '0000 000 001', 'ncc1@example.com', 'Địa chỉ mẫu'],
+  ['Nhà cung cấp mẫu có tên rất dài để xem xuống dòng thế nào', null, null, null],
+].map(([tenNhaCungCap, sdt, email, diaChi], i) => ({ maNhaCungCap: `n${i}`, tenNhaCungCap, sdt, email, diaChi, phienBan: 0 }))
+const LO = (
+  [
+    ['HET_HAN', -15, 12, '2026-12-14'],
+    ['HET_HAN', -3, 5, '2026-12-26'],
+    ['HET_HAN', -1, 12345, '2026-12-28'],
+    ['SAP_HET_HAN', 0, 35, '2026-12-29'],
+    ['CON_HAN', 400, 12480, '2028-02-02'],
+    ['HET_HANG', 200, 0, '2027-07-17'],
+  ] as const
+).map(([tinhTrang, soNgayCon, soLuong, hanSuDung], i) => ({
+  maLo: `lo${i}`,
+  maVacXin: 'v0',
+  maHienThi: 'VX-0001',
+  tenVacXin: VAC_XIN[i % 2]?.tenVacXin,
+  maNhaCungCap: 'n0',
+  tenNhaCungCap: NCC[i % 2]?.tenNhaCungCap,
+  soLo: `MAU-A${i}`,
+  soLuongNhap: 20000,
+  soLuong,
+  hanSuDung,
+  ngayNhan: '2026-06-01',
+  giayPhep: 'GP-MAU',
+  nuocSanXuat: 'Nước mẫu 1',
+  giaNhap: 77000,
+  tinhTrang,
+  soNgayCon,
+  phienBan: 0,
+}))
+const TON_KHO = VAC_XIN.map((v, i) => ({ ...v, tongConHan: [12515, 0, 5][i], cacLo: i === 0 ? LO : [] }))
+const DIEU_CHINH = [
+  {
+    maDieuChinh: 'd0',
+    soLuongCu: 20000,
+    soLuongMoi: 12345,
+    lyDo: 'Gõ nhầm lúc nhập, đã đếm lại trong kho',
+    nguoiDieuChinh: 'Người Thử Kho',
+    ngayTao: '2026-12-29T03:00:00Z',
+  },
+]
+
 /** Loại bị người khác xóa trong lúc đang nhập form. */
 async function xoaHetLoai(page: Page) {
   await page.route('**/api/v1/loai-vac-xin*', (route) =>
@@ -106,28 +150,36 @@ async function giaLapApi(page: Page, nguoi: NguoiThu, danhSachLoi = false, matKe
       if (duongDan.endsWith('/loai-vac-xin'))
         return ok({ items: LOAI, page: 0, size: 20, totalItems: LOAI.length, totalPages: 1 })
       if (/\/vac-xin\/v\d/.test(duongDan)) return ok(VAC_XIN[1])
+      const trang = (items: unknown[]) => ok({ items, page: 0, size: 100, totalItems: items.length, totalPages: 1 })
+      if (duongDan.endsWith('/nuoc-san-xuat')) return trang(['Nước mẫu 1', 'Nước mẫu 2'])
+      if (duongDan.endsWith('/nha-cung-cap')) return trang(NCC)
+      if (duongDan.endsWith('/dieu-chinh')) return trang(DIEU_CHINH)
+      if (/\/lo-vac-xin\/lo\d$/.test(duongDan)) return ok(LO[2])
+      if (duongDan.endsWith('/api/v1/vac-xin') && nguoi === 'QUAN_TRI') return trang(VAC_XIN)
       if (danhSachLoi)
         return route.fulfill({
           status: 500,
           json: { success: false, code: 'INTERNAL_ERROR', message: 'Hệ thống gặp lỗi', requestId: '7f3a21c0-thu' },
         })
+      if (duongDan.endsWith('/lo-vac-xin'))
+        return trang(LO.filter((l) => l.tinhTrang === new URL(route.request().url()).searchParams.get('tinhTrang')))
       const tuKhoa = new URL(route.request().url()).searchParams.get('tuKhoa')
       return ok(
         tuKhoa === 'zzz'
           ? { items: [], page: 0, size: 20, totalItems: 0, totalPages: 0 }
-          : { items: duongDan.endsWith('/vac-xin') ? VAC_XIN : TAI_KHOAN, page: 0, size: 20, totalItems: 43, totalPages: 3 },
+          : { items: duongDan.endsWith('/ton-kho') ? TON_KHO : duongDan.endsWith('/vac-xin') ? VAC_XIN : TAI_KHOAN, page: 0, size: 20, totalItems: 43, totalPages: 3 },
       )
     },
   )
 }
 
-/** Chưa vai trò nào có quá 4 chức năng nên nối thêm vào menu thật. */
+/** Nối thêm vào menu thật, để thử khi có nhiều chức năng hơn hiện nay. */
 async function themChucNang(page: Page) {
   await page.route(
     (url) => url.pathname === '/src/lib/vaiTro.ts',
     async (route) => {
       const goc = await route.fetch()
-      const them = ['Tồn kho', 'Hóa đơn', 'Thống kê'].map(
+      const them = ['Lịch tiêm', 'Hóa đơn', 'Thống kê'].map(
         (nhan, i) => `MENU.push({ ...MENU[0], nhan: '${nhan}', duongDan: '/thu-${i}' });`,
       )
       await route.fulfill({ response: goc, body: `${await goc.text()}\n${them.join('\n')}` })
@@ -293,6 +345,50 @@ const TRANG: {
       },
     },
     { ten: 'tra-cuu-loi', duongDan: '/vac-xin', nguoi: 'KHACH_HANG', loi: true },
+    {
+      ten: 'ton-kho',
+      duongDan: '/kho',
+      nguoi: 'QUAN_TRI',
+      lam: async (p) => {
+        const hong = p.getByRole('region').or(p.locator('section')).filter({ hasText: 'Hết hạn, cần hủy' }).first()
+        const xemHet = hong.getByRole('button', { name: 'Xem tất cả' })
+        if ((p.viewportSize()?.width ?? 0) < 768) await expect(xemHet).toBeVisible()
+        else await expect(xemHet).toBeHidden()
+        await p.locator('summary').first().click()
+        await expect(p.getByRole('link', { name: 'Sửa lô MAU-A4' })).toBeVisible()
+      },
+    },
+    { ten: 'ton-kho-loi', duongDan: '/kho', nguoi: 'QUAN_TRI', loi: true },
+    { ten: 'ton-kho-khong-khop', duongDan: '/kho?tuKhoa=zzz', nguoi: 'QUAN_TRI' },
+    {
+      ten: 'nhap-lo-loi',
+      duongDan: '/kho/nhap-lo',
+      nguoi: 'QUAN_TRI',
+      lam: async (p) => {
+        await p.getByRole('button', { name: 'Nhập lô' }).click()
+        await expect(p.getByText('Chọn nhà cung cấp', { exact: true }).last()).toBeVisible()
+      },
+    },
+    { ten: 'sua-lo', duongDan: '/kho/lo/lo2', nguoi: 'QUAN_TRI' },
+    {
+      ten: 'dieu-chinh',
+      duongDan: '/kho/lo/lo2',
+      nguoi: 'QUAN_TRI',
+      lam: async (p) => {
+        await p.getByRole('button', { name: 'Điều chỉnh số lượng' }).click()
+        await expect(p.getByRole('dialog').getByLabel('Số liều thực tế')).toBeFocused()
+      },
+    },
+    { ten: 'nha-cung-cap', duongDan: '/kho/nha-cung-cap', nguoi: 'QUAN_TRI' },
+    {
+      ten: 'sua-nha-cung-cap',
+      duongDan: '/kho/nha-cung-cap',
+      nguoi: 'QUAN_TRI',
+      lam: async (p) => {
+        await p.getByRole('button', { name: 'Sửa Nhà cung cấp mẫu 1' }).click()
+        await expect(p.getByRole('dialog').getByLabel('Tên nhà cung cấp')).toBeFocused()
+      },
+    },
     { ten: 'tra-cuu-khong-khop', duongDan: '/vac-xin?tuKhoa=zzz', nguoi: 'KHACH_HANG' },
   ]
 

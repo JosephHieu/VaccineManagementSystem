@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { BAT_BUOC, QUA_DAI } from '@/lib/quyTac'
+import { BAT_BUOC, QUA_DAI, sdtSchema } from '@/lib/quyTac'
 import { CAC_VAI_TRO } from '@/lib/vaiTro'
 
 // Cùng quy tắc với QuyTac.java ở backend
@@ -26,10 +26,7 @@ export const taiKhoanSchema = khachHangSchema.extend({
     .trim()
     .refine((s) => s === '' || (/^\d{4}$/.test(s) && Number(s) >= 1900 && Number(s) <= new Date().getFullYear()), LOI_NAM_SINH)
     .transform((s) => (s === '' ? null : Number(s))),
-  sdt: z
-    .string()
-    .trim()
-    .regex(/^(|\+?[0-9 .-]{8,19})$/, 'Số điện thoại chưa đúng'),
+  sdt: sdtSchema,
   vaiTro: z.array(z.enum(CAC_VAI_TRO)).min(1, 'Chọn ít nhất một quyền'),
 })
 

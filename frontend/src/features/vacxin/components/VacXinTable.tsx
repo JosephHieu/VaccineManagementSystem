@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { dinhDangTien } from '@/lib/dinhDang'
-import { doTuoi } from '../doTuoi'
+import { doTuoi } from '@/lib/doTuoi'
 import type { VacXin } from '../types'
 
 interface Props {

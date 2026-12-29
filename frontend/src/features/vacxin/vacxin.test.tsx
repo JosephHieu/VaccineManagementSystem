@@ -45,11 +45,11 @@ test.each(['/tai-chinh/vac-xin', '/tai-chinh/vac-xin/moi', '/tai-chinh/vac-xin/l
 
 test.each<[VaiTro, string[]]>([
   ['TAI_CHINH', ['Vắc xin']],
-  ['ADMIN', ['Tài khoản', 'Vắc xin']],
+  ['ADMIN', ['Tài khoản', 'Vắc xin', 'Tồn kho']],
   ['HO_TRO', ['Khách hàng', 'Tra cứu vắc xin']],
   ['Y_TE', ['Tra cứu vắc xin']],
   ['KHACH_HANG', ['Tra cứu vắc xin']],
-  ['KHO', []],
+  ['KHO', ['Tồn kho']],
 ])('menu của %s', async (vaiTro, cacMuc) => {
   giaLap({ [LAM_MOI]: la(vaiTro) })
   mo('/trang-chu')

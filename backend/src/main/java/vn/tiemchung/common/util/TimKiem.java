@@ -31,4 +31,9 @@ public final class TimKiem {
         }
         return PageRequest.of(trang.getPageNumber(), trang.getPageSize(), trang.getSort().and(Sort.by(khoaChinh)));
     }
+
+    /** Khi thứ tự đã cố định trong truy vấn: bỏ qua cách sắp xếp người gọi gửi lên. */
+    public static Pageable trangKhongSapXep(Pageable trang) {
+        return PageRequest.of(trang.getPageNumber(), trang.getPageSize());
+    }
 }

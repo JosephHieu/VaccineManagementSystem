@@ -1,5 +1,5 @@
-import Select from '@/components/Select'
-import { useTatCaLoaiQuery } from '../api'
+import { useTatCaLoaiQuery } from '@/lib/loaiVacXinApi'
+import Select from './Select'
 
 interface Props {
   maLoai: string

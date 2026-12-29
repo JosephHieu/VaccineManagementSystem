@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react'
 import { dinhDangTien } from '@/lib/dinhDang'
-import { doTuoi } from '../doTuoi'
+import { doTuoi } from '@/lib/doTuoi'
 import type { VacXinTraCuu } from '../types'
 
 /** KH-01: một vắc xin; bấm vào để xem chi tiết dưới đường xé. */

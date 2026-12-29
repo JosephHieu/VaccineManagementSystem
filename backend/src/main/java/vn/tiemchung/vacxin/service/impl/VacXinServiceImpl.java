@@ -8,6 +8,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import vn.tiemchung.common.dto.PageResponse;
 import vn.tiemchung.common.exception.AppException;
@@ -101,6 +102,14 @@ class VacXinServiceImpl implements VacXinService {
         v.suDungLai();
         log.info("Sử dụng lại vắc xin maVacXin={}", ma);
         return mapper.toResponse(v);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void kiemTraDangDung(UUID ma) {
+        if (!vacXin.timDeDung(ma).map(VacXin::isTrangThai).orElse(false)) {
+            throw new AppException(ErrorCode.VAC_XIN_NGUNG_SU_DUNG, "maVacXin");
+        }
     }
 
     /** @return loại vắc xin đã chọn */

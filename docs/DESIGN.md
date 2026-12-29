@@ -115,6 +115,7 @@ Dùng chung token, nhưng thoáng hơn và viết cho điện thoại trước.
 | Nút trong dòng   | Chữ `than` gạch chân, vùng chạm ít nhất 44x44px                                              |
 | Nút khó hoàn tác | Hình thức như nút phụ, tên nêu rõ việc ("Hủy lịch tiêm"), luôn có hộp xác nhận               |
 | Ô nhập           | Nhãn ở trên, cao 52px (bộ lọc 46px), gạch chân `than`; nền `nen` trên giấy, `giay` trên nền trang |
+| Ô ngày           | Ô chữ, gõ `ngày/tháng/năm`; không dùng ô ngày của trình duyệt vì nó hiện theo ngôn ngữ trình duyệt |
 | Ô nhập lỗi       | Gạch chân `do`, nền `#FFEAF0` (token `nen-loi`), câu lỗi màu `do` ngay bên dưới              |
 | Phiếu cần xử lý  | Khối giấy màu: tiêu đề có biểu tượng, các dòng cách nhau bằng đường xé                       |
 | Dòng mở rộng     | Số lớn bên trái, tên ở giữa, mũi tên bên phải; mở ra thấy chi tiết dưới đường xé             |
@@ -132,7 +133,10 @@ Bốn trạng thái của trang có dữ liệu: đang tải (khối `nen` theo 
 - **Sắp hết hạn:** còn từ 0 đến 90 ngày.
 - **Tổng tồn chỉ cộng lô còn hạn**, gồm cả lô sắp hết hạn; ghi là "liều còn hạn". Lô hết hạn hiện riêng ở phiếu hồng cho đến khi lập phiếu hủy.
 - Tổng bằng 0 thì hiện số 0 màu `do` kèm chữ "hết hàng".
-- Lô xếp theo hạn dùng, hết hạn sớm nhất đứng trước.
+- Lô xếp theo hạn dùng, hết hạn sớm nhất đứng trước. Lô 0 liều là "hết hàng", kể cả khi đã quá hạn, và xếp cuối.
+- Phiếu hết hạn và sắp hết hạn luôn hiện đủ, không theo bộ lọc, để lọc không làm mất cảnh báo.
+- Lọc theo nơi sản xuất giữ lại vắc xin có ít nhất một lô từ nước đó; tổng tồn và danh sách lô vẫn đủ.
+- Vắc xin ngừng sử dụng vẫn hiện khi còn liều, kèm nhãn.
 - "Hôm nay" và trạng thái lô do backend tính theo giờ Việt Nam, frontend không tự tính.
 
 ## 8. Chuyển động

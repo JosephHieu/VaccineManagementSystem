@@ -1,9 +1,8 @@
 import { z } from 'zod'
-import { BAT_BUOC, QUA_DAI } from '@/lib/quyTac'
+import { BAT_BUOC, QUA_DAI, soTienSchema } from '@/lib/quyTac'
 
 // Cùng quy tắc với LuuVacXinRequest.java và LuuLoaiVacXinRequest.java ở backend
 const LOI_TUOI = 'Nhập số tháng từ 0 đến 1800'
-const LOI_GIA = 'Nhập số đồng nguyên, từ 0 trở lên'
 
 const batBuoc = z.string().trim().min(1, BAT_BUOC).max(255, QUA_DAI)
 const tuyChon = z.string().trim().max(255, QUA_DAI)
@@ -31,13 +30,7 @@ export const vacXinSchema = z
       .transform((s) => (s === '' ? null : Number(s))),
     doTuoiTiemChung: tuyChon,
     dieuKienBaoQuan: tuyChon,
-    // Nhận cả "1500000" và "1.500.000"; "1.5" thì từ chối thay vì đoán
-    donGia: z
-      .string()
-      .trim()
-      .min(1, BAT_BUOC)
-      .refine((s) => s === '' || /^(\d{1,13}|\d{1,3}(\.\d{3}){1,4})$/.test(s), LOI_GIA)
-      .transform((s) => Number(s.replaceAll('.', ''))),
+    donGia: soTienSchema,
   })
   .refine((v) => v.tuoiToiDaThang === null || v.tuoiToiDaThang >= v.tuoiToiThieuThang, {
     path: ['tuoiToiDaThang'],
