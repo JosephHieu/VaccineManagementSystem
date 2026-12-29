@@ -60,6 +60,8 @@ cd frontend; npm run lint; npm run build; npm test; npm run test:giao-dien
 
 `test:giao-dien` mở giao diện bằng Microsoft Edge với API giả, không cần backend; ảnh chụp nằm ở `frontend/test-results/anh/`.
 
+GitHub Actions chạy `verify` của backend và lint, test, build của frontend mỗi khi có pull request hoặc push lên `main` (`.github/workflows/ci.yml`). Khi test lỗi, tải báo cáo ở mục Artifacts của lần chạy, giữ 7 ngày. `test:giao-dien` không chạy ở đó, nên hãy tự chạy trước khi gửi thay đổi giao diện.
+
 ## Profile của backend
 
 | Profile | Dùng khi                                 | Cấu hình                                                    |
