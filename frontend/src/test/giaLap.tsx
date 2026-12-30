@@ -43,9 +43,10 @@ const DANH_SACH_RONG = [
   'GET /api/v1/ton-kho',
   'GET /api/v1/lo-vac-xin',
   'GET /api/v1/nuoc-san-xuat',
+  'GET /api/v1/phieu-xuat',
 ]
 
-/** Trả lời theo "PHƯƠNG THỨC /đường-dẫn"; ghi lại mọi lần gọi. */
+/** Trả lời theo "PHƯƠNG THỨC /đường-dẫn"; phần cuối có thể là `*`. Ghi lại mọi lần gọi. */
 export function giaLap(cac: Record<string, XuLy>): LanGoi[] {
   const lanGoi: LanGoi[] = []
   const goi = async (dauVao: RequestInfo | URL, tuyChon?: RequestInit) => {
@@ -59,7 +60,7 @@ export function giaLap(cac: Record<string, XuLy>): LanGoi[] {
       token: yeuCau.headers.get('Authorization'),
     }
     lanGoi.push(lan)
-    const xuLy = cac[lan.khoa]
+    const xuLy = cac[lan.khoa] ?? cac[lan.khoa.replace(/[^/]*$/, '*')]
     if (xuLy) return xuLy(lan)
     if (lan.khoa === 'GET /api/health') return Response.json({ status: 'UP' })
     if (DANH_SACH_RONG.includes(lan.khoa)) return ok(TRANG_RONG)

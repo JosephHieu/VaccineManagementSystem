@@ -1,6 +1,7 @@
 import type { z } from 'zod'
 import type { LoaiVacXin } from '@/lib/loaiVacXinApi'
-import type { dieuChinhSchema, nhaCungCapSchema, nhapLoSchema, suaLoSchema } from './schemas'
+import type { LyDoXuat } from './lyDoXuat'
+import type { dieuChinhSchema, nhaCungCapSchema, nhapLoSchema, suaLoSchema, xuatKhoSchema } from './schemas'
 
 export interface NhaCungCap {
   maNhaCungCap: string
@@ -80,7 +81,40 @@ export interface BoLocTonKho {
   page: number
 }
 
+/** KHO-03 */
+export interface PhieuXuat {
+  maPhieuXuat: string
+  /** Dạng "PX-0001". */
+  soPhieu: string
+  maLo: string
+  soLo: string
+  maHienThi: string
+  tenVacXin: string
+  soLuong: number
+  lyDo: LyDoXuat
+  noiNhan: string | null
+  ghiChu: string | null
+  nguoiXuat: string
+  ngayXuat: string
+}
+
+export interface XuatKhoKetQua {
+  maPhieuXuat: string
+  soPhieu: string
+  maLo: string
+  soLo: string
+  soLuong: number
+  soLuongCon: number
+}
+
+export interface BoLocPhieuXuat {
+  tuKhoa: string
+  lyDo: string
+  page: number
+}
+
 export type NhaCungCapInput = z.output<typeof nhaCungCapSchema>
 export type NhapLoInput = z.output<typeof nhapLoSchema>
 export type SuaLoInput = z.output<typeof suaLoSchema>
 export type DieuChinhInput = z.output<typeof dieuChinhSchema>
+export type XuatKhoInput = z.output<typeof xuatKhoSchema>

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { docNgay } from '@/lib/dinhDang'
 import { BAT_BUOC, docSo, laSoNguyen, QUA_DAI, sdtSchema, soTienSchema } from '@/lib/quyTac'
+import { CAC_LY_DO_XUAT } from './lyDoXuat'
 
 // Cùng quy tắc với các request trong package kho ở backend.
 // Kiểm tra liên quan đến "hôm nay" do backend làm, vì giờ trên máy người dùng có thể sai.
@@ -58,3 +59,16 @@ export const nhapLoSchema = thongTinLo
 export const suaLoSchema = thongTinLo.refine(hanSauNgayNhan, LOI_HAN)
 
 export const dieuChinhSchema = z.object({ soLuongMoi: soLieu(0), lyDo: batBuoc(255) })
+
+export const xuatKhoSchema = z
+  .object({
+    lyDo: z.string().pipe(z.enum(CAC_LY_DO_XUAT, 'Chọn lý do')),
+    soLuong: soLieu(1),
+    noiNhan: z.string().trim(),
+    ghiChu: z.string().trim().max(500, QUA_DAI),
+  })
+  .refine((v) => v.lyDo !== 'CHUYEN_DI' || v.noiNhan !== '', { path: ['noiNhan'], message: BAT_BUOC })
+  // Khi trả nhà cung cấp thì ô này không hiện, nên không báo lỗi và không gửi thứ đã gõ trước đó
+  .refine((v) => v.lyDo === 'TRA_NHA_CUNG_CAP' || v.noiNhan.length <= 255, { path: ['noiNhan'], message: QUA_DAI })
+  .refine((v) => v.lyDo !== 'HUY' || v.ghiChu !== '', { path: ['ghiChu'], message: BAT_BUOC })
+  .transform((v) => (v.lyDo === 'TRA_NHA_CUNG_CAP' ? { ...v, noiNhan: '' } : v))

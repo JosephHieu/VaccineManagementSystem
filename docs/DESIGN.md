@@ -137,6 +137,7 @@ Bốn trạng thái của trang có dữ liệu: đang tải (khối `nen` theo 
 - Phiếu hết hạn và sắp hết hạn luôn hiện đủ, không theo bộ lọc, để lọc không làm mất cảnh báo.
 - Lọc theo nơi sản xuất giữ lại vắc xin có ít nhất một lô từ nước đó; tổng tồn và danh sách lô vẫn đủ.
 - Vắc xin ngừng sử dụng vẫn hiện khi còn liều, kèm nhãn.
+- Lô còn liều có liên kết "Xuất lô" ở danh sách và ở phiếu hồng, dẫn đến form xuất (KHO-03). Xuất phải qua hộp xác nhận nêu số liều, lý do và số còn lại.
 - "Hôm nay" và trạng thái lô do backend tính theo giờ Việt Nam, frontend không tự tính.
 
 ## 8. Chuyển động

@@ -133,6 +133,7 @@ Dùng `db-schema.svg` (20 bảng) làm gốc. So với ảnh dbdiagram (18 bản
 | D13 | `NHACUNGCAP` chỉ có tên (Q18)                                              | Tên duy nhất; thêm `SDT`, `Email`, `DiaChi` cho phép trống; thêm `PhienBan`, `NgayTao`, `NgayCapNhat` cho `NHACUNGCAP` và `LOVACXIN` |
 | D14 | Nhập nhầm số lượng thì không có chỗ sửa mà vẫn giữ dấu vết (Q16)           | Thêm bảng `DIEUCHINHTON`: lô, người điều chỉnh, số cũ, số mới, lý do, thời điểm               |
 | D15 | `LOVACXIN` có cột tính được hoặc chưa dùng tới                             | Bỏ `TinhTrang` (tính từ số lượng và hạn dùng); `MaHoaDon` thêm ở giai đoạn 6; chưa thêm `GhiChu` |
+| D16 | `PHIEUXUAT` cần đủ thông tin để đối chiếu, và không bị lập hai lần khi mất mạng (Q20-Q23) | Mỗi phiếu một lô: `SoPhieu` duy nhất, số lượng, `LyDo`, `NoiNhan`, `GhiChu`, người xuất, `NgayXuat`; `MaYeuCau` do form sinh, duy nhất |
 
 ## 6. Yêu cầu phi chức năng
 
@@ -171,6 +172,10 @@ SMS (dùng email trước), thanh toán trực tuyến, phác đồ tự động
 | Q17 | Cùng một số lô được giao nhiều đợt thì sao?                                | Mỗi đợt là một dòng riêng. Chỉ từ chối khi trùng cả vắc xin, số lô, nhà cung cấp và ngày nhận (duyệt 2026-12-29) |
 | Q18 | Nhà cung cấp lưu những gì?                                                 | Tên bắt buộc, không trùng; điện thoại, email, địa chỉ không bắt buộc (duyệt 2026-12-29) |
 | Q19 | Lô nào không được nhập?                                                    | Lô đã hết hạn, lô có ngày nhận ở tương lai, lô của vắc xin đã ngừng sử dụng. Để chặn gõ nhầm năm, cả khi nhập và sửa: ngày nhận không quá 10 năm trước, hạn sử dụng không quá 10 năm sau ngày nhận. Giá nhập từ 0 trở lên (duyệt 2026-12-29) |
+| Q20 | Phiếu xuất bắt buộc điền gì, lô hết hạn xuất được không?                   | Chuyển đi: bắt buộc nơi nhận, không nhận lô hết hạn. Trả nhà cung cấp: nơi nhận là nhà cung cấp của lô, hệ thống tự ghi. Hủy: bắt buộc ghi chú. Lô hết hạn chỉ được hủy hoặc trả (duyệt 2026-12-30) |
+| Q21 | Phiếu xuất lập nhầm thì sửa thế nào?                                       | Phiếu không sửa, không xóa. Sửa tồn bằng "Điều chỉnh số lượng" (Q16), ghi số phiếu nhầm vào lý do (duyệt 2026-12-30) |
+| Q22 | Phiếu xuất có số để đối chiếu không?                                       | Có, dạng `PX-0001`, hệ thống sinh, không sửa được; có thể nhảy số khi một lần xuất không thành công (duyệt 2026-12-30) |
+| Q23 | Ngày xuất lấy từ đâu?                                                      | Thời điểm bấm xuất, người dùng không nhập (duyệt 2026-12-30) |
 
 ## 9. Lộ trình
 
@@ -178,8 +183,7 @@ Mỗi giai đoạn gồm migration, API, giao diện và test.
 
 - [x] **0. Khung dự án:** backend, frontend, PostgreSQL bằng Docker Compose, migration đầu tiên
 - [x] **1. Tài khoản:** TK-01 đến TK-04
-- [ ] **2. Danh mục và kho:** TC-01, KHO-01 đến KHO-03, KH-01
-  - Đã xong TC-01, KH-01, KHO-01, KHO-02. Còn lại KHO-03.
+- [x] **2. Danh mục và kho:** TC-01, KHO-01 đến KHO-03, KH-01
 - [ ] **3. Bệnh nhân:** YT-01, YT-02, KH-03
 - [ ] **4. Lịch và đăng ký:** LT-01, LT-02, KH-02
 - [ ] **5. Tiêm và kê đơn:** YT-03, YT-04

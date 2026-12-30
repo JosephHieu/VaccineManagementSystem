@@ -25,6 +25,9 @@ export default function TonKhoPage() {
     <>
       <DauTrang tieuDe="Tồn kho" tomTat={ketQua.data && `${dinhDangSo(ketQua.data.totalItems)} vắc xin`}>
         <div className="flex flex-wrap gap-3">
+          <Link className={kieuNut({ kieu: 'phu' })} to="/kho/phieu-xuat">
+            Lịch sử xuất
+          </Link>
           <Link className={kieuNut({ kieu: 'phu' })} to="/kho/nha-cung-cap">
             Nhà cung cấp
           </Link>
