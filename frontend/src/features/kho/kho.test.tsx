@@ -57,8 +57,8 @@ const kho = {
   [LICH_SU]: () => ok(TRANG_RONG),
 }
 
-test.each(['/kho', '/kho/nhap-lo', '/kho/lo/lo1', '/kho/nha-cung-cap'])(
-  'KHO-01, KHO-02: khách hàng không mở được %s',
+test.each(['/kho', '/kho/nhap-lo', '/kho/lo/lo1', '/kho/nha-cung-cap', '/kho/lo/lo1/xuat', '/kho/phieu-xuat'])(
+  'KHO-01 đến KHO-03: khách hàng không mở được %s',
   async (duongDan) => {
     giaLap({ [LAM_MOI]: la('KHACH_HANG') })
     mo(duongDan)

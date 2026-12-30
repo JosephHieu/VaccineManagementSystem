@@ -56,7 +56,14 @@ public enum ErrorCode {
     HAN_QUA_XA(HttpStatus.BAD_REQUEST, "Hạn sử dụng không được quá 10 năm sau ngày nhận. Hãy kiểm tra lại năm"),
     NGAY_NHAN_TUONG_LAI(HttpStatus.BAD_REQUEST, "Ngày nhận không được sau hôm nay"),
     NGAY_NHAN_QUA_XA(HttpStatus.BAD_REQUEST, "Ngày nhận không được quá 10 năm trước. Hãy kiểm tra lại năm"),
-    SO_LUONG_KHONG_DOI(HttpStatus.BAD_REQUEST, "Số lượng mới đang bằng số lượng hiện tại");
+    SO_LUONG_KHONG_DOI(HttpStatus.BAD_REQUEST, "Số lượng mới đang bằng số lượng hiện tại"),
+    PHIEU_XUAT_KHONG_TON_TAI(HttpStatus.NOT_FOUND, "Không tìm thấy phiếu xuất"),
+    KHONG_DU_TON(HttpStatus.CONFLICT, "Lô này không còn đủ số liều. Hãy xem lại số liều đang có"),
+    LO_HET_HAN_KHONG_CHUYEN(HttpStatus.BAD_REQUEST,
+            "Lô đã hết hạn nên không chuyển đi được. Chỉ được hủy hoặc trả nhà cung cấp"),
+    THIEU_NOI_NHAN(HttpStatus.BAD_REQUEST, "Khi chuyển đi phải ghi nơi nhận"),
+    THIEU_GHI_CHU(HttpStatus.BAD_REQUEST, "Khi hủy phải ghi rõ vì sao hủy"),
+    PHIEU_DA_LAP(HttpStatus.CONFLICT, "Phiếu này đã được lập ở lần gửi trước. Hãy xem lịch sử xuất");
 
     private final HttpStatus status;
     private final String message;

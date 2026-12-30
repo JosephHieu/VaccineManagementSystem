@@ -68,6 +68,15 @@ function DongLo({ lo: l }: { lo: LoVacXin }) {
         >
           Sửa lô
         </Link>
+        {l.soLuong > 0 && (
+          <Link
+            to={`/kho/lo/${l.maLo}/xuat`}
+            aria-label={`Xuất lô ${l.soLo}`}
+            className={kieuNut({ kieu: 'dong', co: 'dong', className: 'justify-end' })}
+          >
+            Xuất lô
+          </Link>
+        )}
       </div>
     </li>
   )

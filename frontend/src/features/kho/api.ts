@@ -3,6 +3,7 @@ import { boLocTrong } from '@/lib/boLocTrong'
 import type { PageResponse } from '@/lib/pageResponse'
 import { taiMoiTrang } from '@/lib/taiMoiTrang'
 import type {
+  BoLocPhieuXuat,
   BoLocTonKho,
   DieuChinhInput,
   DieuChinhTon,
@@ -10,10 +11,13 @@ import type {
   NhaCungCap,
   NhaCungCapInput,
   NhapLoInput,
+  PhieuXuat,
   SuaLoInput,
   TinhTrangLo,
   TonKho,
   VacXinDeChon,
+  XuatKhoInput,
+  XuatKhoKetQua,
 } from './types'
 
 export const {
@@ -30,6 +34,9 @@ export const {
   useSuaLoMutation,
   useLichSuDieuChinhQuery,
   useDieuChinhTonMutation,
+  useXuatKhoMutation,
+  useLichSuXuatQuery,
+  usePhieuTheoYeuCauQuery,
 } = baseApi.injectEndpoints({
   endpoints: (build) => ({
     // KHO-02: nhà cung cấp
@@ -93,6 +100,26 @@ export const {
       query: ({ ma, body }) => ({ url: `/lo-vac-xin/${ma}/dieu-chinh`, method: 'POST', body }),
       // Tồn vừa đổi ở nơi khác thì tải lại, để hộp thoại hiện số mới nhất
       invalidatesTags: (kq, loi) => (kq || loi?.code === 'DU_LIEU_DA_THAY_DOI' ? ['LoVacXin'] : []),
+    }),
+    // KHO-03
+    xuatKho: build.mutation<XuatKhoKetQua, XuatKhoInput & { maYeuCau: string; maLo: string; maNhaCungCap: string }>({
+      query: (body) => ({ url: '/phieu-xuat', method: 'POST', body }),
+      // Lần gửi trước đã thành công cũng là đã trừ tồn.
+      // Người khác vừa lấy bớt hoặc vừa sửa lô thì tải lại, để form hiện thông tin mới nhất
+      invalidatesTags: (kq, loi) =>
+        kq || loi?.code === 'PHIEU_DA_LAP'
+          ? ['LoVacXin', 'PhieuXuat']
+          : loi?.code === 'KHONG_DU_TON' || loi?.code === 'DU_LIEU_DA_THAY_DOI'
+            ? ['LoVacXin']
+            : [],
+    }),
+    phieuTheoYeuCau: build.query<PhieuXuat, string>({
+      query: (maYeuCau) => `/phieu-xuat/theo-yeu-cau/${maYeuCau}`,
+      providesTags: ['PhieuXuat'],
+    }),
+    lichSuXuat: build.query<PageResponse<PhieuXuat>, BoLocPhieuXuat>({
+      query: (boLoc) => ({ url: '/phieu-xuat', params: boLocTrong(boLoc) }),
+      providesTags: ['PhieuXuat'],
     }),
   }),
 })

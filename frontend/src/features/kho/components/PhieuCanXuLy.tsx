@@ -16,6 +16,8 @@ const KIEU = {
 /** Số dòng hiện sẵn ở điện thoại, để không đẩy danh sách xuống quá sâu. */
 const DONG_DAU = 2
 
+const kieuLienKet = cn(kieuNut({ kieu: 'dong', co: 'dong' }), 'text-muc not-disabled:hover:text-muc')
+
 interface Props {
   tinhTrang: keyof typeof KIEU
   trang: PageResponse<LoVacXin>
@@ -53,13 +55,16 @@ export default function PhieuCanXuLy({ tinhTrang, trang }: Props) {
               <p>Lô {l.soLo}</p>
               <p>{conLai(l.soNgayCon)}</p>
               <p>Hạn dùng {dinhDangNgay(l.hanSuDung)}</p>
-              <Link
-                to={`/kho/lo/${l.maLo}`}
-                aria-label={`Xem lô ${l.soLo}`}
-                className={cn(kieuNut({ kieu: 'dong', co: 'dong' }), 'text-muc not-disabled:hover:text-muc')}
-              >
-                Xem lô
-              </Link>
+              <div className="flex flex-wrap gap-x-5">
+                <Link to={`/kho/lo/${l.maLo}`} aria-label={`Xem lô ${l.soLo}`} className={kieuLienKet}>
+                  Xem lô
+                </Link>
+                {tinhTrang === 'HET_HAN' && (
+                  <Link to={`/kho/lo/${l.maLo}/xuat`} aria-label={`Xuất lô ${l.soLo}`} className={kieuLienKet}>
+                    Xuất lô
+                  </Link>
+                )}
+              </div>
             </div>
           </li>
         ))}

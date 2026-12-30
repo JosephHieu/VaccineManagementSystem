@@ -52,9 +52,16 @@ function SuaLo({ ma }: { ma: string }) {
       </div>
       <Phieu
         chan={
-          <Button kieu="phu" onClick={() => setDangDieuChinh(true)}>
-            Điều chỉnh số lượng
-          </Button>
+          <>
+            <Button kieu="phu" onClick={() => setDangDieuChinh(true)}>
+              Điều chỉnh số lượng
+            </Button>
+            {l.soLuong > 0 && (
+              <Link to={`/kho/lo/${l.maLo}/xuat`} className={kieuNut({ kieu: 'phu' })}>
+                Xuất lô
+              </Link>
+            )}
+          </>
         }
       >
         <div>

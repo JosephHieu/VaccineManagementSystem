@@ -14,6 +14,8 @@ import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import vn.tiemchung.common.exception.AppException;
+import vn.tiemchung.common.exception.ErrorCode;
 
 /** Một đợt giao của một lô. Số lượng chỉ đổi qua method có tên rõ nghĩa, không sửa cùng thông tin lô (Q16). */
 @Entity
@@ -67,6 +69,19 @@ public class LoVacXin {
     /** Gọi khi sửa thông tin, để form mở từ trước bị từ chối. */
     public void danhDauDaSua() {
         phienBan++;
+        ngayCapNhat = Instant.now();
+    }
+
+    /**
+     * QT-03. Gọi khi đã khóa dòng lô này. Không tăng phiên bản, cùng lý do với {@link #dieuChinhTon}.
+     *
+     * @param soLieu lớn hơn 0
+     */
+    public void truTon(int soLieu) {
+        if (soLieu > soLuong) {
+            throw new AppException(ErrorCode.KHONG_DU_TON, "soLuong");
+        }
+        soLuong -= soLieu;
         ngayCapNhat = Instant.now();
     }
 

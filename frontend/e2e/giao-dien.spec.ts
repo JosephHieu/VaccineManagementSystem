@@ -97,6 +97,25 @@ const DIEU_CHINH = [
   },
 ]
 
+const PHIEU_XUAT = [
+  ['HUY', 12345, null, 'Hết hạn sử dụng, lập biên bản hủy cùng tổ kiểm kê'],
+  ['CHUYEN_DI', 20, 'Trạm y tế mẫu có tên rất dài để xem xuống dòng thế nào', null],
+  ['TRA_NHA_CUNG_CAP', 5, 'Nhà cung cấp mẫu 1', null],
+].map(([lyDo, soLuong, noiNhan, ghiChu], i) => ({
+  maPhieuXuat: `p${i}`,
+  soPhieu: `PX-000${3 - i}`,
+  maLo: 'lo1',
+  soLo: `MAU-A${i}`,
+  maHienThi: 'VX-0001',
+  tenVacXin: VAC_XIN[i % 2]?.tenVacXin,
+  soLuong,
+  lyDo,
+  noiNhan,
+  ghiChu,
+  nguoiXuat: 'Người Thử Kho',
+  ngayXuat: '2026-12-30T03:00:00Z',
+}))
+
 /** Loại bị người khác xóa trong lúc đang nhập form. */
 async function xoaHetLoai(page: Page) {
   await page.route('**/api/v1/loai-vac-xin*', (route) =>
@@ -161,6 +180,11 @@ async function giaLapApi(page: Page, nguoi: NguoiThu, danhSachLoi = false, matKe
           status: 500,
           json: { success: false, code: 'INTERNAL_ERROR', message: 'Hệ thống gặp lỗi', requestId: '7f3a21c0-thu' },
         })
+      if (duongDan.includes('/phieu-xuat/theo-yeu-cau/')) return ok(PHIEU_XUAT[0])
+      if (duongDan.endsWith('/phieu-xuat') && route.request().method() === 'POST')
+        return route.fulfill({ status: 409, json: { success: false, code: 'PHIEU_DA_LAP', message: 'Đã lập' } })
+      if (duongDan.endsWith('/phieu-xuat') && !new URL(route.request().url()).searchParams.get('tuKhoa'))
+        return trang(PHIEU_XUAT)
       if (duongDan.endsWith('/lo-vac-xin'))
         return trang(LO.filter((l) => l.tinhTrang === new URL(route.request().url()).searchParams.get('tinhTrang')))
       const tuKhoa = new URL(route.request().url()).searchParams.get('tuKhoa')
@@ -379,6 +403,48 @@ const TRANG: {
         await expect(p.getByRole('dialog').getByLabel('Số liều thực tế')).toBeFocused()
       },
     },
+    {
+      ten: 'xuat-lo-loi',
+      duongDan: '/kho/lo/lo2/xuat',
+      nguoi: 'QUAN_TRI',
+      lam: async (p) => {
+        await p.getByRole('button', { name: 'Xuất lô' }).click()
+        await expect(p.getByLabel('Lý do')).toHaveAccessibleDescription('Chọn lý do')
+        await expect(p.getByRole('option', { name: 'Chuyển đi' })).toHaveCount(0)
+      },
+    },
+    {
+      ten: 'xac-nhan-xuat',
+      duongDan: '/kho/lo/lo2/xuat',
+      nguoi: 'QUAN_TRI',
+      lam: async (p) => {
+        await p.getByLabel('Lý do').selectOption('HUY')
+        await p.getByLabel('Số lượng').fill('12.000')
+        await p.getByLabel('Ghi chú').fill('Hết hạn sử dụng')
+        await p.getByRole('button', { name: 'Xuất lô' }).click()
+        await expect(p.getByRole('alertdialog')).toContainText('Kho sẽ còn 345 liều')
+      },
+    },
+    {
+      ten: 'phieu-xuat-da-lap',
+      duongDan: '/kho/lo/lo2/xuat',
+      nguoi: 'QUAN_TRI',
+      lam: async (p) => {
+        // Mỗi cỡ màn hình bắt đầu lại từ form trống, không từ lần gửi ở cỡ trước
+        await p.evaluate(() => sessionStorage.clear())
+        await p.reload()
+        await p.getByLabel('Lý do').selectOption('HUY')
+        await p.getByLabel('Số lượng').fill('50')
+        await p.getByLabel('Ghi chú').fill('Vỡ lọ')
+        await p.getByRole('button', { name: 'Xuất lô' }).click()
+        await p.getByRole('button', { name: 'Xuất 50 liều' }).click()
+        await expect(p.getByRole('alert')).toContainText('PX-0003')
+        await expect(p.getByRole('alert')).toContainText('khác với nội dung bạn vừa gửi')
+      },
+    },
+    { ten: 'lich-su-xuat', duongDan: '/kho/phieu-xuat', nguoi: 'QUAN_TRI' },
+    { ten: 'lich-su-xuat-loi', duongDan: '/kho/phieu-xuat', nguoi: 'QUAN_TRI', loi: true },
+    { ten: 'lich-su-xuat-khong-khop', duongDan: '/kho/phieu-xuat?tuKhoa=zzz', nguoi: 'QUAN_TRI' },
     { ten: 'nha-cung-cap', duongDan: '/kho/nha-cung-cap', nguoi: 'QUAN_TRI' },
     {
       ten: 'sua-nha-cung-cap',
