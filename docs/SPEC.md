@@ -48,8 +48,8 @@ Một tài khoản có thể có nhiều quyền [DB].
 
 ### 3.4 Y tế
 
-- **YT-01** Tìm bệnh nhân theo mã, xem thông tin, mũi đã tiêm, phản ứng, mũi cần tiêm. [SRS]
-- **YT-02** Cập nhật hồ sơ: tên, giới tính, ngày sinh, người giám hộ, địa chỉ, điện thoại. [SRS]
+- **YT-01** Tìm bệnh nhân theo mã, họ tên (gõ không dấu được) hoặc số điện thoại; xem thông tin, mũi đã tiêm, phản ứng, mũi cần tiêm. Phần mũi tiêm có dữ liệu từ giai đoạn 5. [SRS, ĐX]
+- **YT-02** Tạo và cập nhật hồ sơ: tên, giới tính, ngày sinh, người giám hộ, địa chỉ, điện thoại; gắn tài khoản được xem hồ sơ. SRS thiếu màn hình tạo. [SRS, ĐX]
 - **YT-03** Kê đơn: chọn vắc xin và ngày cần tiêm tiếp theo. [SRS]
 - **YT-04** Ghi nhận mũi tiêm: lô thực tế, thời điểm, người tiêm, phản ứng. SRS có hiển thị dữ liệu này nhưng thiếu màn hình nhập. [DB, ĐX]
 
@@ -134,6 +134,7 @@ Dùng `db-schema.svg` (20 bảng) làm gốc. So với ảnh dbdiagram (18 bản
 | D14 | Nhập nhầm số lượng thì không có chỗ sửa mà vẫn giữ dấu vết (Q16)           | Thêm bảng `DIEUCHINHTON`: lô, người điều chỉnh, số cũ, số mới, lý do, thời điểm               |
 | D15 | `LOVACXIN` có cột tính được hoặc chưa dùng tới                             | Bỏ `TinhTrang` (tính từ số lượng và hạn dùng); `MaHoaDon` thêm ở giai đoạn 6; chưa thêm `GhiChu` |
 | D16 | `PHIEUXUAT` cần đủ thông tin để đối chiếu, và không bị lập hai lần khi mất mạng (Q20-Q23) | Mỗi phiếu một lô: `SoPhieu` duy nhất, số lượng, `LyDo`, `NoiNhan`, `GhiChu`, người xuất, `NgayXuat`; `MaYeuCau` do form sinh, duy nhất |
+| D17 | `BENHNHAN` chưa có mã ngắn, và chưa rõ cột nào bắt buộc (Q24-Q28) | Thêm `MaHienThi` duy nhất, `PhienBan`, `NgayTao`, `NgayCapNhat`. Chỉ `MaTaiKhoan` và `NguoiGiamHo` được để trống |
 
 ## 6. Yêu cầu phi chức năng
 
@@ -176,6 +177,11 @@ SMS (dùng email trước), thanh toán trực tuyến, phác đồ tự động
 | Q21 | Phiếu xuất lập nhầm thì sửa thế nào?                                       | Phiếu không sửa, không xóa. Sửa tồn bằng "Điều chỉnh số lượng" (Q16), ghi số phiếu nhầm vào lý do (duyệt 2026-12-30) |
 | Q22 | Phiếu xuất có số để đối chiếu không?                                       | Có, dạng `PX-0001`, hệ thống sinh, không sửa được; có thể nhảy số khi một lần xuất không thành công (duyệt 2026-12-30) |
 | Q23 | Ngày xuất lấy từ đâu?                                                      | Thời điểm bấm xuất, người dùng không nhập (duyệt 2026-12-30) |
+| Q24 | Ai được tạo và xem hồ sơ bệnh nhân? | `Y_TE` và `ADMIN` tạo, xem, sửa mọi hồ sơ. Khách chỉ xem hồ sơ gắn với tài khoản mình (KH-03, QT-09) (duyệt 2027-01-01) |
+| Q25 | Hồ sơ có bắt buộc gắn tài khoản không? | Không. Gắn lúc tạo hoặc về sau bằng đúng tên đăng nhập hoặc email của tài khoản khách đang hoạt động, xem họ tên rồi mới gắn; đổi và gỡ được (duyệt 2027-01-01) |
+| Q26 | Khi nào bắt buộc có người giám hộ? | Khi dưới 18 tuổi, tính đến hôm nay theo giờ Việt Nam, cả lúc tạo và lúc sửa (duyệt 2027-01-01) |
+| Q27 | Tạo hồ sơ trùng họ tên và ngày sinh thì sao? | Cảnh báo và cho xem hồ sơ đã có; xác nhận là người khác thì vẫn tạo được. Hai người cùng tạo một lúc thì người sau vẫn được cảnh báo (duyệt 2027-01-01) |
+| Q28 | Dữ liệu hồ sơ theo quy tắc nào? | Mã dạng `BN000123`, hệ thống sinh, không sửa được, có thể nhảy số. Giới tính Nam hoặc Nữ. Ngày sinh không ở tương lai, không quá 150 năm trước (chặn gõ nhầm). Điện thoại lưu dạng liền, mã nước 84 (viết `+84`, `0084` hay `84`) đổi thành `0`, nhiều hồ sơ dùng chung được. Chưa có xóa hồ sơ (duyệt 2027-01-01) |
 
 ## 9. Lộ trình
 

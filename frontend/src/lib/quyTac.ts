@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { docNgay } from './dinhDang'
 
 // Cùng câu chữ với QuyTacChung.java ở backend
 export const BAT_BUOC = 'Không được để trống'
@@ -18,6 +19,15 @@ export const soTienSchema = z
   .min(1, BAT_BUOC)
   .refine((s) => s === '' || laSoNguyen(s), 'Nhập số đồng nguyên, từ 0 trở lên')
   .transform(docSo)
+
+/** Ô ngày bắt buộc nhập; kết quả dạng "2026-12-31". */
+export const ngaySchema = (viDu: string) =>
+  z
+    .string()
+    .trim()
+    .min(1, BAT_BUOC)
+    .refine((s) => s === '' || docNgay(s) !== null, `Nhập ngày/tháng/năm, ví dụ ${viDu}`)
+    .transform((s) => docNgay(s) ?? '')
 
 export const sdtSchema = z
   .string()

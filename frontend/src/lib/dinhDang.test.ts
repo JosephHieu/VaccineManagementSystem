@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { dinhDangNgay, dinhDangThoiDiem, dinhDangTien, dinhDangTuoi, docNgay } from './dinhDang'
+import { dinhDangNgay, dinhDangThoiDiem, dinhDangTien, dinhDangTuoi, dinhDangTuoiHienTai, docNgay } from './dinhDang'
 
 test.each([
   [0, 'Miễn phí'],
@@ -18,6 +18,15 @@ test.each([
   [24, 30, 'Từ 2 tuổi đến 2 tuổi 6 tháng'],
 ])('tuổi từ %s đến %s tháng hiện "%s"', (tu, den, chu) => {
   expect(dinhDangTuoi(tu, den)).toBe(chu)
+})
+
+test.each([
+  [0, 'Dưới 1 tháng'],
+  [11, '11 tháng'],
+  [215, '17 tuổi 11 tháng'],
+  [221, '18 tuổi'],
+])('người %d tháng hiện "%s"', (thang, chu) => {
+  expect(dinhDangTuoiHienTai(thang)).toBe(chu)
 })
 
 test('ngày và thời điểm theo giờ Việt Nam', () => {

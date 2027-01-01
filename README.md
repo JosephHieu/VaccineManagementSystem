@@ -28,7 +28,7 @@ React + TypeScript (`frontend/`), Java Spring Boot (`backend/`), PostgreSQL. Đ�
    docker compose up -d --wait
    ```
 
-3. Backend, cổng 8080, profile `dev`. Migration tự chạy khi khởi động, kèm vài vắc xin, nhà cung cấp và lô mẫu (mã `MAU-..`, số liệu bịa) từ `db/dev-data`:
+3. Backend, cổng 8080, profile `dev`. Migration tự chạy khi khởi động, kèm vài vắc xin, nhà cung cấp, lô mẫu (mã `MAU-..`) và bệnh nhân mẫu, tất cả là số liệu bịa, từ `db/dev-data`:
 
    ```powershell
    cd backend
