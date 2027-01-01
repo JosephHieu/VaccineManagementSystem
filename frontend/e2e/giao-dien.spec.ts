@@ -116,6 +116,25 @@ const PHIEU_XUAT = [
   ngayXuat: '2026-12-30T03:00:00Z',
 }))
 
+const KHACH = { maTaiKhoan: 'k0', tenDangNhap: 'phu.huynh.mau', hoTen: 'Phụ Huynh Mẫu Có Tên Rất Dài Để Xem Xuống Dòng' }
+const BENH_NHAN = [
+  ['Bé Mẫu Một', '2026-12-20', 0, 'NU', 'Phụ Huynh Mẫu'],
+  ['Bé Mẫu Có Họ Tên Rất Dài Để Xem Xuống Dòng Thế Nào', '2022-11-05', 49, 'NAM', 'Phụ Huynh Mẫu Có Tên Rất Dài'],
+  ['Người Lớn Mẫu', '1990-02-03', 442, 'NAM', null],
+].map(([tenBenhNhan, ngaySinh, tuoiThang, gioiTinh, nguoiGiamHo], i) => ({
+  maBenhNhan: `b${i}`,
+  maHienThi: `BN00012${i}`,
+  tenBenhNhan,
+  ngaySinh,
+  tuoiThang,
+  gioiTinh,
+  nguoiGiamHo,
+  diaChi: 'Địa chỉ mẫu có nội dung dài để xem xuống dòng thế nào trên điện thoại',
+  sdt: '0000000001',
+  taiKhoan: i === 1 ? KHACH : null,
+  phienBan: 0,
+}))
+
 /** Loại bị người khác xóa trong lúc đang nhập form. */
 async function xoaHetLoai(page: Page) {
   await page.route('**/api/v1/loai-vac-xin*', (route) =>
@@ -180,6 +199,17 @@ async function giaLapApi(page: Page, nguoi: NguoiThu, danhSachLoi = false, matKe
           status: 500,
           json: { success: false, code: 'INTERNAL_ERROR', message: 'Hệ thống gặp lỗi', requestId: '7f3a21c0-thu' },
         })
+      if (duongDan.endsWith('/tai-khoan-khach')) return ok(KHACH)
+      if (duongDan.endsWith('/benh-nhan/trung')) return trang(BENH_NHAN.slice(1, 2))
+      const benhNhan = BENH_NHAN.find((b) => duongDan.endsWith(`/benh-nhan/${b.maBenhNhan}`))
+      if (benhNhan) return ok(benhNhan)
+      if (duongDan.endsWith('/benh-nhan') && route.request().method() === 'POST')
+        return route.fulfill({
+          status: 409,
+          json: { success: false, code: 'HO_SO_CO_THE_TRUNG', message: 'Đã có hồ sơ cùng họ tên và ngày sinh' },
+        })
+      if (duongDan.endsWith('/benh-nhan') && new URL(route.request().url()).searchParams.get('tuKhoa') !== 'zzz')
+        return trang(BENH_NHAN)
       if (duongDan.includes('/phieu-xuat/theo-yeu-cau/')) return ok(PHIEU_XUAT[0])
       if (duongDan.endsWith('/phieu-xuat') && route.request().method() === 'POST')
         return route.fulfill({ status: 409, json: { success: false, code: 'PHIEU_DA_LAP', message: 'Đã lập' } })
@@ -453,6 +483,47 @@ const TRANG: {
       lam: async (p) => {
         await p.getByRole('button', { name: 'Sửa Nhà cung cấp mẫu 1' }).click()
         await expect(p.getByRole('dialog').getByLabel('Tên nhà cung cấp')).toBeFocused()
+      },
+    },
+    { ten: 'benh-nhan', duongDan: '/y-te/benh-nhan', nguoi: 'QUAN_TRI' },
+    { ten: 'benh-nhan-loi', duongDan: '/y-te/benh-nhan', nguoi: 'QUAN_TRI', loi: true },
+    { ten: 'benh-nhan-khong-khop', duongDan: '/y-te/benh-nhan?tuKhoa=zzz', nguoi: 'QUAN_TRI' },
+    { ten: 'ho-so-benh-nhan', duongDan: '/y-te/benh-nhan/b1', nguoi: 'QUAN_TRI' },
+    { ten: 'ho-so-chua-gan', duongDan: '/y-te/benh-nhan/b2', nguoi: 'QUAN_TRI' },
+    { ten: 'sua-benh-nhan', duongDan: '/y-te/benh-nhan/b1/sua', nguoi: 'QUAN_TRI' },
+    {
+      ten: 'them-benh-nhan-loi',
+      duongDan: '/y-te/benh-nhan/moi',
+      nguoi: 'QUAN_TRI',
+      lam: async (p) => {
+        await p.getByRole('button', { name: 'Tạo hồ sơ' }).click()
+        await expect(p.getByLabel('Giới tính')).toHaveAccessibleDescription('Chọn giới tính')
+      },
+    },
+    {
+      ten: 'ho-so-trung',
+      duongDan: '/y-te/benh-nhan/moi',
+      nguoi: 'QUAN_TRI',
+      lam: async (p) => {
+        await p.getByLabel('Họ và tên').fill('Bé Mẫu')
+        await p.getByLabel('Ngày sinh').fill('05/11/2022')
+        await p.getByLabel('Giới tính').selectOption('NAM')
+        await p.getByLabel('Người giám hộ').fill('Phụ Huynh Mẫu')
+        await p.getByLabel('Điện thoại').fill('0000000001')
+        await p.getByLabel('Địa chỉ').fill('Địa chỉ mẫu')
+        await p.getByRole('button', { name: 'Tạo hồ sơ' }).click()
+        await expect(p.getByRole('link', { name: 'Mở hồ sơ BN000121' })).toBeVisible()
+      },
+    },
+    {
+      ten: 'doi-tai-khoan-xem',
+      duongDan: '/y-te/benh-nhan/b1',
+      nguoi: 'QUAN_TRI',
+      lam: async (p) => {
+        await p.getByRole('button', { name: 'Đổi tài khoản' }).click()
+        await p.getByLabel('Tên đăng nhập hoặc email').fill('phu.huynh.mau')
+        await p.getByRole('button', { name: 'Kiểm tra' }).click()
+        await expect(p.getByRole('button', { name: 'Chọn người khác' })).toBeVisible()
       },
     },
     { ten: 'tra-cuu-khong-khop', duongDan: '/vac-xin?tuKhoa=zzz', nguoi: 'KHACH_HANG' },

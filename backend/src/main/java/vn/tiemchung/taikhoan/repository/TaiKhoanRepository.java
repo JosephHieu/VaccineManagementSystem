@@ -18,6 +18,18 @@ public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, UUID> {
     @Query("select t from TaiKhoan t left join fetch t.phanQuyen where t.maTaiKhoan = :ma")
     Optional<TaiKhoan> timKemQuyen(UUID ma);
 
+    /** Tên đăng nhập không chứa @ nên nhiều nhất một dòng khớp. */
+    @Query("""
+            select t from TaiKhoan t
+            where (lower(t.tenDangNhap) = :dinhDanh or lower(t.email) = :dinhDanh) and t.trangThai = true
+              and exists (select 1 from t.phanQuyen q where q.tenQuyen = KHACH_HANG)""")
+    Optional<TaiKhoan> timKhachHoatDong(String dinhDanh);
+
+    @Query("""
+            select count(t) > 0 from TaiKhoan t join t.phanQuyen q
+            where t.maTaiKhoan = :ma and t.trangThai = true and q.tenQuyen = KHACH_HANG""")
+    boolean laKhachHoatDong(UUID ma);
+
     @Query("select t.maTaiKhoan from TaiKhoan t where lower(t.email) = :email")
     Optional<UUID> timMaTheoEmail(String email);
 

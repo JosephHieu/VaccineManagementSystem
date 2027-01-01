@@ -8,6 +8,7 @@ import vn.tiemchung.taikhoan.dto.request.TaoKhachHangRequest;
 import vn.tiemchung.taikhoan.dto.request.TaoTaiKhoanRequest;
 import vn.tiemchung.taikhoan.dto.response.MatKhauTamResponse;
 import vn.tiemchung.taikhoan.dto.response.TaiKhoanChiTietResponse;
+import vn.tiemchung.taikhoan.dto.response.TaiKhoanKhachResponse;
 import vn.tiemchung.taikhoan.dto.response.TaiKhoanResponse;
 
 /** TK-03 và TK-04. */
@@ -36,4 +37,17 @@ public interface TaiKhoanService {
     MatKhauTamResponse capMatKhauTam(UUID ma);
 
     MatKhauTamResponse capMatKhauTamChoKhach(UUID ma);
+
+    /**
+     * Tài khoản có quyền khách hàng, kể cả nhân viên cũng là khách.
+     *
+     * @param dinhDanh đúng tên đăng nhập hoặc email
+     */
+    TaiKhoanKhachResponse timKhachHoatDong(String dinhDanh);
+
+    /** Từ chối nếu không phải tài khoản khách hàng đang hoạt động. */
+    void kiemTraKhachHoatDong(UUID ma);
+
+    /** Kể cả khi tài khoản đã bị khóa. */
+    TaiKhoanKhachResponse tomTat(UUID ma);
 }

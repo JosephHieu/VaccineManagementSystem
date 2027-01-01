@@ -140,12 +140,19 @@ Bốn trạng thái của trang có dữ liệu: đang tải (khối `nen` theo 
 - Lô còn liều có liên kết "Xuất lô" ở danh sách và ở phiếu hồng, dẫn đến form xuất (KHO-03). Xuất phải qua hộp xác nhận nêu số liều, lý do và số còn lại.
 - "Hôm nay" và trạng thái lô do backend tính theo giờ Việt Nam, frontend không tự tính.
 
-## 8. Chuyển động
+## 8. Trang bệnh nhân (YT-01, YT-02)
+
+- Ở hồ sơ, mã BN là số lớn, vì hay phải đọc qua điện thoại.
+- Chưa có mũi tiêm thì ghi "Hệ thống chưa ghi nhận mũi tiêm nào", không ghi "chưa tiêm": bệnh nhân có thể đã tiêm ở nơi khác.
+- Gắn, đổi, gỡ tài khoản phải nêu tên người sẽ xem được hoặc không còn xem được hồ sơ.
+- Form bệnh nhân tắt tự điền của trình duyệt.
+
+## 9. Chuyển động
 
 - Chỉ khi người dùng thao tác: mở dòng, mở hộp thoại, hiện thông báo; 150ms. Không có hiệu ứng khi tải trang.
 - Tắt hết khi máy bật `prefers-reduced-motion`.
 
-## 9. Câu chữ
+## 10. Câu chữ
 
 - Nút nói đúng việc sẽ xảy ra, và thông báo dùng lại từ đó: "Nhập lô" rồi "Đã nhập lô VGB-2604".
 - Lỗi nêu chuyện gì xảy ra và cách sửa, không xin lỗi, không đổ lỗi cho người dùng.

@@ -25,6 +25,7 @@ import vn.tiemchung.taikhoan.dto.request.TaoKhachHangRequest;
 import vn.tiemchung.taikhoan.dto.request.TaoTaiKhoanRequest;
 import vn.tiemchung.taikhoan.dto.response.MatKhauTamResponse;
 import vn.tiemchung.taikhoan.dto.response.TaiKhoanChiTietResponse;
+import vn.tiemchung.taikhoan.dto.response.TaiKhoanKhachResponse;
 import vn.tiemchung.taikhoan.dto.response.TaiKhoanResponse;
 import vn.tiemchung.taikhoan.entity.NhanVien;
 import vn.tiemchung.taikhoan.entity.TaiKhoan;
@@ -190,6 +191,27 @@ class TaiKhoanServiceImpl implements TaiKhoanService {
             throw khongTimThay();
         }
         return capMatKhauTam(t);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public TaiKhoanKhachResponse timKhachHoatDong(String dinhDanh) {
+        return taiKhoan.timKhachHoatDong(chuanHoa(dinhDanh)).map(mapper::toKhach)
+                .orElseThrow(() -> new AppException(ErrorCode.TAI_KHOAN_KHACH_CHUA_DUNG, "dinhDanh"));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public void kiemTraKhachHoatDong(UUID ma) {
+        if (!taiKhoan.laKhachHoatDong(ma)) {
+            throw new AppException(ErrorCode.TAI_KHOAN_KHACH_CHUA_DUNG, "maTaiKhoan");
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public TaiKhoanKhachResponse tomTat(UUID ma) {
+        return mapper.toKhach(taiKhoan.findById(ma).orElseThrow(TaiKhoanServiceImpl::khongTimThay));
     }
 
     private MatKhauTamResponse capMatKhauTam(TaiKhoan t) {

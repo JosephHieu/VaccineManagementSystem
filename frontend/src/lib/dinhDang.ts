@@ -50,6 +50,12 @@ function tuoi(soThang: number): string {
   return thang === 0 ? `${nam} tuổi` : `${nam} tuổi ${thang} tháng`
 }
 
+/** Tuổi của một người: trẻ em ghi cả tháng, người lớn chỉ ghi năm. */
+export function dinhDangTuoiHienTai(soThang: number): string {
+  if (soThang === 0) return 'Dưới 1 tháng'
+  return tuoi(soThang < 18 * 12 ? soThang : soThang - (soThang % 12))
+}
+
 /**
  * Ví dụ "Từ 2 tháng đến tròn 5 tuổi".
  * Ghi "tròn" vì "đến 5 tuổi" dễ hiểu nhầm là đến hết năm 5 tuổi.

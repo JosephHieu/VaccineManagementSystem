@@ -8,6 +8,7 @@ import vn.tiemchung.taikhoan.dto.request.SuaTaiKhoanRequest;
 import vn.tiemchung.taikhoan.dto.request.TaoKhachHangRequest;
 import vn.tiemchung.taikhoan.dto.request.TaoTaiKhoanRequest;
 import vn.tiemchung.taikhoan.dto.response.TaiKhoanChiTietResponse;
+import vn.tiemchung.taikhoan.dto.response.TaiKhoanKhachResponse;
 import vn.tiemchung.taikhoan.dto.response.TaiKhoanResponse;
 import vn.tiemchung.taikhoan.entity.NhanVien;
 import vn.tiemchung.taikhoan.entity.TaiKhoan;
@@ -25,6 +26,8 @@ public interface TaiKhoanMapper {
     ThongTinTaiKhoan toThongTin(TaoKhachHangRequest r);
 
     TaiKhoanResponse toResponse(TaiKhoan t);
+
+    TaiKhoanKhachResponse toKhach(TaiKhoan t);
 
     /** @param nv hồ sơ nhân viên, hoặc null */
     @Mapping(target = "maTaiKhoan", source = "t.maTaiKhoan")

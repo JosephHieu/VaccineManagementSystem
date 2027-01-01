@@ -1,6 +1,5 @@
 import { z } from 'zod'
-import { docNgay } from '@/lib/dinhDang'
-import { BAT_BUOC, docSo, laSoNguyen, QUA_DAI, sdtSchema, soTienSchema } from '@/lib/quyTac'
+import { BAT_BUOC, docSo, laSoNguyen, ngaySchema, QUA_DAI, sdtSchema, soTienSchema } from '@/lib/quyTac'
 import { CAC_LY_DO_XUAT } from './lyDoXuat'
 
 // Cùng quy tắc với các request trong package kho ở backend.
@@ -9,12 +8,7 @@ const LON_NHAT = 9_999_999
 const LOI_EMAIL = 'Email chưa đúng'
 
 const batBuoc = (toiDa: number) => z.string().trim().min(1, BAT_BUOC).max(toiDa, QUA_DAI)
-const ngay = z
-  .string()
-  .trim()
-  .min(1, BAT_BUOC)
-  .refine((s) => s === '' || docNgay(s) !== null, 'Nhập ngày/tháng/năm, ví dụ 31/12/2027')
-  .transform((s) => docNgay(s) ?? '')
+const ngay = ngaySchema('31/12/2027')
 const soLieu = (itNhat: number) =>
   z
     .string()

@@ -63,7 +63,15 @@ public enum ErrorCode {
             "Lô đã hết hạn nên không chuyển đi được. Chỉ được hủy hoặc trả nhà cung cấp"),
     THIEU_NOI_NHAN(HttpStatus.BAD_REQUEST, "Khi chuyển đi phải ghi nơi nhận"),
     THIEU_GHI_CHU(HttpStatus.BAD_REQUEST, "Khi hủy phải ghi rõ vì sao hủy"),
-    PHIEU_DA_LAP(HttpStatus.CONFLICT, "Phiếu này đã được lập ở lần gửi trước. Hãy xem lịch sử xuất");
+    PHIEU_DA_LAP(HttpStatus.CONFLICT, "Phiếu này đã được lập ở lần gửi trước. Hãy xem lịch sử xuất"),
+
+    BENH_NHAN_KHONG_TON_TAI(HttpStatus.NOT_FOUND, "Không tìm thấy bệnh nhân"),
+    HO_SO_CO_THE_TRUNG(HttpStatus.CONFLICT,
+            "Đã có hồ sơ cùng họ tên và ngày sinh. Hãy xem lại trước khi tạo hồ sơ mới"),
+    NGAY_SINH_CHUA_DUNG(HttpStatus.BAD_REQUEST, "Ngày sinh không được sau hôm nay hay quá 150 năm trước"),
+    THIEU_NGUOI_GIAM_HO(HttpStatus.BAD_REQUEST, "Bệnh nhân dưới 18 tuổi phải có người giám hộ"),
+    TAI_KHOAN_KHACH_CHUA_DUNG(HttpStatus.BAD_REQUEST,
+            "Không có tài khoản khách hàng nào đang hoạt động với thông tin này. Hãy kiểm tra lại");
 
     private final HttpStatus status;
     private final String message;
