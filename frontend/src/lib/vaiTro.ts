@@ -1,4 +1,4 @@
-import { ContactRound, IdCard, Package, Search, Syringe, Users, type LucideIcon } from 'lucide-react'
+import { BookUser, ContactRound, IdCard, Package, Search, Syringe, Users, type LucideIcon } from 'lucide-react'
 
 /** Theo thứ tự ở mục 2 của SPEC. */
 export const CAC_VAI_TRO = ['ADMIN', 'KHO', 'TAI_CHINH', 'HO_TRO', 'Y_TE', 'KHACH_HANG'] as const
@@ -28,6 +28,7 @@ export const MENU: MucChucNang[] = [
   { duongDan: '/tai-chinh/vac-xin', nhan: 'Vắc xin', bieuTuong: Syringe, vaiTro: ['TAI_CHINH', 'ADMIN'] },
   { duongDan: '/kho', nhan: 'Tồn kho', bieuTuong: Package, vaiTro: ['KHO', 'ADMIN'] },
   { duongDan: '/y-te/benh-nhan', nhan: 'Bệnh nhân', bieuTuong: ContactRound, vaiTro: ['Y_TE', 'ADMIN'] },
+  { duongDan: '/ho-so', nhan: 'Hồ sơ', bieuTuong: BookUser, vaiTro: ['KHACH_HANG'] },
   { duongDan: '/vac-xin', nhan: 'Tra cứu vắc xin', bieuTuong: Search, vaiTro: ['KHACH_HANG', 'HO_TRO', 'Y_TE'] },
 ]
 

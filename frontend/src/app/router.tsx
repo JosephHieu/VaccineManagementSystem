@@ -27,6 +27,10 @@ const BenhNhanPage = lazy(() => import('@/features/benhnhan/pages/BenhNhanPage')
 const DanhSachBenhNhanPage = lazy(() => import('@/features/benhnhan/pages/DanhSachBenhNhanPage'))
 const SuaBenhNhanPage = lazy(() => import('@/features/benhnhan/pages/SuaBenhNhanPage'))
 const ThemBenhNhanPage = lazy(() => import('@/features/benhnhan/pages/ThemBenhNhanPage'))
+const DanhSachHoSoPage = lazy(() => import('@/features/benhnhan/pages/DanhSachHoSoPage'))
+const HoSoPage = lazy(() => import('@/features/benhnhan/pages/HoSoPage'))
+const SuaLienHePage = lazy(() => import('@/features/benhnhan/pages/SuaLienHePage'))
+const ThemHoSoPage = lazy(() => import('@/features/benhnhan/pages/ThemHoSoPage'))
 const DanhMucVacXinPage = lazy(() => import('@/features/vacxin/pages/DanhMucVacXinPage'))
 const LoaiVacXinPage = lazy(() => import('@/features/vacxin/pages/LoaiVacXinPage'))
 const SuaVacXinPage = lazy(() => import('@/features/vacxin/pages/SuaVacXinPage'))
@@ -81,6 +85,12 @@ export default function AppRoutes() {
           <Route path="/y-te/benh-nhan/moi" element={<ThemBenhNhanPage />} />
           <Route path="/y-te/benh-nhan/:ma" element={<BenhNhanPage />} />
           <Route path="/y-te/benh-nhan/:ma/sua" element={<SuaBenhNhanPage />} />
+        </Route>
+        <Route element={<ProtectedRoute vaiTro={['KHACH_HANG']} />}>
+          <Route path="/ho-so" element={<DanhSachHoSoPage />} />
+          <Route path="/ho-so/moi" element={<ThemHoSoPage />} />
+          <Route path="/ho-so/:ma" element={<HoSoPage />} />
+          <Route path="/ho-so/:ma/sua" element={<SuaLienHePage />} />
         </Route>
       </Route>
       <Route path="*" element={<VeTrangDau />} />

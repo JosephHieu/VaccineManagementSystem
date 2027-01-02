@@ -26,6 +26,8 @@ interface Props {
   veTrang: string
   /** Trả về lỗi nếu có, để gắn vào từng ô. */
   onGui: (v: BenhNhanInput) => Promise<unknown>
+  /** Khu khách hàng: cột rộng hơn, nút chính rộng hết cột. */
+  khuKhach?: boolean
   /** Phần riêng của trang, nằm cuối form. */
   children?: ReactNode
 }
@@ -41,8 +43,18 @@ function giaTriDau(cu?: BenhNhanChiTiet): BenhNhanFormValues {
   }
 }
 
-/** YT-02: dùng cho cả tạo và sửa. Tắt tự điền, để trình duyệt không nhớ thông tin bệnh nhân. */
-export default function BenhNhanForm({ tieuDe, nutGui, cu, dangGui, loi, veTrang, onGui, children }: Props) {
+/** YT-02, KH-03: dùng cho cả tạo và sửa. Tắt tự điền, để trình duyệt không nhớ thông tin bệnh nhân. */
+export default function BenhNhanForm({
+  tieuDe,
+  nutGui,
+  cu,
+  dangGui,
+  loi,
+  veTrang,
+  onGui,
+  khuKhach = false,
+  children,
+}: Props) {
   const form = useForm({ resolver: zodResolver(benhNhanSchema), defaultValues: giaTriDau(cu) })
   const {
     register,
@@ -57,12 +69,14 @@ export default function BenhNhanForm({ tieuDe, nutGui, cu, dangGui, loi, veTrang
   })
 
   return (
-    <form onSubmit={(e) => void khiGui(e)} className="max-w-xl" noValidate autoComplete="off">
+    <form onSubmit={(e) => void khiGui(e)} className={khuKhach ? 'max-w-180' : 'max-w-xl'} noValidate autoComplete="off">
       <DauTrang tieuDe={tieuDe} tomTat={cu && `Mã ${cu.maHienThi}`} />
       <Phieu
         chan={
           <>
-            <Button disabled={dangGui}>{nutGui}</Button>
+            <Button co={khuKhach ? 'lon' : 'thuong'} disabled={dangGui}>
+              {nutGui}
+            </Button>
             <Link to={veTrang} className={kieuNut({ kieu: 'dong', co: 'dong' })}>
               Hủy
             </Link>

@@ -48,7 +48,7 @@ test.each<[VaiTro, string[]]>([
   ['ADMIN', ['Tài khoản', 'Vắc xin', 'Tồn kho', 'Bệnh nhân']],
   ['HO_TRO', ['Khách hàng', 'Tra cứu vắc xin']],
   ['Y_TE', ['Bệnh nhân', 'Tra cứu vắc xin']],
-  ['KHACH_HANG', ['Tra cứu vắc xin']],
+  ['KHACH_HANG', ['Hồ sơ', 'Tra cứu vắc xin']],
   ['KHO', ['Tồn kho']],
 ])('menu của %s', async (vaiTro, cacMuc) => {
   giaLap({ [LAM_MOI]: la(vaiTro) })

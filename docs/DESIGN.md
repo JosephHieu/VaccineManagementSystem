@@ -140,12 +140,14 @@ Bốn trạng thái của trang có dữ liệu: đang tải (khối `nen` theo 
 - Lô còn liều có liên kết "Xuất lô" ở danh sách và ở phiếu hồng, dẫn đến form xuất (KHO-03). Xuất phải qua hộp xác nhận nêu số liều, lý do và số còn lại.
 - "Hôm nay" và trạng thái lô do backend tính theo giờ Việt Nam, frontend không tự tính.
 
-## 8. Trang bệnh nhân (YT-01, YT-02)
+## 8. Trang bệnh nhân (YT-01, YT-02, KH-03)
 
 - Ở hồ sơ, mã BN là số lớn, vì hay phải đọc qua điện thoại.
 - Chưa có mũi tiêm thì ghi "Hệ thống chưa ghi nhận mũi tiêm nào", không ghi "chưa tiêm": bệnh nhân có thể đã tiêm ở nơi khác.
 - Gắn, đổi, gỡ tài khoản phải nêu tên người sẽ xem được hoặc không còn xem được hồ sơ.
 - Form bệnh nhân tắt tự điền của trình duyệt.
+- Có hồ sơ khác cùng họ tên và ngày sinh thì trang hồ sơ của nhân viên y tế hiện phiếu vàng kèm liên kết để đối chiếu (Q30), cho biết hồ sơ kia đã gắn tài khoản chưa, và nhắc xem giấy tờ trước khi gắn. Không kiểm tra được thì phải báo lỗi, không im lặng.
+- Khách có từ hai hồ sơ thì đổi người bằng ô chọn ở đầu trang hồ sơ. Form sửa của khách hiện họ tên, ngày sinh, giới tính dạng chữ và chỉ cách nhờ trung tâm sửa (Q29).
 
 ## 9. Chuyển động
 

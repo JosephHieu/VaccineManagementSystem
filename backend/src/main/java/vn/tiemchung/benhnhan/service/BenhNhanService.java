@@ -11,7 +11,7 @@ import vn.tiemchung.benhnhan.dto.response.BenhNhanResponse;
 import vn.tiemchung.common.dto.PageResponse;
 import vn.tiemchung.taikhoan.dto.response.TaiKhoanKhachResponse;
 
-/** YT-01 và YT-02. Không kiểm tra quyền sở hữu: chỉ dành cho người được xem mọi hồ sơ (Q24). */
+/** YT-01 và YT-02. Không kiểm tra quyền sở hữu: chỉ dành cho người được xem mọi hồ sơ (Q24). Khách dùng {@link HoSoService}. */
 public interface BenhNhanService {
 
     /** @param tuKhoa một phần họ tên, mã (gõ tắt BN123 cũng được) hoặc điện thoại */
