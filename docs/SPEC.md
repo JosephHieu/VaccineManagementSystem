@@ -36,8 +36,8 @@ Một tài khoản có thể có nhiều quyền [DB].
 
 ### 3.2 Lịch tiêm chủng (Admin)
 
-- **LT-01** Tạo, sửa đợt tiêm: ngày, giờ, vắc xin, số lượng, độ tuổi, địa điểm, bác sĩ tham gia, ghi chú. [SRS]
-- **LT-02** Xem danh sách người đăng ký của từng đợt. [SRS]
+- **LT-01** Tạo, sửa, hủy đợt tiêm: ngày, giờ bắt đầu và kết thúc, một vắc xin, số lượng tối đa, độ tuổi, địa điểm, nhân viên y tế tham gia, ghi chú. Chọn vắc xin, không chọn lô; lô thực tế chọn lúc tiêm (YT-04). Nhân viên y tế xem được. [SRS, ĐX]
+- **LT-02** Xem danh sách người đăng ký của từng đợt; nhân viên y tế cũng xem được. [SRS, ĐX]
 
 ### 3.3 Kho
 
@@ -95,6 +95,7 @@ Một tài khoản có thể có nhiều quyền [DB].
 | QT-08 | Đổi giá vắc xin không làm thay đổi hóa đơn cũ                                                         | ĐX    |
 | QT-09 | Khách hàng chỉ truy cập được dữ liệu của mình và người mình giám hộ; kiểm tra ở backend               | ĐX    |
 | QT-10 | Email lỗi không làm mất đăng ký đã lưu                                                                | ĐX    |
+| QT-11 | Số lượng tối đa của đợt tiêm không được thấp hơn số đăng ký đang giữ chỗ (mọi trạng thái trừ `DA_HUY`) | ĐX |
 
 Trạng thái đăng ký [ĐX]: `CHO_DAT_LICH` (từ kê đơn) → `DA_DANG_KY` → `DA_TIEM`, hoặc `DA_HUY`, `VANG_MAT`.
 
@@ -135,6 +136,7 @@ Dùng `db-schema.svg` (20 bảng) làm gốc. So với ảnh dbdiagram (18 bản
 | D15 | `LOVACXIN` có cột tính được hoặc chưa dùng tới                             | Bỏ `TinhTrang` (tính từ số lượng và hạn dùng); `MaHoaDon` thêm ở giai đoạn 6; chưa thêm `GhiChu` |
 | D16 | `PHIEUXUAT` cần đủ thông tin để đối chiếu, và không bị lập hai lần khi mất mạng (Q20-Q23) | Mỗi phiếu một lô: `SoPhieu` duy nhất, số lượng, `LyDo`, `NoiNhan`, `GhiChu`, người xuất, `NgayXuat`; `MaYeuCau` do form sinh, duy nhất |
 | D17 | `BENHNHAN` chưa có mã ngắn, và chưa rõ cột nào bắt buộc (Q24-Q28) | Thêm `MaHienThi` duy nhất, `PhienBan`, `NgayTao`, `NgayCapNhat`. Chỉ `MaTaiKhoan` và `NguoiGiamHo` được để trống |
+| D18 | `LICHTIEMCHUNG` gắn với lô, giờ và đối tượng là chữ, không có trạng thái (Q33-Q40) | `MaLo` đổi thành `MaVacXin`; `ThoiGianChung` thành `GioBatDau`, `GioKetThuc`; `DoiTuong` thành `TuoiToiThieuThang`, `TuoiToiDaThang`; thêm `TrangThai`, `LyDoHuy`, `PhienBan`, `NgayTao`, `NgayCapNhat`. `CHITIET_DK_TIEM` tạo ở giai đoạn 4 với các cột đang dùng; `MaLo`, `ThoiGianCanTiem`, `GhiChu`, `DonGia`, `MaHoaDon` thêm ở giai đoạn dùng tới |
 
 ## 6. Yêu cầu phi chức năng
 
@@ -186,6 +188,14 @@ SMS (dùng email trước), thanh toán trực tuyến, phác đồ tự động
 | Q30 | Khách thêm hồ sơ trùng họ tên và ngày sinh thì sao? | Trùng trong tài khoản mình: cảnh báo, xác nhận là người khác thì vẫn thêm được. Trùng với hồ sơ khác: vẫn thêm và không cho khách biết, để không lộ ai có hồ sơ ở trung tâm; trang hồ sơ của nhân viên y tế hiện cảnh báo để đối chiếu (duyệt 2027-01-02) |
 | Q31 | Một tài khoản khách tự thêm được bao nhiêu hồ sơ? | Tài khoản đang có từ 10 hồ sơ thì khách không tự thêm được nữa. Nhân viên y tế gắn hồ sơ thì không bị giới hạn (duyệt 2027-01-02) |
 | Q32 | Khách vào trang nào sau khi đăng nhập? | Trang Hồ sơ (duyệt 2027-01-02) |
+| Q33 | Ai được dùng lịch tiêm? | `ADMIN` tạo, sửa, hủy. `ADMIN` và `Y_TE` xem đợt tiêm và danh sách người đăng ký (duyệt 2027-01-02) |
+| Q34 | Độ tuổi của đợt tiêm lấy từ đâu? | Điền sẵn theo vắc xin; được thu hẹp, không được vượt ra ngoài khoảng của vắc xin (duyệt 2027-01-02) |
+| Q35 | Đợt đã có người đăng ký thì sửa được gì? | Không đổi được vắc xin, ngày, độ tuổi; muốn đổi thì hủy và tạo đợt mới. Vẫn sửa được giờ, địa điểm, số lượng, nhân viên, ghi chú (duyệt 2027-01-02) |
+| Q36 | Hủy đợt tiêm thế nào? | Không xóa. Bắt buộc có lý do, không mở lại. Các đăng ký `DA_DANG_KY` chuyển thành `DA_HUY` cùng lúc. Email báo khách làm cùng KH-02 (duyệt 2027-01-02) |
+| Q37 | Cảnh báo thiếu liều tính thế nào? | So số lượng tối đa với tổng liều của các lô còn hạn đến ngày tiêm. Nêu thêm số chỗ của các đợt chưa kết thúc khác cùng vắc xin, nhưng không trừ đi. Vẫn cho lưu (duyệt 2027-01-02) |
+| Q38 | Nhân viên y tế có đợt khác trùng giờ thì sao? | Cảnh báo, vẫn cho lưu. Hai đợt nối tiếp nhau không tính là trùng (duyệt 2027-01-02) |
+| Q39 | Đợt tiêm có bắt buộc có nhân viên không? | Có, ít nhất một người, là tài khoản đang hoạt động có quyền `Y_TE` (duyệt 2027-01-02) |
+| Q40 | Giới hạn thời gian của đợt tiêm? | Giờ bắt đầu phải sau hiện tại; ngày tiêm không quá 1 năm tới (chặn gõ nhầm năm). Đợt đã bắt đầu thì không sửa, không hủy (duyệt 2027-01-02) |
 
 ## 9. Lộ trình
 

@@ -1,13 +1,9 @@
 import { z } from 'zod'
-import { BAT_BUOC, QUA_DAI, soTienSchema } from '@/lib/quyTac'
+import { BAT_BUOC, LOI_TUOI_TOI_DA, QUA_DAI, soTienSchema, tuoiDenSchema, tuoiHopLe, tuoiTuSchema } from '@/lib/quyTac'
 
 // Cùng quy tắc với LuuVacXinRequest.java và LuuLoaiVacXinRequest.java ở backend
-const LOI_TUOI = 'Nhập số tháng từ 0 đến 1800'
-
 const batBuoc = z.string().trim().min(1, BAT_BUOC).max(255, QUA_DAI)
 const tuyChon = z.string().trim().max(255, QUA_DAI)
-
-const laSoThang = (s: string) => /^\d{1,4}$/.test(s) && Number(s) <= 1800
 
 export const loaiVacXinSchema = z.object({ tenLoaiVacXin: batBuoc })
 
@@ -17,22 +13,10 @@ export const vacXinSchema = z
     maLoaiVacXin: z.string().min(1, 'Chọn loại vắc xin'),
     phongNguaBenh: batBuoc,
     hamLuong: tuyChon,
-    tuoiToiThieuThang: z
-      .string()
-      .trim()
-      .min(1, BAT_BUOC)
-      .refine((s) => s === '' || laSoThang(s), LOI_TUOI)
-      .transform(Number),
-    tuoiToiDaThang: z
-      .string()
-      .trim()
-      .refine((s) => s === '' || laSoThang(s), LOI_TUOI)
-      .transform((s) => (s === '' ? null : Number(s))),
+    tuoiToiThieuThang: tuoiTuSchema,
+    tuoiToiDaThang: tuoiDenSchema,
     doTuoiTiemChung: tuyChon,
     dieuKienBaoQuan: tuyChon,
     donGia: soTienSchema,
   })
-  .refine((v) => v.tuoiToiDaThang === null || v.tuoiToiDaThang >= v.tuoiToiThieuThang, {
-    path: ['tuoiToiDaThang'],
-    message: 'Tuổi tối đa không được nhỏ hơn tuổi tối thiểu',
-  })
+  .refine(tuoiHopLe, LOI_TUOI_TOI_DA)

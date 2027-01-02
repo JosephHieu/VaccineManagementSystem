@@ -156,6 +156,66 @@ async function xoaHetLoai(page: Page) {
 
 type NguoiThu = 'KHACH_VANG_LAI' | 'QUAN_TRI' | 'MAT_KHAU_TAM' | 'KHACH_HANG' | 'KHACH_HANG_MOI'
 
+const LICH_TIEM = (
+  [
+    ['2027-01-06', 50, 12, 30, 'SAP_TOI'],
+    ['2027-01-08', 12000, 11345, 5, 'SAP_TOI'],
+    ['2027-01-09', 50, 0, 12515, 'SAP_TOI'],
+    ['2027-01-02', 50, 50, 12515, 'DANG_DIEN_RA'],
+    ['2026-12-20', 50, 48, 12515, 'DA_KET_THUC'],
+    ['2027-01-20', 50, 0, 12515, 'DA_HUY'],
+  ] as const
+).map(([ngayTiem, soLuongNguoiTiem, soDangKy, soLieuConHan, tinhTrang], i) => ({
+  maLichTiem: `d${i}`,
+  maVacXin: `v${i % 2}`,
+  maHienThi: `VX-000${(i % 2) + 1}`,
+  tenVacXin: VAC_XIN[i % 2]?.tenVacXin,
+  vacXinDangDung: i !== 2,
+  ngayTiem,
+  gioBatDau: '07:30',
+  gioKetThuc: '11:00',
+  soLuongNguoiTiem,
+  soDangKy,
+  soLieuConHan,
+  tuoiToiThieuThang: 1,
+  tuoiToiDaThang: i % 2 ? null : 11,
+  diaDiem: i % 2 ? 'Nhà văn hóa phường mẫu có tên rất dài để xem xuống dòng thế nào' : 'Điểm tiêm mẫu',
+  ghiChu: 'Ghi chú mẫu',
+  tinhTrang,
+  lyDoHuy: tinhTrang === 'DA_HUY' ? 'Lý do mẫu có nội dung dài để xem xuống dòng' : null,
+  cacNhanVien: [
+    { maNhanVien: 'nv0', tenNhanVien: 'Người Thử Y Tế', dangHoatDong: true },
+    { maNhanVien: 'nv9', tenNhanVien: 'Người Thử Đã Nghỉ', dangHoatDong: false },
+  ],
+  phienBan: 0,
+}))
+const NHAN_VIEN = ['Người Thử Y Tế', 'Người Thử Có Tên Rất Dài Để Xem Xuống Dòng Thế Nào'].map((tenNhanVien, i) => ({
+  maNhanVien: `nv${i}`,
+  tenNhanVien,
+  tenDangNhap: `y.te.${i}`,
+}))
+const CANH_BAO = {
+  soLieuConHan: 30,
+  soChoDotKhac: 120,
+  trungGio: [
+    {
+      maNhanVien: 'nv0',
+      tenNhanVien: 'Người Thử Y Tế',
+      maLichTiem: 'd1',
+      tenVacXin: VAC_XIN[1]?.tenVacXin,
+      gioBatDau: '08:00',
+      gioKetThuc: '10:00',
+      diaDiem: 'Điểm tiêm mẫu 2',
+    },
+  ],
+}
+const DANG_KY = (['DA_DANG_KY', 'DA_HUY', 'VANG_MAT'] as const).map((trangThai, i) => ({
+  ...BENH_NHAN[i],
+  maChiTietDkTiem: `c${i}`,
+  trangThai,
+  ngayTao: '2027-01-01T03:00:00Z',
+}))
+
 async function giaLapApi(page: Page, nguoi: NguoiThu, danhSachLoi = false, matKetNoi = false) {
   await page.route(
     (url) => url.pathname.startsWith('/api/'),
@@ -224,6 +284,16 @@ async function giaLapApi(page: Page, nguoi: NguoiThu, danhSachLoi = false, matKe
         })
       if (duongDan.endsWith('/benh-nhan') && new URL(route.request().url()).searchParams.get('tuKhoa') !== 'zzz')
         return trang(BENH_NHAN)
+      if (duongDan.endsWith('/nhan-vien-y-te')) return trang(NHAN_VIEN)
+      if (duongDan.endsWith('/lich-tiem/canh-bao')) return ok(CANH_BAO)
+      const lich = LICH_TIEM.find((l) => duongDan.includes(`/lich-tiem/${l.maLichTiem}`))
+      if (lich && duongDan.endsWith('/dang-ky')) return lich.soDangKy ? trang(DANG_KY) : trang([])
+      if (lich) return ok(lich)
+      if (duongDan.endsWith('/lich-tiem')) {
+        const loc = new URL(route.request().url()).searchParams
+        if (loc.get('tuKhoa') === 'zzz') return trang([])
+        return trang(loc.get('thieuLieu') ? LICH_TIEM.slice(0, 2) : LICH_TIEM)
+      }
       if (duongDan.includes('/phieu-xuat/theo-yeu-cau/')) return ok(PHIEU_XUAT[0])
       if (duongDan.endsWith('/phieu-xuat') && route.request().method() === 'POST')
         return route.fulfill({ status: 409, json: { success: false, code: 'PHIEU_DA_LAP', message: 'Đã lập' } })
@@ -247,7 +317,7 @@ async function themChucNang(page: Page) {
     (url) => url.pathname === '/src/lib/vaiTro.ts',
     async (route) => {
       const goc = await route.fetch()
-      const them = ['Lịch tiêm', 'Hóa đơn', 'Thống kê'].map(
+      const them = ['Đơn thuốc', 'Hóa đơn', 'Thống kê'].map(
         (nhan, i) => `MENU.push({ ...MENU[0], nhan: '${nhan}', duongDan: '/thu-${i}' });`,
       )
       await route.fulfill({ response: goc, body: `${await goc.text()}\n${them.join('\n')}` })
@@ -538,6 +608,36 @@ const TRANG: {
         await p.getByLabel('Tên đăng nhập hoặc email').fill('phu.huynh.mau')
         await p.getByRole('button', { name: 'Kiểm tra' }).click()
         await expect(p.getByRole('button', { name: 'Chọn người khác' })).toBeVisible()
+      },
+    },
+    { ten: 'lich-tiem', duongDan: '/lich-tiem', nguoi: 'QUAN_TRI' },
+    { ten: 'lich-tiem-loi', duongDan: '/lich-tiem', nguoi: 'QUAN_TRI', loi: true },
+    { ten: 'lich-tiem-khong-khop', duongDan: '/lich-tiem?tuKhoa=zzz', nguoi: 'QUAN_TRI' },
+    { ten: 'dot-tiem', duongDan: '/lich-tiem/d0', nguoi: 'QUAN_TRI' },
+    { ten: 'dot-tiem-da-huy', duongDan: '/lich-tiem/d5', nguoi: 'QUAN_TRI' },
+    { ten: 'sua-dot-tiem-da-khoa', duongDan: '/lich-tiem/d0/sua', nguoi: 'QUAN_TRI' },
+    {
+      ten: 'tao-dot-tiem',
+      duongDan: '/lich-tiem/moi',
+      nguoi: 'QUAN_TRI',
+      lam: async (p) => {
+        await p.getByLabel('Vắc xin').selectOption('v0')
+        await p.getByLabel('Ngày tiêm').fill('06/01/2027')
+        await p.getByLabel('Giờ bắt đầu').fill('7:30')
+        await p.getByLabel('Giờ kết thúc').fill('9h')
+        await p.getByLabel('Số lượng tối đa').fill('50')
+        await p.getByRole('button', { name: 'Tạo đợt tiêm' }).click()
+        await expect(p.getByText('Chưa đủ liều cho 50 người')).toBeVisible()
+        await expect(p.getByText('Chọn ít nhất một nhân viên y tế')).toBeVisible()
+      },
+    },
+    {
+      ten: 'huy-dot-tiem',
+      duongDan: '/lich-tiem/d0',
+      nguoi: 'QUAN_TRI',
+      lam: async (p) => {
+        await p.getByRole('button', { name: 'Hủy đợt tiêm' }).click()
+        await expect(p.getByRole('dialog')).toContainText('12 người đã đăng ký')
       },
     },
     { ten: 'khach-ho-so', duongDan: '/ho-so', nguoi: 'KHACH_HANG' },

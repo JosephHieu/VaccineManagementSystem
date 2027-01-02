@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { dinhDangNgay, dinhDangThoiDiem, dinhDangTien, dinhDangTuoi, dinhDangTuoiHienTai, docNgay } from './dinhDang'
+import { dinhDangNgay, dinhDangThoiDiem, dinhDangTien, dinhDangTuoi, dinhDangTuoiHienTai, docGio, docNgay } from './dinhDang'
 
 test.each([
   [0, 'Miễn phí'],
@@ -27,6 +27,21 @@ test.each([
   [221, '18 tuổi'],
 ])('người %d tháng hiện "%s"', (thang, chu) => {
   expect(dinhDangTuoiHienTai(thang)).toBe(chu)
+})
+
+test.each([
+  ['7:30', '07:30'],
+  ['07h05', '07:05'],
+  ['7.30', '07:30'],
+  ['0730', '07:30'],
+  ['23:59', '23:59'],
+  ['24:00', null],
+  ['7:60', null],
+  ['7:3', null],
+  ['730', null],
+  ['', null],
+])('giờ gõ "%s" đọc là %s', (chu, gio) => {
+  expect(docGio(chu)).toBe(gio)
 })
 
 test('ngày và thời điểm theo giờ Việt Nam', () => {

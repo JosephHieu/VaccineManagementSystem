@@ -1,5 +1,6 @@
 package vn.tiemchung.kho.service;
 
+import java.time.LocalDate;
 import java.util.UUID;
 import org.springframework.data.domain.Pageable;
 import vn.tiemchung.common.dto.PageResponse;
@@ -19,4 +20,7 @@ public interface TonKhoService {
 
     /** Các nước đã từng nhập, theo bảng chữ cái. */
     PageResponse<String> nuocSanXuat(Pageable trang);
+
+    /** Cho tính năng khác: tổng số liều đang có của các lô còn dùng được trong ngày này. */
+    long soLieuConHanDen(UUID maVacXin, LocalDate ngay);
 }

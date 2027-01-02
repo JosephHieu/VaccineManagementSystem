@@ -74,7 +74,20 @@ public enum ErrorCode {
     NGAY_SINH_CHUA_DUNG(HttpStatus.BAD_REQUEST, "Ngày sinh không được sau hôm nay hay quá 150 năm trước"),
     THIEU_NGUOI_GIAM_HO(HttpStatus.BAD_REQUEST, "Bệnh nhân dưới 18 tuổi phải có người giám hộ"),
     TAI_KHOAN_KHACH_CHUA_DUNG(HttpStatus.BAD_REQUEST,
-            "Không có tài khoản khách hàng nào đang hoạt động với thông tin này. Hãy kiểm tra lại");
+            "Không có tài khoản khách hàng nào đang hoạt động với thông tin này. Hãy kiểm tra lại"),
+
+    LICH_TIEM_KHONG_TON_TAI(HttpStatus.NOT_FOUND, "Không tìm thấy đợt tiêm"),
+    LICH_TIEM_DA_HUY(HttpStatus.CONFLICT, "Đợt tiêm này đã bị hủy nên không thay đổi được nữa"),
+    LICH_TIEM_DA_BAT_DAU(HttpStatus.CONFLICT, "Đợt tiêm này đã bắt đầu nên không sửa hay hủy được nữa"),
+    LICH_TIEM_DA_CO_DANG_KY(HttpStatus.CONFLICT,
+            "Đã có người đăng ký nên không đổi được vắc xin, ngày tiêm và độ tuổi. Hãy hủy đợt này rồi tạo đợt mới"),
+    SO_LUONG_DUOI_DANG_KY(HttpStatus.CONFLICT, "Số lượng tối đa không được thấp hơn số người đã đăng ký"),
+    GIO_KET_THUC_CHUA_DUNG(HttpStatus.BAD_REQUEST, "Giờ kết thúc phải sau giờ bắt đầu"),
+    LICH_TIEM_TRONG_QUA_KHU(HttpStatus.BAD_REQUEST, "Đợt tiêm phải bắt đầu sau thời điểm hiện tại"),
+    NGAY_TIEM_QUA_XA(HttpStatus.BAD_REQUEST, "Ngày tiêm không được quá 1 năm tới. Hãy kiểm tra lại năm"),
+    TUOI_NGOAI_VAC_XIN(HttpStatus.BAD_REQUEST, "Độ tuổi của đợt tiêm không được vượt ra ngoài độ tuổi của vắc xin"),
+    NHAN_VIEN_CHUA_DUNG(HttpStatus.BAD_REQUEST,
+            "Có người không còn là nhân viên y tế đang hoạt động. Hãy bỏ chọn người đó");
 
     private final HttpStatus status;
     private final String message;

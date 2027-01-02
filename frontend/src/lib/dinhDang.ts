@@ -25,6 +25,18 @@ export function docNgay(s: string): string | null {
   return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(iso) ? iso : null
 }
 
+/**
+ * Đọc giờ người dùng gõ theo 24 giờ: "7:30", "07h30", "7.30" hoặc "0730".
+ * Không dùng ô giờ của trình duyệt, cùng lý do với {@link docNgay}.
+ * @returns dạng "07:30", hoặc null nếu không phải giờ có thật
+ */
+export function docGio(s: string): string | null {
+  const m = /^(\d{1,2})[:.hH](\d{2})$/.exec(s) ?? /^(\d{2})(\d{2})$/.exec(s)
+  if (!m) return null
+  const [, gio = '', phut = ''] = m
+  return Number(gio) < 24 && Number(phut) < 60 ? `${gio.padStart(2, '0')}:${phut}` : null
+}
+
 const thoiDiem = new Intl.DateTimeFormat('vi-VN', {
   day: '2-digit',
   month: '2-digit',

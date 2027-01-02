@@ -31,6 +31,10 @@ const DanhSachHoSoPage = lazy(() => import('@/features/benhnhan/pages/DanhSachHo
 const HoSoPage = lazy(() => import('@/features/benhnhan/pages/HoSoPage'))
 const SuaLienHePage = lazy(() => import('@/features/benhnhan/pages/SuaLienHePage'))
 const ThemHoSoPage = lazy(() => import('@/features/benhnhan/pages/ThemHoSoPage'))
+const DanhSachLichTiemPage = lazy(() => import('@/features/lichtiem/pages/DanhSachLichTiemPage'))
+const LichTiemPage = lazy(() => import('@/features/lichtiem/pages/LichTiemPage'))
+const SuaLichTiemPage = lazy(() => import('@/features/lichtiem/pages/SuaLichTiemPage'))
+const TaoLichTiemPage = lazy(() => import('@/features/lichtiem/pages/TaoLichTiemPage'))
 const DanhMucVacXinPage = lazy(() => import('@/features/vacxin/pages/DanhMucVacXinPage'))
 const LoaiVacXinPage = lazy(() => import('@/features/vacxin/pages/LoaiVacXinPage'))
 const SuaVacXinPage = lazy(() => import('@/features/vacxin/pages/SuaVacXinPage'))
@@ -61,6 +65,8 @@ export default function AppRoutes() {
           <Route path="/quan-tri/tai-khoan" element={<DanhSachTaiKhoanPage />} />
           <Route path="/quan-tri/tai-khoan/moi" element={<TaoTaiKhoanPage />} />
           <Route path="/quan-tri/tai-khoan/:ma" element={<SuaTaiKhoanPage />} />
+          <Route path="/lich-tiem/moi" element={<TaoLichTiemPage />} />
+          <Route path="/lich-tiem/:ma/sua" element={<SuaLichTiemPage />} />
         </Route>
         <Route element={<ProtectedRoute vaiTro={['HO_TRO', 'ADMIN']} />}>
           <Route path="/ho-tro/khach-hang" element={<DanhSachKhachHangPage />} />
@@ -85,6 +91,8 @@ export default function AppRoutes() {
           <Route path="/y-te/benh-nhan/moi" element={<ThemBenhNhanPage />} />
           <Route path="/y-te/benh-nhan/:ma" element={<BenhNhanPage />} />
           <Route path="/y-te/benh-nhan/:ma/sua" element={<SuaBenhNhanPage />} />
+          <Route path="/lich-tiem" element={<DanhSachLichTiemPage />} />
+          <Route path="/lich-tiem/:ma" element={<LichTiemPage />} />
         </Route>
         <Route element={<ProtectedRoute vaiTro={['KHACH_HANG']} />}>
           <Route path="/ho-so" element={<DanhSachHoSoPage />} />
