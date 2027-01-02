@@ -12,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
+import vn.tiemchung.lichtiem.dto.DotKemThongTin;
 import vn.tiemchung.lichtiem.dto.LichKemThongTin;
 import vn.tiemchung.lichtiem.dto.NhanVienCuaLich;
 import vn.tiemchung.lichtiem.dto.TrangThaiLich;
@@ -45,6 +46,29 @@ public interface LichTiemRepository extends JpaRepository<LichTiemChung, UUID> {
     @Query(value = KEM_THONG_TIN + LOC, countQuery = "select count(l) " + LOC)
     Page<LichKemThongTin> tim(String mau, TrangThaiLich trangThai, boolean daKetThuc, boolean thieuLieu,
             LocalDate homNay, LocalTime gio, Pageable trang);
+
+    String KEM_CHO_TRONG = """
+            select new vn.tiemchung.lichtiem.dto.DotKemThongTin(l, v.tenVacXin, v.phongNguaBenh, v.donGia, v.trangThai,
+                (select count(d) from ChiTietDkTiem d where d.maLichTiem = l.maLichTiem and d.trangThai <> DA_HUY))
+            from LichTiemChung l join VacXin v on v.maVacXin = l.maVacXin
+            """;
+
+    @Query(KEM_CHO_TRONG + "where l.maLichTiem = :ma")
+    Optional<DotKemThongTin> timDot(UUID ma);
+
+    /**
+     * KH-02: đợt khách còn đăng ký được, kể cả đã hết chỗ; gần nhất đứng trước.
+     *
+     * @param maVacXin null là mọi vắc xin
+     */
+    @Query(value = KEM_CHO_TRONG + NHAN_DANG_KY + " order by l.ngayTiem, l.gioBatDau, l.maLichTiem",
+            countQuery = "select count(l) from LichTiemChung l join VacXin v on v.maVacXin = l.maVacXin "
+                    + NHAN_DANG_KY)
+    Page<DotKemThongTin> dotNhanDangKy(UUID maVacXin, LocalDate homNay, Pageable trang);
+
+    String NHAN_DANG_KY = """
+            where l.trangThai = DANG_MO and v.trangThai = true and l.ngayTiem > :homNay
+              and (:maVacXin is null or l.maVacXin = :maVacXin)""";
 
     String LOC = """
             from LichTiemChung l join VacXin v on v.maVacXin = l.maVacXin

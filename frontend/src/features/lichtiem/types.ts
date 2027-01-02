@@ -1,4 +1,5 @@
 import type { z } from 'zod'
+import type { PageResponse } from '@/lib/pageResponse'
 import type { huyLichSchema, lichTiemSchema } from './schemas'
 
 /** Backend tính theo giờ Việt Nam. */
@@ -88,6 +89,75 @@ export interface NguoiDangKy {
   sdt: string
   trangThai: TrangThaiDangKy
   ngayTao: string
+  /** Email gần nhất không gửi được, cần gọi điện (Q43). */
+  chuaBaoDuoc: boolean
+}
+
+/** Kết quả báo qua email của một đợt (Q43). */
+export interface TinhHinhEmail {
+  soDangGui: number
+  /** 100 người đầu chưa báo được; `totalItems` cho biết có bao nhiêu. */
+  chuaBao: PageResponse<NguoiDangKy>
+}
+
+/** KH-02: đợt tiêm theo cách nhìn của khách. NGUNG_NHAN: hết hạn đăng ký hoặc vắc xin ngừng sử dụng. */
+export interface DotTiem {
+  maLichTiem: string
+  maVacXin: string
+  tenVacXin: string
+  phongNguaBenh: string
+  donGia: number
+  ngayTiem: string
+  gioBatDau: string
+  gioKetThuc: string
+  diaDiem: string
+  tuoiToiThieuThang: number
+  tuoiToiDaThang: number | null
+  soChoConLai: number
+  tinhTrang: 'CON_CHO' | 'HET_CHO' | 'NGUNG_NHAN' | 'DA_HUY'
+  phienBan: number
+}
+
+export type LyDoKhongChon = 'CHUA_DU_TUOI' | 'QUA_TUOI' | 'DA_DANG_KY'
+
+/** Một hồ sơ của khách, xét theo đợt tiêm đang xem. */
+export interface HoSoDangKy {
+  maBenhNhan: string
+  /** Mã của bệnh nhân, dạng "BN000123". */
+  maHienThi: string
+  tenBenhNhan: string
+  /** Tuổi vào ngày tiêm. */
+  tuoiThang: number
+  /** null là đăng ký được. */
+  lyDoKhongChon: LyDoKhongChon | null
+  /** Ngày của các lịch khác cùng vắc xin (Q42). */
+  ngayCungVacXin: string[]
+}
+
+export interface DangKyInput {
+  maLichTiem: string
+  maBenhNhan: string
+  /** Của đợt tiêm đang hiện, để không đăng ký vào thông tin khác với lúc xác nhận. */
+  phienBan: number
+  xacNhanTrungVacXin: boolean
+}
+
+export interface LichHen {
+  maChiTietDkTiem: string
+  maLichTiem: string
+  maVacXin: string
+  tenVacXin: string
+  tenBenhNhan: string
+  ngayTiem: string
+  gioBatDau: string
+  gioKetThuc: string
+  diaDiem: string
+  trangThai: TrangThaiDangKy
+  /** Trung tâm hủy cả đợt, không phải khách tự hủy. */
+  trungTamHuy: boolean
+  lyDoHuy: string | null
+  /** Còn hạn để tự hủy (Q41). */
+  huyDuoc: boolean
 }
 
 export interface BoLocLich {

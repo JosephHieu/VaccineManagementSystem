@@ -1,9 +1,10 @@
 package vn.tiemchung.lichtiem.service.impl;
 
 import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.Period;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -11,6 +12,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -24,10 +26,14 @@ import vn.tiemchung.common.util.Chuoi;
 import vn.tiemchung.common.util.TimKiem;
 import vn.tiemchung.kho.service.TonKhoService;
 import vn.tiemchung.lichtiem.dto.LichKemThongTin;
+import vn.tiemchung.lichtiem.dto.LoaiThu;
 import vn.tiemchung.lichtiem.dto.NhanVienCuaLich;
 import vn.tiemchung.lichtiem.dto.NhomLich;
 import vn.tiemchung.lichtiem.dto.ThongTinLich;
+import vn.tiemchung.lichtiem.dto.ThuDangKyEvent;
+import vn.tiemchung.lichtiem.dto.ThuDangKyEvent.NoiHen;
 import vn.tiemchung.lichtiem.dto.TinhTrangLich;
+import vn.tiemchung.lichtiem.dto.TrangThaiDangKy;
 import vn.tiemchung.lichtiem.dto.TrangThaiLich;
 import vn.tiemchung.lichtiem.dto.request.CanhBaoRequest;
 import vn.tiemchung.lichtiem.dto.request.HuyLichTiemRequest;
@@ -36,6 +42,7 @@ import vn.tiemchung.lichtiem.dto.request.TaoLichTiemRequest;
 import vn.tiemchung.lichtiem.dto.response.CanhBaoResponse;
 import vn.tiemchung.lichtiem.dto.response.LichTiemResponse;
 import vn.tiemchung.lichtiem.dto.response.NguoiDangKyResponse;
+import vn.tiemchung.lichtiem.entity.ChiTietDkTiem;
 import vn.tiemchung.lichtiem.entity.LichTiemChung;
 import vn.tiemchung.lichtiem.mapper.LichTiemMapper;
 import vn.tiemchung.lichtiem.repository.ChiTietDkTiemRepository;
@@ -53,6 +60,11 @@ class LichTiemServiceImpl implements LichTiemService {
 
     /** Q40: chỉ để chặn gõ nhầm năm. */
     private static final int SO_NAM_XA_NHAT = 1;
+    /**
+     * Quá lâu mà chưa có kết quả thì máy chủ đã tắt giữa chừng, email sẽ không được gửi nữa (Q43). Đợt đông người gửi
+     * lâu hơn thế, nên {@link GuiThuDangKy} làm mới thời điểm của các email còn chờ.
+     */
+    private static final Duration CHO_GUI_THU_TOI_DA = Duration.ofMinutes(10);
 
     private final LichTiemRepository lichTiem;
     private final ChiTietDkTiemRepository dangKy;
@@ -60,6 +72,7 @@ class LichTiemServiceImpl implements LichTiemService {
     private final TonKhoService tonKho;
     private final TaiKhoanService taiKhoan;
     private final LichTiemMapper mapper;
+    private final ApplicationEventPublisher suKien;
     private final Clock clock;
 
     @Override
@@ -121,8 +134,12 @@ class LichTiemServiceImpl implements LichTiemService {
         if (oDaDoi != null) {
             kiemTraDoTuoi(thongTin);
         }
+        var noiHenCu = noiHen(lich);
         ganThongTin(lich, thongTin);
         lich.danhDauDaSua();
+        if (!noiHen(lich).equals(noiHenCu)) {
+            baoKhach(LoaiThu.DOI_LICH, dangKy.findByMaLichTiemAndTrangThai(ma, TrangThaiDangKy.DA_DANG_KY), noiHenCu);
+        }
         lichTiem.flush();
         log.info("Cập nhật đợt tiêm maLichTiem={} soLuong={}", ma, lich.getSoLuongNguoiTiem());
         return xem(ma);
@@ -135,9 +152,23 @@ class LichTiemServiceImpl implements LichTiemService {
             throw new AppException(ErrorCode.DU_LIEU_DA_THAY_DOI);
         }
         lich.huy(yeuCau.lyDoHuy().strip());
-        int soDaHuy = dangKy.huyTheoLich(ma);
-        log.info("Hủy đợt tiêm maLichTiem={} soDangKyDaHuy={}", ma, soDaHuy);
+        List<ChiTietDkTiem> biHuy = dangKy.findByMaLichTiemAndTrangThai(ma, TrangThaiDangKy.DA_DANG_KY);
+        biHuy.forEach(ChiTietDkTiem::huy);
+        baoKhach(LoaiThu.HUY_DOT, biHuy, null);
+        dangKy.flush();
+        log.info("Hủy đợt tiêm maLichTiem={} soDangKyDaHuy={}", ma, biHuy.size());
         return xem(ma);
+    }
+
+    private static NoiHen noiHen(LichTiemChung l) {
+        return new NoiHen(l.getGioBatDau(), l.getGioKetThuc(), l.getDiaDiem());
+    }
+
+    private void baoKhach(LoaiThu loai, List<ChiTietDkTiem> cacDangKy, NoiHen cu) {
+        if (!cacDangKy.isEmpty()) {
+            suKien.publishEvent(
+                    new ThuDangKyEvent(loai, cacDangKy.stream().map(d -> d.canGuiThu(loai)).toList(), cu));
+        }
     }
 
     @Override
@@ -159,10 +190,12 @@ class LichTiemServiceImpl implements LichTiemService {
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<NguoiDangKyResponse> nguoiDangKy(UUID ma, Pageable trang) {
-        LocalDate ngayTiem = lichTiem.findById(ma).orElseThrow(LichTiemServiceImpl::khongTimThay).getNgayTiem();
-        return PageResponse.from(dangKy.cuaLich(ma, TimKiem.trangKhongSapXep(trang)).map(d -> mapper.toResponse(d,
-                (int) Period.between(d.benhNhan().getNgaySinh(), ngayTiem).toTotalMonths())));
+    public PageResponse<NguoiDangKyResponse> nguoiDangKy(UUID ma, boolean chuaBao, boolean dangGui, Pageable trang) {
+        LichTiemChung lich = lichTiem.findById(ma).orElseThrow(LichTiemServiceImpl::khongTimThay);
+        Instant hanCho = Instant.now().minus(CHO_GUI_THU_TOI_DA);
+        return PageResponse.from(dangKy.cuaLich(ma, chuaBao, dangGui, hanCho, TimKiem.trangKhongSapXep(trang))
+                .map(d -> mapper.toResponse(d, lich.tuoiThangKhiTiem(d.benhNhan().getNgaySinh()),
+                        d.dangKy().chuaBaoDuoc(hanCho))));
     }
 
     /** Khóa dòng, để số đăng ký không đổi cho đến khi xong. */

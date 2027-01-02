@@ -241,7 +241,7 @@ test('LT-01: hủy phải có lý do, nêu số người bị hủy và gửi s�
   fireEvent.click(await screen.findByRole('button', { name: 'Hủy đợt tiêm' }))
   const hop = within(screen.getByRole('dialog'))
   expect(hop.getByText('12 người đã đăng ký sẽ bị hủy theo.')).toBeInTheDocument()
-  expect(hop.getByText(/chưa tự báo cho khách/)).toBeInTheDocument()
+  expect(hop.getByText(/nhận được email kèm lý do/)).toBeInTheDocument()
 
   const nutHuy = hop.getByRole('button', { name: 'Hủy đợt tiêm' })
   fireEvent.click(nutHuy)
@@ -261,31 +261,58 @@ test('LT-01: hủy phải có lý do, nêu số người bị hủy và gửi s�
   ])
 })
 
+const NGUOI_DANG_KY = {
+  maChiTietDkTiem: 'c1',
+  maBenhNhan: 'b1',
+  maHienThi: 'BN000001',
+  tenBenhNhan: 'Bé Thử',
+  ngaySinh: '2026-12-06',
+  tuoiThang: 5,
+  nguoiGiamHo: 'Phụ Huynh Thử',
+  sdt: '0000000001',
+  trangThai: 'DA_DANG_KY',
+  ngayTao: '2027-01-01T00:00:00Z',
+  chuaBaoDuoc: true,
+}
+
+test('QT-10: email đang gửi thì trang tự hỏi lại, có lỗi thì hiện người cần gọi rồi dừng hỏi', async () => {
+  let dangGui = true
+  const goi = giaLap({
+    ...admin,
+    [DANG_KY]: ({ url }) => {
+      if (url.searchParams.has('dangGui')) return trang(dangGui ? [NGUOI_DANG_KY] : [])
+      if (url.searchParams.has('chuaBao')) return trang(dangGui ? [] : [NGUOI_DANG_KY])
+      return trang([{ ...NGUOI_DANG_KY, chuaBaoDuoc: !dangGui }])
+    },
+  })
+  const soLanHoi = () => goi.filter((g) => g.url.searchParams.has('dangGui')).length
+  mo('/lich-tiem/d1')
+  expect(await screen.findByText(/Đang gửi email cho 1 người/)).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: 'Bé Thử' })).toBeInTheDocument()
+  expect(screen.queryByText('Chưa báo được qua email')).toBeNull()
+  dangGui = false
+  expect(await screen.findByText(/gửi cho 1 người không thành công/, {}, { timeout: 5000 })).toBeInTheDocument()
+  // Cả tiêu đề của phiếu và nhãn trong danh sách
+  await waitFor(() => expect(screen.getAllByText('Chưa báo được qua email')).toHaveLength(2))
+  expect(screen.queryByText(/Đang gửi email/)).toBeNull()
+  const daHoi = soLanHoi()
+  await new Promise((xong) => setTimeout(xong, 3500))
+  expect(soLanHoi()).toBe(daHoi)
+}, 15000)
+
 test('LT-02: nhân viên y tế xem được người đăng ký nhưng không có nút tạo, sửa, hủy', async () => {
   giaLap({
     ...admin,
     [LAM_MOI]: () => phien(nguoi(['Y_TE'])),
-    [DANG_KY]: () =>
-      trang([
-        {
-          maChiTietDkTiem: 'c1',
-          maBenhNhan: 'b1',
-          maHienThi: 'BN000001',
-          tenBenhNhan: 'Bé Thử',
-          ngaySinh: '2026-12-06',
-          tuoiThang: 5,
-          nguoiGiamHo: 'Phụ Huynh Thử',
-          sdt: '0000000001',
-          trangThai: 'DA_DANG_KY',
-          ngayTao: '2027-01-01T00:00:00Z',
-        },
-      ]),
+    [DANG_KY]: ({ url }) => trang(url.searchParams.has('dangGui') ? [] : [NGUOI_DANG_KY]),
   })
   mo('/lich-tiem/d1')
   const dong = within((await screen.findByRole('link', { name: 'Bé Thử' })).closest('tr') ?? document.body)
   expect(dong.getByRole('link')).toHaveAttribute('href', '/y-te/benh-nhan/b1')
   expect(dong.getByText('5 tháng')).toBeInTheDocument()
   expect(dong.getByText('Đã đăng ký')).toBeInTheDocument()
+  expect(dong.getByText('Chưa báo được qua email')).toBeInTheDocument()
+  expect(await screen.findByText(/gửi cho 1 người không thành công/)).toBeInTheDocument()
   expect(screen.queryByRole('link', { name: 'Sửa đợt tiêm' })).toBeNull()
   expect(screen.queryByRole('button', { name: 'Hủy đợt tiêm' })).toBeNull()
 })

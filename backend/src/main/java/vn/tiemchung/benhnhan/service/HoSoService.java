@@ -20,6 +20,12 @@ public interface HoSoService {
     HoSoResponse xem(UUID maTaiKhoan, UUID ma);
 
     /**
+     * Cho việc đăng ký tiêm: như {@link #xem}, và khóa dòng đến hết transaction của người gọi, để ngày sinh và tài
+     * khoản được gắn không đổi giữa chừng.
+     */
+    HoSoResponse khoaDeDangKy(UUID maTaiKhoan, UUID ma);
+
+    /**
      * Chỉ cảnh báo trùng với hồ sơ trong cùng tài khoản. Trùng với hồ sơ khác thì vẫn tạo và không báo, vì báo là cho
      * biết một người có hồ sơ ở trung tâm; nhân viên y tế đối chiếu sau (Q30).
      */

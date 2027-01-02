@@ -48,7 +48,7 @@ test.each<[VaiTro, string[]]>([
   ['ADMIN', ['Tài khoản', 'Vắc xin', 'Tồn kho', 'Bệnh nhân', 'Lịch tiêm']],
   ['HO_TRO', ['Khách hàng', 'Tra cứu vắc xin']],
   ['Y_TE', ['Bệnh nhân', 'Lịch tiêm', 'Tra cứu vắc xin']],
-  ['KHACH_HANG', ['Hồ sơ', 'Tra cứu vắc xin']],
+  ['KHACH_HANG', ['Hồ sơ', 'Đăng ký tiêm', 'Lịch hẹn', 'Tra cứu vắc xin']],
   ['KHO', ['Tồn kho']],
 ])('menu của %s', async (vaiTro, cacMuc) => {
   giaLap({ [LAM_MOI]: la(vaiTro) })
@@ -375,4 +375,17 @@ test('KH-01: không khớp thì xóa được bộ lọc; danh mục trống th�
   bam('Xóa bộ lọc')
   expect(await screen.findByRole('heading', { name: 'Chưa có vắc xin nào' })).toBeInTheDocument()
   expect(screen.getByLabelText(/Tìm theo/)).toHaveValue('')
+})
+
+test.each<[VaiTro, boolean]>([
+  ['KHACH_HANG', true],
+  ['HO_TRO', false],
+  ['Y_TE', false],
+])('KH-02: nút đăng ký ở trang vắc xin với %s', async (vaiTro, co) => {
+  giaLap({ [LAM_MOI]: la(vaiTro), [TRA_CUU]: () => trang(VAC_XIN) })
+  mo('/vac-xin')
+  await screen.findByRole('heading', { name: 'Vắc xin A' })
+  const nut = screen.queryByRole('link', { name: 'Đăng ký tiêm Vắc xin A' })
+  if (co) expect(nut).toHaveAttribute('href', '/dat-lich?maVacXin=v1')
+  else expect(nut).toBeNull()
 })

@@ -99,7 +99,14 @@ export default function LichTiemForm({ nutGui, veTrang, cu, dangGui, loi, onGui 
               {...register('gioKetThuc')}
             />
           </div>
-          <Input nhan="Địa điểm" required loi={errors.diaDiem?.message} {...register('diaDiem')} />
+          <div>
+            <Input nhan="Địa điểm" required loi={errors.diaDiem?.message} {...register('diaDiem')} />
+            {!!cu?.soDangKy && (
+              <p className="mt-1 text-chu-nho text-mo">
+                Đổi giờ hoặc địa điểm thì {dinhDangSo(cu.soDangKy)} người đã đăng ký sẽ nhận được email báo thay đổi.
+              </p>
+            )}
+          </div>
           <div>
             <Input
               nhan="Số lượng tối đa (người)"

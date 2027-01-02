@@ -13,6 +13,7 @@ import jakarta.persistence.JoinColumn;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.Period;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
@@ -20,6 +21,7 @@ import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import vn.tiemchung.lichtiem.dto.LyDoKhongChon;
 import vn.tiemchung.lichtiem.dto.TrangThaiLich;
 
 /** Một đợt tiêm một vắc xin. Vắc xin và nhân viên thuộc tính năng khác nên chỉ giữ mã. */
@@ -86,6 +88,25 @@ public class LichTiemChung {
         trangThai = TrangThaiLich.DA_HUY;
         lyDoHuy = lyDo;
         danhDauDaSua();
+    }
+
+    /** Hạn chung của đăng ký và hủy đăng ký: hết ngày hôm trước ngày tiêm (Q41). */
+    public boolean conHanDangKy(LocalDate homNay) {
+        return homNay.isBefore(ngayTiem);
+    }
+
+    /** Số tháng tròn vào ngày tiêm. */
+    public int tuoiThangKhiTiem(LocalDate ngaySinh) {
+        return (int) Period.between(ngaySinh, ngayTiem).toTotalMonths();
+    }
+
+    /** QT-05, tính cả hai đầu (D3). @return null nếu đúng độ tuổi */
+    public LyDoKhongChon lyDoSaiTuoi(LocalDate ngaySinh) {
+        int tuoi = tuoiThangKhiTiem(ngaySinh);
+        if (tuoi < tuoiToiThieuThang) {
+            return LyDoKhongChon.CHUA_DU_TUOI;
+        }
+        return tuoiToiDaThang != null && tuoi > tuoiToiDaThang ? LyDoKhongChon.QUA_TUOI : null;
     }
 
     /** Gọi khi sửa, để form mở từ trước bị từ chối. */

@@ -62,8 +62,10 @@ class LichTiemController {
 
     @GetMapping("/{ma}/dang-ky")
     ResponseEntity<ApiResponse<PageResponse<NguoiDangKyResponse>>> nguoiDangKy(
-            @PathVariable UUID ma, @ParameterObject @PageableDefault(size = 20) Pageable trang) {
-        return ResponseEntity.ok(ApiResponse.ok(service.nguoiDangKy(ma, trang)));
+            @PathVariable UUID ma, @RequestParam(defaultValue = "false") boolean chuaBao,
+            @RequestParam(defaultValue = "false") boolean dangGui,
+            @ParameterObject @PageableDefault(size = 20) Pageable trang) {
+        return ResponseEntity.ok(ApiResponse.ok(service.nguoiDangKy(ma, chuaBao, dangGui, trang)));
     }
 
     @PostMapping

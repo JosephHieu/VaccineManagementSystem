@@ -87,7 +87,19 @@ public enum ErrorCode {
     NGAY_TIEM_QUA_XA(HttpStatus.BAD_REQUEST, "Ngày tiêm không được quá 1 năm tới. Hãy kiểm tra lại năm"),
     TUOI_NGOAI_VAC_XIN(HttpStatus.BAD_REQUEST, "Độ tuổi của đợt tiêm không được vượt ra ngoài độ tuổi của vắc xin"),
     NHAN_VIEN_CHUA_DUNG(HttpStatus.BAD_REQUEST,
-            "Có người không còn là nhân viên y tế đang hoạt động. Hãy bỏ chọn người đó");
+            "Có người không còn là nhân viên y tế đang hoạt động. Hãy bỏ chọn người đó"),
+
+    DOT_TIEM_HET_CHO(HttpStatus.CONFLICT, "Đợt tiêm này vừa hết chỗ. Hãy chọn đợt khác"),
+    DA_DANG_KY_DOT_NAY(HttpStatus.CONFLICT, "Người này đã đăng ký đợt tiêm này rồi. Hãy xem ở Lịch hẹn"),
+    HET_HAN_DANG_KY(HttpStatus.CONFLICT,
+            "Đợt tiêm này đã hết hạn đăng ký. Chỉ đăng ký được đến hết ngày hôm trước ngày tiêm"),
+    CO_LICH_CUNG_VAC_XIN(HttpStatus.CONFLICT,
+            "Người này đã có lịch tiêm cùng vắc xin. Hãy xem lại rồi xác nhận nếu vẫn muốn đăng ký"),
+    TUOI_KHONG_PHU_HOP(HttpStatus.BAD_REQUEST, "Tuổi của người này vào ngày tiêm không thuộc độ tuổi của đợt tiêm"),
+    DANG_KY_KHONG_TON_TAI(HttpStatus.NOT_FOUND, "Không tìm thấy lịch hẹn này trong tài khoản của bạn"),
+    HET_HAN_HUY_DANG_KY(HttpStatus.CONFLICT,
+            "Chỉ hủy được đến hết ngày hôm trước ngày tiêm. Hãy liên hệ trung tâm nếu không đến được"),
+    DANG_KY_DA_HUY(HttpStatus.CONFLICT, "Lịch hẹn này đã được hủy trước đó");
 
     private final HttpStatus status;
     private final String message;

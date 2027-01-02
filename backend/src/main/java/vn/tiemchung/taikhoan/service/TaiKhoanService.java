@@ -4,6 +4,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.domain.Pageable;
 import vn.tiemchung.common.dto.PageResponse;
+import vn.tiemchung.taikhoan.dto.NguoiNhanThu;
 import vn.tiemchung.taikhoan.dto.request.SuaTaiKhoanRequest;
 import vn.tiemchung.taikhoan.dto.request.TaoKhachHangRequest;
 import vn.tiemchung.taikhoan.dto.request.TaoTaiKhoanRequest;
@@ -52,6 +53,9 @@ public interface TaiKhoanService {
 
     /** Kể cả khi tài khoản đã bị khóa. */
     TaiKhoanKhachResponse tomTat(UUID ma);
+
+    /** Địa chỉ hiện tại để gửi email, kể cả khi tài khoản đã bị khóa. */
+    NguoiNhanThu nguoiNhanThu(UUID ma);
 
     /** Người có quyền nhân viên y tế và đang hoạt động, xếp theo tên. */
     PageResponse<NhanVienResponse> nhanVienYTe(Pageable trang);

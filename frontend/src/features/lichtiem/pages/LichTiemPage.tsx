@@ -12,6 +12,7 @@ import { useLichTiemQuery } from '../api'
 import DanhSachDangKy from '../components/DanhSachDangKy'
 import HuyLichForm from '../components/HuyLichForm'
 import PhieuCanhBao from '../components/PhieuCanhBao'
+import PhieuChuaBao from '../components/PhieuChuaBao'
 import ThongTinLich from '../components/ThongTinLich'
 
 /** LT-01, LT-02 */
@@ -65,6 +66,7 @@ export default function LichTiemPage() {
           )}
         </Phieu>
       </div>
+      <PhieuChuaBao maLich={l.maLichTiem} />
       <DanhSachDangKy maLich={l.maLichTiem} />
       <HopThoai mo={dangHuy} onDong={() => setDangHuy(false)} tieuDe="Hủy đợt tiêm?">
         {sapToi ? (

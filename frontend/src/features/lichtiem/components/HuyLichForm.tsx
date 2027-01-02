@@ -38,8 +38,8 @@ export default function HuyLichForm({ lich: l, onDong }: { lich: LichTiem; onDon
         </p>
         {l.soDangKy > 0 && (
           <p>
-            <strong>{dinhDangSo(l.soDangKy)} người đã đăng ký sẽ bị hủy theo.</strong> Hệ thống chưa tự báo cho khách,
-            hãy liên hệ với họ.
+            <strong>{dinhDangSo(l.soDangKy)} người đã đăng ký sẽ bị hủy theo.</strong> Họ sẽ nhận được email kèm lý do
+            bên dưới.
           </p>
         )}
       </div>

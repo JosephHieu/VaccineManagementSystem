@@ -56,7 +56,7 @@ Một tài khoản có thể có nhiều quyền [DB].
 ### 3.5 Khách hàng
 
 - **KH-01** Xem và tìm vắc xin theo mã, tên, bệnh phòng ngừa. Tìm được khi gõ không dấu; không hiện vắc xin đã ngừng sử dụng. [SRS, ĐX]
-- **KH-02** Xem lịch tiêm và đăng ký, có bước xác nhận; gửi email khi thành công. [SRS]
+- **KH-02** Xem đợt tiêm sắp tới (mở được từ trang vắc xin), chọn người tiêm trong các hồ sơ của mình, xác nhận và đăng ký; xem lịch hẹn và tự hủy trước ngày tiêm. Gửi email khi đăng ký, khi hủy, khi trung tâm hủy đợt hoặc đổi giờ, địa điểm. [SRS, ĐX]
 - **KH-03** Xem hồ sơ của mình và người mình giám hộ, thêm hồ sơ mới, sửa thông tin liên hệ; xem lịch sử tiêm. Phần lịch sử tiêm có dữ liệu từ giai đoạn 5. [SRS, ĐX]
 - **KH-04** Gửi phản hồi sau tiêm: vắc xin, thời gian, địa điểm, nhân viên phụ trách, triệu chứng. [SRS]
 - **KH-05** Gửi phản hồi cấp cao: loại và nội dung. **Chỉ Admin được đọc.** [SRS]
@@ -137,6 +137,7 @@ Dùng `db-schema.svg` (20 bảng) làm gốc. So với ảnh dbdiagram (18 bản
 | D16 | `PHIEUXUAT` cần đủ thông tin để đối chiếu, và không bị lập hai lần khi mất mạng (Q20-Q23) | Mỗi phiếu một lô: `SoPhieu` duy nhất, số lượng, `LyDo`, `NoiNhan`, `GhiChu`, người xuất, `NgayXuat`; `MaYeuCau` do form sinh, duy nhất |
 | D17 | `BENHNHAN` chưa có mã ngắn, và chưa rõ cột nào bắt buộc (Q24-Q28) | Thêm `MaHienThi` duy nhất, `PhienBan`, `NgayTao`, `NgayCapNhat`. Chỉ `MaTaiKhoan` và `NguoiGiamHo` được để trống |
 | D18 | `LICHTIEMCHUNG` gắn với lô, giờ và đối tượng là chữ, không có trạng thái (Q33-Q40) | `MaLo` đổi thành `MaVacXin`; `ThoiGianChung` thành `GioBatDau`, `GioKetThuc`; `DoiTuong` thành `TuoiToiThieuThang`, `TuoiToiDaThang`; thêm `TrangThai`, `LyDoHuy`, `PhienBan`, `NgayTao`, `NgayCapNhat`. `CHITIET_DK_TIEM` tạo ở giai đoạn 4 với các cột đang dùng; `MaLo`, `ThoiGianCanTiem`, `GhiChu`, `DonGia`, `MaHoaDon` thêm ở giai đoạn dùng tới |
+| D19 | Cần chặn đăng ký trùng (QT-02) và biết khách nào chưa được báo qua email (Q43) | Unique index một phần trên `CHITIET_DK_TIEM` (`MaLichTiem`, `MaBenhNhan`), bỏ qua `DA_HUY`. Thêm `MaThu`, `LoaiThu`, `TrangThaiThu`, `ThoiDiemThu` cho email gần nhất |
 
 ## 6. Yêu cầu phi chức năng
 
@@ -196,6 +197,13 @@ SMS (dùng email trước), thanh toán trực tuyến, phác đồ tự động
 | Q38 | Nhân viên y tế có đợt khác trùng giờ thì sao? | Cảnh báo, vẫn cho lưu. Hai đợt nối tiếp nhau không tính là trùng (duyệt 2027-01-02) |
 | Q39 | Đợt tiêm có bắt buộc có nhân viên không? | Có, ít nhất một người, là tài khoản đang hoạt động có quyền `Y_TE` (duyệt 2027-01-02) |
 | Q40 | Giới hạn thời gian của đợt tiêm? | Giờ bắt đầu phải sau hiện tại; ngày tiêm không quá 1 năm tới (chặn gõ nhầm năm). Đợt đã bắt đầu thì không sửa, không hủy (duyệt 2027-01-02) |
+| Q41 | Khách đăng ký và tự hủy đến khi nào? | Cùng một hạn: hết ngày hôm trước ngày tiêm, giờ Việt Nam (duyệt 2027-01-02) |
+| Q42 | Đã có lịch sắp tới ở đợt khác cùng vắc xin thì sao? | Cảnh báo kèm ngày, xác nhận thì vẫn đăng ký được, vì hệ thống chưa có phác đồ (D10) (duyệt 2027-01-02) |
+| Q43 | Email gửi lỗi thì làm gì? | Đăng ký vẫn giữ (QT-10). Gửi một lần và lưu kết quả; lỗi, hoặc việc gửi bị bỏ dở quá 10 phút, thì trang đợt tiêm hiện "Chưa báo được qua email" kèm điện thoại để nhân viên gọi (duyệt 2027-01-02) |
+| Q44 | Đổi giờ hoặc địa điểm của đợt đã có người đăng ký thì có báo khách không? | Có, email nêu thông tin cũ và mới. Đổi số lượng, nhân viên, ghi chú thì không gửi (duyệt 2027-01-02) |
+| Q45 | Hủy rồi có đăng ký lại cùng đợt được không? | Được, nếu còn chỗ. QT-02 chỉ tính đăng ký chưa hủy (duyệt 2027-01-02) |
+| Q46 | Email về lịch tiêm gửi cho ai? | Tài khoản đang gắn với hồ sơ lúc gửi. Hồ sơ đã bị gỡ tài khoản thì tính là chưa báo được (duyệt 2027-01-02) |
+| Q47 | Khách có thấy lý do trung tâm hủy đợt không? | Có, trong email và ở trang lịch hẹn; form hủy nói rõ điều này (duyệt 2027-01-02) |
 
 ## 9. Lộ trình
 
@@ -205,7 +213,7 @@ Mỗi giai đoạn gồm migration, API, giao diện và test.
 - [x] **1. Tài khoản:** TK-01 đến TK-04
 - [x] **2. Danh mục và kho:** TC-01, KHO-01 đến KHO-03, KH-01
 - [x] **3. Bệnh nhân:** YT-01, YT-02, KH-03
-- [ ] **4. Lịch và đăng ký:** LT-01, LT-02, KH-02
+- [x] **4. Lịch và đăng ký:** LT-01, LT-02, KH-02
 - [ ] **5. Tiêm và kê đơn:** YT-03, YT-04
 - [ ] **6. Tài chính:** TC-02 đến TC-04
 - [ ] **7. Chăm sóc khách hàng:** HT-01 đến HT-04, KH-04, KH-05, KH-07

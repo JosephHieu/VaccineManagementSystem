@@ -1,18 +1,10 @@
 import { Link } from 'react-router-dom'
 import { kieuNut } from '@/components/Button'
 import { dinhDangNgay, dinhDangTuoiHienTai } from '@/lib/dinhDang'
-import type { NguoiDangKy, TrangThaiDangKy } from '../types'
+import type { NguoiDangKy } from '../types'
+import NhanDangKy from './NhanDangKy'
 
 const O = 'xl:px-4 xl:py-1 xl:align-middle'
-
-/** Đã đăng ký là bình thường nên không tô màu. */
-const TRANG_THAI: Record<TrangThaiDangKy, { ten: string; nen?: string }> = {
-  CHO_DAT_LICH: { ten: 'Chờ đặt lịch' },
-  DA_DANG_KY: { ten: 'Đã đăng ký' },
-  DA_TIEM: { ten: 'Đã tiêm', nen: 'bg-lien-la px-2 py-0.5' },
-  DA_HUY: { ten: 'Đã hủy', nen: 'bg-lien-hong px-2 py-0.5' },
-  VANG_MAT: { ten: 'Vắng mặt', nen: 'bg-lien-vang px-2 py-0.5' },
-}
 
 /** LT-02. Bảng từ 1200px, dưới đó là danh sách. Ghi rõ `role` vì đổi `display` làm mất ngữ nghĩa bảng. */
 export default function NguoiDangKyTable({ items }: { items: NguoiDangKy[] }) {
@@ -59,7 +51,12 @@ export default function NguoiDangKyTable({ items }: { items: NguoiDangKy[] }) {
               {n.sdt}
             </td>
             <td role="cell" className={`${O} text-right whitespace-nowrap xl:text-left`}>
-              <span className={TRANG_THAI[n.trangThai].nen}>{TRANG_THAI[n.trangThai].ten}</span>
+              <NhanDangKy trangThai={n.trangThai} />
+              {n.chuaBaoDuoc && (
+                <span className="mt-1 block text-chu-nho">
+                  <span className="bg-lien-vang px-2 py-0.5">Chưa báo được qua email</span>
+                </span>
+              )}
             </td>
           </tr>
         ))}

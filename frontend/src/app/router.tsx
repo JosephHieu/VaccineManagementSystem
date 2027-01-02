@@ -40,6 +40,9 @@ const LoaiVacXinPage = lazy(() => import('@/features/vacxin/pages/LoaiVacXinPage
 const SuaVacXinPage = lazy(() => import('@/features/vacxin/pages/SuaVacXinPage'))
 const ThemVacXinPage = lazy(() => import('@/features/vacxin/pages/ThemVacXinPage'))
 const TraCuuVacXinPage = lazy(() => import('@/features/vacxin/pages/TraCuuVacXinPage'))
+const DotTiemPage = lazy(() => import('@/features/lichtiem/pages/DotTiemPage'))
+const DotTiemSapToiPage = lazy(() => import('@/features/lichtiem/pages/DotTiemSapToiPage'))
+const LichHenPage = lazy(() => import('@/features/lichtiem/pages/LichHenPage'))
 const TrangChuPage = lazy(() => import('./TrangChuPage'))
 
 function VeTrangDau() {
@@ -99,6 +102,9 @@ export default function AppRoutes() {
           <Route path="/ho-so/moi" element={<ThemHoSoPage />} />
           <Route path="/ho-so/:ma" element={<HoSoPage />} />
           <Route path="/ho-so/:ma/sua" element={<SuaLienHePage />} />
+          <Route path="/dat-lich" element={<DotTiemSapToiPage />} />
+          <Route path="/dat-lich/:ma" element={<DotTiemPage />} />
+          <Route path="/lich-hen" element={<LichHenPage />} />
         </Route>
       </Route>
       <Route path="*" element={<VeTrangDau />} />

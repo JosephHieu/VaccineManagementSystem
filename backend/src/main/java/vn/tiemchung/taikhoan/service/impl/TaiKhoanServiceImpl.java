@@ -20,6 +20,7 @@ import vn.tiemchung.common.util.Chuoi;
 import vn.tiemchung.common.util.RangBuoc;
 import vn.tiemchung.common.util.TimKiem;
 import vn.tiemchung.taikhoan.dto.ThongTinTaiKhoan;
+import vn.tiemchung.taikhoan.dto.NguoiNhanThu;
 import vn.tiemchung.taikhoan.dto.request.SuaTaiKhoanRequest;
 import vn.tiemchung.taikhoan.dto.request.TaoKhachHangRequest;
 import vn.tiemchung.taikhoan.dto.request.TaoTaiKhoanRequest;
@@ -213,6 +214,13 @@ class TaiKhoanServiceImpl implements TaiKhoanService {
     @Transactional(readOnly = true)
     public TaiKhoanKhachResponse tomTat(UUID ma) {
         return mapper.toKhach(taiKhoan.findById(ma).orElseThrow(TaiKhoanServiceImpl::khongTimThay));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public NguoiNhanThu nguoiNhanThu(UUID ma) {
+        TaiKhoan t = taiKhoan.findById(ma).orElseThrow(TaiKhoanServiceImpl::khongTimThay);
+        return new NguoiNhanThu(t.getMaTaiKhoan(), t.getHoTen(), t.getEmail());
     }
 
     @Override

@@ -10,8 +10,10 @@ import vn.tiemchung.lichtiem.dto.TrangThaiDangKy;
  *
  * @param maHienThi mã của bệnh nhân
  * @param tuoiThang tuổi vào ngày tiêm
+ * @param chuaBaoDuoc email gần nhất không gửi được, nhân viên cần gọi điện (Q43)
  */
 public record NguoiDangKyResponse(
         UUID maChiTietDkTiem, UUID maBenhNhan, String maHienThi, String tenBenhNhan, LocalDate ngaySinh,
-        int tuoiThang, String nguoiGiamHo, String sdt, TrangThaiDangKy trangThai, Instant ngayTao) {
+        int tuoiThang, String nguoiGiamHo, String sdt, TrangThaiDangKy trangThai, Instant ngayTao,
+        boolean chuaBaoDuoc) {
 }

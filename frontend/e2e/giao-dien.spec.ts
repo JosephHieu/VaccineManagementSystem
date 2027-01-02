@@ -214,6 +214,36 @@ const DANG_KY = (['DA_DANG_KY', 'DA_HUY', 'VANG_MAT'] as const).map((trangThai, 
   maChiTietDkTiem: `c${i}`,
   trangThai,
   ngayTao: '2027-01-01T03:00:00Z',
+  chuaBaoDuoc: i < 2,
+}))
+/** KH-02 */
+const DOT_TIEM = LICH_TIEM.slice(0, 3).map((l, i) => ({
+  ...l,
+  phongNguaBenh: VAC_XIN[i % 2]?.phongNguaBenh,
+  donGia: VAC_XIN[i % 2]?.donGia,
+  soChoConLai: [38, 0, 50][i],
+  tinhTrang: i === 1 ? 'HET_CHO' : 'CON_CHO',
+  phienBan: 0,
+}))
+const HO_SO_CHO_DOT = BENH_NHAN.map((b, i) => ({
+  ...b,
+  lyDoKhongChon: [null, null, 'QUA_TUOI'][i],
+  ngayCungVacXin: i === 1 ? ['2027-01-04'] : [],
+}))
+const LICH_HEN = (
+  [
+    ['DA_DANG_KY', false],
+    ['DA_HUY', true],
+    ['VANG_MAT', false],
+  ] as const
+).map(([trangThai, trungTamHuy], i) => ({
+  ...DOT_TIEM[i],
+  maChiTietDkTiem: `c${i}`,
+  tenBenhNhan: BENH_NHAN[i]?.tenBenhNhan,
+  trangThai,
+  trungTamHuy,
+  lyDoHuy: trungTamHuy ? 'Lý do mẫu có nội dung dài để xem xuống dòng' : null,
+  huyDuoc: i === 0,
 }))
 
 async function giaLapApi(page: Page, nguoi: NguoiThu, danhSachLoi = false, matKetNoi = false) {
@@ -254,12 +284,19 @@ async function giaLapApi(page: Page, nguoi: NguoiThu, danhSachLoi = false, matKe
       if (duongDan.endsWith('/nha-cung-cap')) return trang(NCC)
       if (duongDan.endsWith('/dieu-chinh')) return trang(DIEU_CHINH)
       if (/\/lo-vac-xin\/lo\d$/.test(duongDan)) return ok(LO[2])
-      if (duongDan.endsWith('/api/v1/vac-xin') && nguoi === 'QUAN_TRI') return trang(VAC_XIN)
+      // Ô chọn tải hết mọi trang, nên phải trả lời là chỉ có một trang
+      if (duongDan.endsWith('/api/v1/vac-xin') && (nguoi === 'QUAN_TRI' || route.request().url().includes('size=100')))
+        return trang(VAC_XIN)
       if (danhSachLoi)
         return route.fulfill({
           status: 500,
           json: { success: false, code: 'INTERNAL_ERROR', message: 'Hệ thống gặp lỗi', requestId: '7f3a21c0-thu' },
         })
+      if (/\/dot-tiem\/d\d\/ho-so$/.test(duongDan)) return trang(nguoi === 'KHACH_HANG_MOI' ? [] : HO_SO_CHO_DOT)
+      const dot = DOT_TIEM.find((d) => duongDan.endsWith(`/dot-tiem/${d.maLichTiem}`))
+      if (dot) return ok(dot)
+      if (duongDan.endsWith('/dot-tiem')) return trang(nguoi === 'KHACH_HANG_MOI' ? [] : DOT_TIEM)
+      if (duongDan.endsWith('/dang-ky-tiem')) return trang(nguoi === 'KHACH_HANG_MOI' ? [] : LICH_HEN)
       if (duongDan.endsWith('/tai-khoan-khach')) return ok(KHACH)
       if (duongDan.endsWith('/benh-nhan/trung')) return trang(BENH_NHAN.slice(1, 2))
       if (duongDan.endsWith('/ho-so/cua-nguoi-khac'))
@@ -287,7 +324,9 @@ async function giaLapApi(page: Page, nguoi: NguoiThu, danhSachLoi = false, matKe
       if (duongDan.endsWith('/nhan-vien-y-te')) return trang(NHAN_VIEN)
       if (duongDan.endsWith('/lich-tiem/canh-bao')) return ok(CANH_BAO)
       const lich = LICH_TIEM.find((l) => duongDan.includes(`/lich-tiem/${l.maLichTiem}`))
-      if (lich && duongDan.endsWith('/dang-ky')) return lich.soDangKy ? trang(DANG_KY) : trang([])
+      if (lich && route.request().url().includes('dangGui')) return trang(lich.soDangKy ? DANG_KY.slice(2) : [])
+      if (lich && duongDan.endsWith('/dang-ky'))
+        return trang(DANG_KY.filter((d) => lich.soDangKy && (!route.request().url().includes('chuaBao') || d.chuaBaoDuoc)))
       if (lich) return ok(lich)
       if (duongDan.endsWith('/lich-tiem')) {
         const loc = new URL(route.request().url()).searchParams
@@ -329,7 +368,7 @@ async function kiemTra(page: Page, ten: string) {
   await page.evaluate(() => document.fonts.ready)
   const kq = await page.evaluate(() => ({
     tranNgang: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    chamNho: [...document.querySelectorAll('button, a, select, summary, input:not([type=checkbox]), label:has([type=checkbox])')]
+    chamNho: [...document.querySelectorAll('button, a, select, summary, input:not([type=checkbox], [type=radio]), label:has([type=checkbox], [type=radio])')]
       .map((e) => ({ ten: e.textContent, o: e.getBoundingClientRect() }))
       .filter(({ o }) => o.width > 0 && (o.width < 44 || o.height < 44))
       .map(({ ten, o }) => `${ten} ${o.width}x${o.height}`),
@@ -661,6 +700,26 @@ const TRANG: {
       },
     },
     { ten: 'khach-ho-so-nguoi-khac', duongDan: '/ho-so/cua-nguoi-khac', nguoi: 'KHACH_HANG' },
+    { ten: 'khach-dot-tiem', duongDan: '/dat-lich', nguoi: 'KHACH_HANG' },
+    { ten: 'khach-dot-tiem-loi', duongDan: '/dat-lich', nguoi: 'KHACH_HANG', loi: true },
+    { ten: 'khach-dot-tiem-trong', duongDan: '/dat-lich?maVacXin=v0', nguoi: 'KHACH_HANG_MOI' },
+    { ten: 'khach-dang-ky', duongDan: '/dat-lich/d0', nguoi: 'KHACH_HANG' },
+    { ten: 'khach-dang-ky-het-cho', duongDan: '/dat-lich/d1', nguoi: 'KHACH_HANG' },
+    { ten: 'khach-dang-ky-chua-co-ho-so', duongDan: '/dat-lich/d0', nguoi: 'KHACH_HANG_MOI' },
+    {
+      ten: 'khach-xac-nhan-dang-ky',
+      duongDan: '/dat-lich/d0',
+      nguoi: 'KHACH_HANG',
+      lam: async (p) => {
+        await p.getByRole('radio').nth(1).check()
+        await p.getByRole('button', { name: 'Đăng ký tiêm' }).click()
+        await expect(p.getByRole('alertdialog')).toContainText('04/01/2027')
+        await p.getByRole('alertdialog').evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)))
+      },
+    },
+    { ten: 'khach-lich-hen', duongDan: '/lich-hen', nguoi: 'KHACH_HANG' },
+    { ten: 'khach-lich-hen-trong', duongDan: '/lich-hen', nguoi: 'KHACH_HANG_MOI' },
+    { ten: 'khach-lich-hen-loi', duongDan: '/lich-hen', nguoi: 'KHACH_HANG', loi: true },
     { ten: 'tra-cuu-khong-khop', duongDan: '/vac-xin?tuKhoa=zzz', nguoi: 'KHACH_HANG' },
   ]
 
