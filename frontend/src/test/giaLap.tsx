@@ -45,6 +45,8 @@ const DANH_SACH_RONG = [
   'GET /api/v1/nuoc-san-xuat',
   'GET /api/v1/phieu-xuat',
   'GET /api/v1/benh-nhan',
+  'GET /api/v1/benh-nhan/trung',
+  'GET /api/v1/ho-so',
 ]
 
 /** Trả lời theo "PHƯƠNG THỨC /đường-dẫn"; phần cuối có thể là `*`. Ghi lại mọi lần gọi. */

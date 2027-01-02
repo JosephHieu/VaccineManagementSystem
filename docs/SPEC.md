@@ -57,7 +57,7 @@ Một tài khoản có thể có nhiều quyền [DB].
 
 - **KH-01** Xem và tìm vắc xin theo mã, tên, bệnh phòng ngừa. Tìm được khi gõ không dấu; không hiện vắc xin đã ngừng sử dụng. [SRS, ĐX]
 - **KH-02** Xem lịch tiêm và đăng ký, có bước xác nhận; gửi email khi thành công. [SRS]
-- **KH-03** Xem, sửa hồ sơ cá nhân; xem lịch sử tiêm. [SRS]
+- **KH-03** Xem hồ sơ của mình và người mình giám hộ, thêm hồ sơ mới, sửa thông tin liên hệ; xem lịch sử tiêm. Phần lịch sử tiêm có dữ liệu từ giai đoạn 5. [SRS, ĐX]
 - **KH-04** Gửi phản hồi sau tiêm: vắc xin, thời gian, địa điểm, nhân viên phụ trách, triệu chứng. [SRS]
 - **KH-05** Gửi phản hồi cấp cao: loại và nội dung. **Chỉ Admin được đọc.** [SRS]
 - **KH-06** Xem tình hình dịch bệnh tại địa phương. [SRS]
@@ -177,11 +177,15 @@ SMS (dùng email trước), thanh toán trực tuyến, phác đồ tự động
 | Q21 | Phiếu xuất lập nhầm thì sửa thế nào?                                       | Phiếu không sửa, không xóa. Sửa tồn bằng "Điều chỉnh số lượng" (Q16), ghi số phiếu nhầm vào lý do (duyệt 2026-12-30) |
 | Q22 | Phiếu xuất có số để đối chiếu không?                                       | Có, dạng `PX-0001`, hệ thống sinh, không sửa được; có thể nhảy số khi một lần xuất không thành công (duyệt 2026-12-30) |
 | Q23 | Ngày xuất lấy từ đâu?                                                      | Thời điểm bấm xuất, người dùng không nhập (duyệt 2026-12-30) |
-| Q24 | Ai được tạo và xem hồ sơ bệnh nhân? | `Y_TE` và `ADMIN` tạo, xem, sửa mọi hồ sơ. Khách chỉ xem hồ sơ gắn với tài khoản mình (KH-03, QT-09) (duyệt 2027-01-01) |
+| Q24 | Ai được tạo và xem hồ sơ bệnh nhân? | `Y_TE` và `ADMIN` tạo, xem, sửa mọi hồ sơ. Khách chỉ xem hồ sơ gắn với tài khoản mình (KH-03, QT-09) (duyệt 2027-01-01). Khách còn được tự thêm hồ sơ và sửa thông tin liên hệ, xem Q29 đến Q31 (duyệt 2027-01-02) |
 | Q25 | Hồ sơ có bắt buộc gắn tài khoản không? | Không. Gắn lúc tạo hoặc về sau bằng đúng tên đăng nhập hoặc email của tài khoản khách đang hoạt động, xem họ tên rồi mới gắn; đổi và gỡ được (duyệt 2027-01-01) |
 | Q26 | Khi nào bắt buộc có người giám hộ? | Khi dưới 18 tuổi, tính đến hôm nay theo giờ Việt Nam, cả lúc tạo và lúc sửa (duyệt 2027-01-01) |
 | Q27 | Tạo hồ sơ trùng họ tên và ngày sinh thì sao? | Cảnh báo và cho xem hồ sơ đã có; xác nhận là người khác thì vẫn tạo được. Hai người cùng tạo một lúc thì người sau vẫn được cảnh báo (duyệt 2027-01-01) |
 | Q28 | Dữ liệu hồ sơ theo quy tắc nào? | Mã dạng `BN000123`, hệ thống sinh, không sửa được, có thể nhảy số. Giới tính Nam hoặc Nữ. Ngày sinh không ở tương lai, không quá 150 năm trước (chặn gõ nhầm). Điện thoại lưu dạng liền, mã nước 84 (viết `+84`, `0084` hay `84`) đổi thành `0`, nhiều hồ sơ dùng chung được. Chưa có xóa hồ sơ (duyệt 2027-01-01) |
+| Q29 | Khách tự sửa được gì trong hồ sơ? | Điện thoại, địa chỉ, người giám hộ. Họ tên, ngày sinh, giới tính do nhân viên y tế sửa, vì chúng xác định bệnh nhân là ai và dùng để xét độ tuổi tiêm (duyệt 2027-01-02) |
+| Q30 | Khách thêm hồ sơ trùng họ tên và ngày sinh thì sao? | Trùng trong tài khoản mình: cảnh báo, xác nhận là người khác thì vẫn thêm được. Trùng với hồ sơ khác: vẫn thêm và không cho khách biết, để không lộ ai có hồ sơ ở trung tâm; trang hồ sơ của nhân viên y tế hiện cảnh báo để đối chiếu (duyệt 2027-01-02) |
+| Q31 | Một tài khoản khách tự thêm được bao nhiêu hồ sơ? | Tài khoản đang có từ 10 hồ sơ thì khách không tự thêm được nữa. Nhân viên y tế gắn hồ sơ thì không bị giới hạn (duyệt 2027-01-02) |
+| Q32 | Khách vào trang nào sau khi đăng nhập? | Trang Hồ sơ (duyệt 2027-01-02) |
 
 ## 9. Lộ trình
 
@@ -190,7 +194,7 @@ Mỗi giai đoạn gồm migration, API, giao diện và test.
 - [x] **0. Khung dự án:** backend, frontend, PostgreSQL bằng Docker Compose, migration đầu tiên
 - [x] **1. Tài khoản:** TK-01 đến TK-04
 - [x] **2. Danh mục và kho:** TC-01, KHO-01 đến KHO-03, KH-01
-- [ ] **3. Bệnh nhân:** YT-01, YT-02, KH-03
+- [x] **3. Bệnh nhân:** YT-01, YT-02, KH-03
 - [ ] **4. Lịch và đăng ký:** LT-01, LT-02, KH-02
 - [ ] **5. Tiêm và kê đơn:** YT-03, YT-04
 - [ ] **6. Tài chính:** TC-02 đến TC-04

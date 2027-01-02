@@ -132,6 +132,7 @@ const BENH_NHAN = [
   diaChi: 'Địa chỉ mẫu có nội dung dài để xem xuống dòng thế nào trên điện thoại',
   sdt: '0000000001',
   taiKhoan: i === 1 ? KHACH : null,
+  daGanTaiKhoan: i === 1,
   phienBan: 0,
 }))
 
@@ -153,7 +154,7 @@ async function xoaHetLoai(page: Page) {
   )
 }
 
-type NguoiThu = 'KHACH_VANG_LAI' | 'QUAN_TRI' | 'MAT_KHAU_TAM' | 'KHACH_HANG'
+type NguoiThu = 'KHACH_VANG_LAI' | 'QUAN_TRI' | 'MAT_KHAU_TAM' | 'KHACH_HANG' | 'KHACH_HANG_MOI'
 
 async function giaLapApi(page: Page, nguoi: NguoiThu, danhSachLoi = false, matKetNoi = false) {
   await page.route(
@@ -178,7 +179,7 @@ async function giaLapApi(page: Page, nguoi: NguoiThu, danhSachLoi = false, matKe
             tenDangNhap: 'admin',
             hoTen: 'Quản Trị Thử',
             email: 'a@example.com',
-            vaiTro: nguoi === 'KHACH_HANG' ? ['KHACH_HANG'] : ['ADMIN', 'HO_TRO'],
+            vaiTro: nguoi.startsWith('KHACH_HANG') ? ['KHACH_HANG'] : ['ADMIN', 'HO_TRO'],
             phaiDoiMatKhau: nguoi === 'MAT_KHAU_TAM',
           },
         })
@@ -201,9 +202,22 @@ async function giaLapApi(page: Page, nguoi: NguoiThu, danhSachLoi = false, matKe
         })
       if (duongDan.endsWith('/tai-khoan-khach')) return ok(KHACH)
       if (duongDan.endsWith('/benh-nhan/trung')) return trang(BENH_NHAN.slice(1, 2))
+      if (duongDan.endsWith('/ho-so/cua-nguoi-khac'))
+        return route.fulfill({
+          status: 404,
+          json: {
+            success: false,
+            code: 'HO_SO_KHONG_TON_TAI',
+            message: 'Không tìm thấy hồ sơ này trong tài khoản của bạn',
+          },
+        })
+      if (duongDan.endsWith('/ho-so') && route.request().method() === 'GET')
+        return trang(nguoi === 'KHACH_HANG_MOI' ? [] : BENH_NHAN)
+      const hoSo = BENH_NHAN.find((b) => duongDan.endsWith(`/ho-so/${b.maBenhNhan}`))
+      if (hoSo) return ok(hoSo)
       const benhNhan = BENH_NHAN.find((b) => duongDan.endsWith(`/benh-nhan/${b.maBenhNhan}`))
       if (benhNhan) return ok(benhNhan)
-      if (duongDan.endsWith('/benh-nhan') && route.request().method() === 'POST')
+      if (/\/(benh-nhan|ho-so)$/.test(duongDan) && route.request().method() === 'POST')
         return route.fulfill({
           status: 409,
           json: { success: false, code: 'HO_SO_CO_THE_TRUNG', message: 'Đã có hồ sơ cùng họ tên và ngày sinh' },
@@ -526,6 +540,27 @@ const TRANG: {
         await expect(p.getByRole('button', { name: 'Chọn người khác' })).toBeVisible()
       },
     },
+    { ten: 'khach-ho-so', duongDan: '/ho-so', nguoi: 'KHACH_HANG' },
+    { ten: 'khach-ho-so-trong', duongDan: '/ho-so', nguoi: 'KHACH_HANG_MOI' },
+    { ten: 'khach-ho-so-loi', duongDan: '/ho-so', nguoi: 'KHACH_HANG', loi: true },
+    { ten: 'khach-xem-ho-so', duongDan: '/ho-so/b1', nguoi: 'KHACH_HANG' },
+    { ten: 'khach-sua-lien-he', duongDan: '/ho-so/b1/sua', nguoi: 'KHACH_HANG' },
+    {
+      ten: 'khach-them-trung',
+      duongDan: '/ho-so/moi',
+      nguoi: 'KHACH_HANG',
+      lam: async (p) => {
+        await p.getByLabel('Họ và tên').fill('Bé Mẫu')
+        await p.getByLabel('Ngày sinh').fill('05/11/2022')
+        await p.getByLabel('Giới tính').selectOption('NAM')
+        await p.getByLabel('Người giám hộ').fill('Phụ Huynh Mẫu')
+        await p.getByLabel('Điện thoại').fill('0000000001')
+        await p.getByLabel('Địa chỉ').fill('Địa chỉ mẫu')
+        await p.getByRole('button', { name: 'Thêm hồ sơ' }).click()
+        await expect(p.getByRole('alertdialog')).toContainText('Bé Mẫu, sinh ngày 05/11/2022')
+      },
+    },
+    { ten: 'khach-ho-so-nguoi-khac', duongDan: '/ho-so/cua-nguoi-khac', nguoi: 'KHACH_HANG' },
     { ten: 'tra-cuu-khong-khop', duongDan: '/vac-xin?tuKhoa=zzz', nguoi: 'KHACH_HANG' },
   ]
 

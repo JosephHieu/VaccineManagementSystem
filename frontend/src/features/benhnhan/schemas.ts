@@ -18,3 +18,6 @@ export const benhNhanSchema = z.object({
     .min(1, BAT_BUOC)
     .regex(/^(|\+?\d([ .-]?\d){7,14})$/, 'Số điện thoại chưa đúng'),
 })
+
+/** Phần khách hàng được tự sửa (Q29); cùng quy tắc với SuaLienHeRequest.java. */
+export const lienHeSchema = benhNhanSchema.pick({ nguoiGiamHo: true, diaChi: true, sdt: true })

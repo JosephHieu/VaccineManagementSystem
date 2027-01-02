@@ -5,8 +5,10 @@ import org.mapstruct.Mapping;
 import vn.tiemchung.benhnhan.dto.ThongTinBenhNhan;
 import vn.tiemchung.benhnhan.dto.request.SuaBenhNhanRequest;
 import vn.tiemchung.benhnhan.dto.request.TaoBenhNhanRequest;
+import vn.tiemchung.benhnhan.dto.request.ThemHoSoRequest;
 import vn.tiemchung.benhnhan.dto.response.BenhNhanChiTietResponse;
 import vn.tiemchung.benhnhan.dto.response.BenhNhanResponse;
+import vn.tiemchung.benhnhan.dto.response.HoSoResponse;
 import vn.tiemchung.benhnhan.entity.BenhNhan;
 import vn.tiemchung.taikhoan.dto.response.TaiKhoanKhachResponse;
 
@@ -17,6 +19,11 @@ public interface BenhNhanMapper {
 
     ThongTinBenhNhan toThongTin(SuaBenhNhanRequest r);
 
+    ThongTinBenhNhan toThongTin(ThemHoSoRequest r);
+
+    HoSoResponse toHoSo(BenhNhan b, int tuoiThang);
+
+    @Mapping(target = "daGanTaiKhoan", expression = "java(b.getMaTaiKhoan() != null)")
     BenhNhanResponse toResponse(BenhNhan b, int tuoiThang);
 
     /** @param taiKhoan null khi chưa gắn */

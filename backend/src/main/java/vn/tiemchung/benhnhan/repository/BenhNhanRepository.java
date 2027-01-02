@@ -38,6 +38,33 @@ public interface BenhNhanRepository extends JpaRepository<BenhNhan, UUID> {
                   = cast(function('unaccent', lower(:ten)) as String)""")
     Page<BenhNhan> timTrung(String ten, LocalDate ngaySinh, Pageable trang);
 
+    // KH-03: quyền sở hữu (QT-09) nằm trong điều kiện truy vấn, nên không lấy ra được hồ sơ của người khác
+
+    Page<BenhNhan> findByMaTaiKhoan(UUID maTaiKhoan, Pageable trang);
+
+    Optional<BenhNhan> findByMaBenhNhanAndMaTaiKhoan(UUID maBenhNhan, UUID maTaiKhoan);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select b from BenhNhan b where b.maBenhNhan = :ma and b.maTaiKhoan = :maTaiKhoan")
+    Optional<BenhNhan> timCuaTaiKhoanDeSua(UUID ma, UUID maTaiKhoan);
+
+    long countByMaTaiKhoan(UUID maTaiKhoan);
+
+    /** Giữ đến hết transaction, để các lần thêm cùng lúc của một tài khoản được đếm lần lượt (Q31). */
+    @Query(value = """
+            select count(*) from pg_advisory_xact_lock(
+                hashtextextended('ho_so_cua ' || cast(:maTaiKhoan as text), 0))""", nativeQuery = true)
+    long khoaDeDem(UUID maTaiKhoan);
+
+    /** Như {@link #timTrung}, nhưng chỉ trong các hồ sơ của một tài khoản. */
+    @Query("""
+            select count(b) > 0 from BenhNhan b
+            where b.maTaiKhoan = :maTaiKhoan
+              and b.ngaySinh = :ngaySinh
+              and cast(function('unaccent', lower(b.tenBenhNhan)) as String)
+                  = cast(function('unaccent', lower(:ten)) as String)""")
+    boolean coTrungTrongTaiKhoan(UUID maTaiKhoan, String ten, LocalDate ngaySinh);
+
     /**
      * Tìm trong họ tên (không phân biệt hoa thường và dấu), mã và điện thoại.
      *

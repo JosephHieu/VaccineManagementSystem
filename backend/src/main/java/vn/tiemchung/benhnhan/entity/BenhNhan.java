@@ -57,6 +57,11 @@ public class BenhNhan {
         danhDauDaSua();
     }
 
+    /** Phần khách hàng được tự sửa (Q29). */
+    public void capNhatLienHe(String nguoiGiamHo, String diaChi, String sdt) {
+        capNhatThongTin(tenBenhNhan, ngaySinh, gioiTinh, nguoiGiamHo, diaChi, sdt);
+    }
+
     /** @param ma người được xem hồ sơ; null là gỡ */
     public void ganTaiKhoan(UUID ma) {
         maTaiKhoan = ma;
