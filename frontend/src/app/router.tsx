@@ -31,11 +31,18 @@ const DanhSachHoSoPage = lazy(() => import('@/features/benhnhan/pages/DanhSachHo
 const HoSoPage = lazy(() => import('@/features/benhnhan/pages/HoSoPage'))
 const SuaLienHePage = lazy(() => import('@/features/benhnhan/pages/SuaLienHePage'))
 const ThemHoSoPage = lazy(() => import('@/features/benhnhan/pages/ThemHoSoPage'))
+const DanhSachLichTiemPage = lazy(() => import('@/features/lichtiem/pages/DanhSachLichTiemPage'))
+const LichTiemPage = lazy(() => import('@/features/lichtiem/pages/LichTiemPage'))
+const SuaLichTiemPage = lazy(() => import('@/features/lichtiem/pages/SuaLichTiemPage'))
+const TaoLichTiemPage = lazy(() => import('@/features/lichtiem/pages/TaoLichTiemPage'))
 const DanhMucVacXinPage = lazy(() => import('@/features/vacxin/pages/DanhMucVacXinPage'))
 const LoaiVacXinPage = lazy(() => import('@/features/vacxin/pages/LoaiVacXinPage'))
 const SuaVacXinPage = lazy(() => import('@/features/vacxin/pages/SuaVacXinPage'))
 const ThemVacXinPage = lazy(() => import('@/features/vacxin/pages/ThemVacXinPage'))
 const TraCuuVacXinPage = lazy(() => import('@/features/vacxin/pages/TraCuuVacXinPage'))
+const DotTiemPage = lazy(() => import('@/features/lichtiem/pages/DotTiemPage'))
+const DotTiemSapToiPage = lazy(() => import('@/features/lichtiem/pages/DotTiemSapToiPage'))
+const LichHenPage = lazy(() => import('@/features/lichtiem/pages/LichHenPage'))
 const TrangChuPage = lazy(() => import('./TrangChuPage'))
 
 function VeTrangDau() {
@@ -61,6 +68,8 @@ export default function AppRoutes() {
           <Route path="/quan-tri/tai-khoan" element={<DanhSachTaiKhoanPage />} />
           <Route path="/quan-tri/tai-khoan/moi" element={<TaoTaiKhoanPage />} />
           <Route path="/quan-tri/tai-khoan/:ma" element={<SuaTaiKhoanPage />} />
+          <Route path="/lich-tiem/moi" element={<TaoLichTiemPage />} />
+          <Route path="/lich-tiem/:ma/sua" element={<SuaLichTiemPage />} />
         </Route>
         <Route element={<ProtectedRoute vaiTro={['HO_TRO', 'ADMIN']} />}>
           <Route path="/ho-tro/khach-hang" element={<DanhSachKhachHangPage />} />
@@ -85,12 +94,17 @@ export default function AppRoutes() {
           <Route path="/y-te/benh-nhan/moi" element={<ThemBenhNhanPage />} />
           <Route path="/y-te/benh-nhan/:ma" element={<BenhNhanPage />} />
           <Route path="/y-te/benh-nhan/:ma/sua" element={<SuaBenhNhanPage />} />
+          <Route path="/lich-tiem" element={<DanhSachLichTiemPage />} />
+          <Route path="/lich-tiem/:ma" element={<LichTiemPage />} />
         </Route>
         <Route element={<ProtectedRoute vaiTro={['KHACH_HANG']} />}>
           <Route path="/ho-so" element={<DanhSachHoSoPage />} />
           <Route path="/ho-so/moi" element={<ThemHoSoPage />} />
           <Route path="/ho-so/:ma" element={<HoSoPage />} />
           <Route path="/ho-so/:ma/sua" element={<SuaLienHePage />} />
+          <Route path="/dat-lich" element={<DotTiemSapToiPage />} />
+          <Route path="/dat-lich/:ma" element={<DotTiemPage />} />
+          <Route path="/lich-hen" element={<LichHenPage />} />
         </Route>
       </Route>
       <Route path="*" element={<VeTrangDau />} />

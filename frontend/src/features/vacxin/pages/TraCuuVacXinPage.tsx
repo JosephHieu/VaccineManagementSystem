@@ -1,13 +1,16 @@
+import { useAppSelector } from '@/app/hooks'
 import ChonLoai from '@/components/ChonLoai'
 import DanhSachTrang from '@/components/DanhSachTrang'
 import DauTrang from '@/components/DauTrang'
 import OTimKiem from '@/components/OTimKiem'
 import { useBoLoc } from '@/hooks/useBoLoc'
+import { selectNguoiDung } from '@/lib/phienSlice'
 import { useTraCuuVacXinQuery } from '../api'
 import DongVacXin from '../components/DongVacXin'
 
 /** KH-01 */
 export default function TraCuuVacXinPage() {
+  const laKhach = !!useAppSelector(selectNguoiDung)?.vaiTro.includes('KHACH_HANG')
   const { boLoc, dangLoc, loc, xoaLoc, chuyenTrang } = useBoLoc('tuKhoa', 'maLoai')
   const ketQua = useTraCuuVacXinQuery(boLoc, { refetchOnMountOrArgChange: true })
 
@@ -30,7 +33,7 @@ export default function TraCuuVacXinPage() {
           <ul className="grid gap-0.5">
             {items.map((v) => (
               <li key={v.maVacXin}>
-                <DongVacXin vacXin={v} />
+                <DongVacXin vacXin={v} dangKyDuoc={laKhach} />
               </li>
             ))}
           </ul>

@@ -17,6 +17,8 @@ interface Props<T> {
   onChuyen: (page: number) => void
   /** Bước tiếp theo khi chưa có dữ liệu nào. */
   goiYKhiTrong: ReactNode
+  /** Khi lọc không ra kết quả. */
+  goiYKhiLoc?: ReactNode
   children: (items: T[]) => ReactNode
 }
 
@@ -39,7 +41,7 @@ export default function DanhSachTrang<T>(p: Props<T>) {
       <h2 className="text-muc-lon">{p.dangLoc ? `Không có ${p.donVi} nào khớp` : `Chưa có ${p.donVi} nào`}</h2>
       {p.dangLoc ? (
         <>
-          <p>Thử từ khác hoặc xem lại toàn bộ danh sách.</p>
+          <p>{p.goiYKhiLoc ?? 'Thử từ khác hoặc xem lại toàn bộ danh sách.'}</p>
           <Button kieu="phu" className="justify-self-start" onClick={p.xoaLoc}>
             Xóa bộ lọc
           </Button>

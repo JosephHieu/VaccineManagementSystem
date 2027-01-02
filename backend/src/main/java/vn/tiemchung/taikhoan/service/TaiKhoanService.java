@@ -1,12 +1,15 @@
 package vn.tiemchung.taikhoan.service;
 
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.domain.Pageable;
 import vn.tiemchung.common.dto.PageResponse;
+import vn.tiemchung.taikhoan.dto.NguoiNhanThu;
 import vn.tiemchung.taikhoan.dto.request.SuaTaiKhoanRequest;
 import vn.tiemchung.taikhoan.dto.request.TaoKhachHangRequest;
 import vn.tiemchung.taikhoan.dto.request.TaoTaiKhoanRequest;
 import vn.tiemchung.taikhoan.dto.response.MatKhauTamResponse;
+import vn.tiemchung.taikhoan.dto.response.NhanVienResponse;
 import vn.tiemchung.taikhoan.dto.response.TaiKhoanChiTietResponse;
 import vn.tiemchung.taikhoan.dto.response.TaiKhoanKhachResponse;
 import vn.tiemchung.taikhoan.dto.response.TaiKhoanResponse;
@@ -50,4 +53,13 @@ public interface TaiKhoanService {
 
     /** Kể cả khi tài khoản đã bị khóa. */
     TaiKhoanKhachResponse tomTat(UUID ma);
+
+    /** Địa chỉ hiện tại để gửi email, kể cả khi tài khoản đã bị khóa. */
+    NguoiNhanThu nguoiNhanThu(UUID ma);
+
+    /** Người có quyền nhân viên y tế và đang hoạt động, xếp theo tên. */
+    PageResponse<NhanVienResponse> nhanVienYTe(Pageable trang);
+
+    /** Từ chối, gắn vào ô "maNhanVien", nếu có người không phải nhân viên y tế đang hoạt động. */
+    void kiemTraNhanVienYTe(Set<UUID> cacMaNhanVien);
 }

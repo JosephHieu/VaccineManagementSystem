@@ -149,12 +149,31 @@ Bốn trạng thái của trang có dữ liệu: đang tải (khối `nen` theo 
 - Có hồ sơ khác cùng họ tên và ngày sinh thì trang hồ sơ của nhân viên y tế hiện phiếu vàng kèm liên kết để đối chiếu (Q30), cho biết hồ sơ kia đã gắn tài khoản chưa, và nhắc xem giấy tờ trước khi gắn. Không kiểm tra được thì phải báo lỗi, không im lặng.
 - Khách có từ hai hồ sơ thì đổi người bằng ô chọn ở đầu trang hồ sơ. Form sửa của khách hiện họ tên, ngày sinh, giới tính dạng chữ và chỉ cách nhờ trung tâm sửa (Q29).
 
-## 9. Chuyển động
+## 9. Trang lịch tiêm (LT-01, LT-02)
+
+- Ở mỗi dòng, ngày và tháng là số lớn. Số đăng ký ghi dạng "12/50 đã đăng ký".
+- Phiếu vàng "Chưa đủ liều" đứng đầu trang và không theo bộ lọc; chỉ gồm đợt chưa bắt đầu.
+- Cảnh báo thiếu liều và trùng giờ hiện ngay trên form và ở trang chi tiết, không chặn lưu (Q37, Q38).
+- Ô giờ là ô chữ, gõ `giờ:phút` theo 24 giờ, cùng lý do với ô ngày.
+- Đợt đã có người đăng ký: vắc xin, ngày, độ tuổi hiện dạng chữ kèm lý do không sửa được (Q35).
+- Hủy đợt phải nêu số người đã đăng ký bị hủy theo, và cho biết họ sẽ nhận email kèm lý do hủy (Q47).
+- Có người chưa báo được qua email thì trang chi tiết hiện phiếu vàng kèm tên và điện thoại, đứng trước danh sách người đăng ký (Q43). Không kiểm tra được thì phải báo lỗi, không im lặng. Email còn đang gửi thì nêu số người, và trang tự cập nhật đến khi có kết quả.
+
+## 10. Trang đăng ký tiêm (KH-02)
+
+- Ở mỗi đợt và mỗi lịch hẹn, ngày là số lớn, ngay dưới là giờ và địa điểm.
+- Đợt hết chỗ vẫn hiện, có nhãn hồng và không có nút đăng ký.
+- Người không đăng ký được vẫn hiện trong danh sách chọn, kèm lý do bằng chữ. Chỉ có một người đăng ký được thì chọn sẵn.
+- Hộp xác nhận nêu người tiêm, vắc xin, ngày, giờ, địa điểm, giá. Có lịch khác cùng vắc xin thì thêm khối vàng ở trên cùng (Q42).
+- Lịch bị trung tâm hủy vẫn nằm ở phần "Sắp tới" đến hết ngày tiêm, kèm lý do, để khách thấy dù không nhận được email.
+- Khách không thấy ghi chú, nhân viên và số liều của đợt tiêm.
+
+## 11. Chuyển động
 
 - Chỉ khi người dùng thao tác: mở dòng, mở hộp thoại, hiện thông báo; 150ms. Không có hiệu ứng khi tải trang.
 - Tắt hết khi máy bật `prefers-reduced-motion`.
 
-## 10. Câu chữ
+## 12. Câu chữ
 
 - Nút nói đúng việc sẽ xảy ra, và thông báo dùng lại từ đó: "Nhập lô" rồi "Đã nhập lô VGB-2604".
 - Lỗi nêu chuyện gì xảy ra và cách sửa, không xin lỗi, không đổ lỗi cho người dùng.

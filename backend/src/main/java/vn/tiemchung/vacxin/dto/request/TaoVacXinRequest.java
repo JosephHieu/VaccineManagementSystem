@@ -22,9 +22,9 @@ public record TaoVacXinRequest(
         @NotNull(message = QuyTacChung.BAT_BUOC) UUID maLoaiVacXin,
         @NotBlank(message = QuyTacChung.BAT_BUOC) @Size(max = 255, message = QuyTacChung.QUA_DAI) String phongNguaBenh,
         @Size(max = 255, message = QuyTacChung.QUA_DAI) String hamLuong,
-        @NotNull(message = QuyTacChung.BAT_BUOC) @PositiveOrZero(message = QuyTac.LOI_TUOI)
-        @Max(value = QuyTac.TUOI_LON_NHAT, message = QuyTac.LOI_TUOI) Integer tuoiToiThieuThang,
-        @PositiveOrZero(message = QuyTac.LOI_TUOI) @Max(value = QuyTac.TUOI_LON_NHAT, message = QuyTac.LOI_TUOI) Integer tuoiToiDaThang,
+        @NotNull(message = QuyTacChung.BAT_BUOC) @PositiveOrZero(message = QuyTacChung.LOI_TUOI)
+        @Max(value = QuyTacChung.TUOI_LON_NHAT, message = QuyTacChung.LOI_TUOI) Integer tuoiToiThieuThang,
+        @PositiveOrZero(message = QuyTacChung.LOI_TUOI) @Max(value = QuyTacChung.TUOI_LON_NHAT, message = QuyTacChung.LOI_TUOI) Integer tuoiToiDaThang,
         @Size(max = 255, message = QuyTacChung.QUA_DAI) String doTuoiTiemChung,
         @Size(max = 255, message = QuyTacChung.QUA_DAI) String dieuKienBaoQuan,
         @NotNull(message = QuyTacChung.BAT_BUOC) @PositiveOrZero(message = QuyTacChung.LOI_GIA)

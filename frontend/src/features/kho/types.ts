@@ -65,14 +65,6 @@ export interface DieuChinhTon {
   ngayTao: string
 }
 
-/** Vắc xin đang dùng, cho ô chọn khi nhập lô. */
-export interface VacXinDeChon {
-  maVacXin: string
-  maHienThi: string
-  tenVacXin: string
-  hamLuong: string | null
-}
-
 export interface BoLocTonKho {
   tuKhoa: string
   maLoai: string

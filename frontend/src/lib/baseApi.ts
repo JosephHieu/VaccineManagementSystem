@@ -128,7 +128,7 @@ const baseQuery: BaseQueryFn<string | FetchArgs, unknown, LoiApi, TuyChon | unde
 
 export const baseApi = createApi({
   baseQuery,
-  tagTypes: ['TaiKhoan', 'VacXin', 'LoaiVacXin', 'LoVacXin', 'NhaCungCap', 'PhieuXuat', 'BenhNhan'],
+  tagTypes: ['TaiKhoan', 'VacXin', 'LoaiVacXin', 'LoVacXin', 'NhaCungCap', 'PhieuXuat', 'BenhNhan', 'LichTiem'],
   endpoints: (build) => ({
     /** Gọi khi mở trang: lấy lại phiên từ cookie. Chưa đăng nhập không phải là lỗi. */
     khoiPhucPhien: build.mutation<null, void>({

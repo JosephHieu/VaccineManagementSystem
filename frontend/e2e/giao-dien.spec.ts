@@ -156,6 +156,96 @@ async function xoaHetLoai(page: Page) {
 
 type NguoiThu = 'KHACH_VANG_LAI' | 'QUAN_TRI' | 'MAT_KHAU_TAM' | 'KHACH_HANG' | 'KHACH_HANG_MOI'
 
+const LICH_TIEM = (
+  [
+    ['2027-01-06', 50, 12, 30, 'SAP_TOI'],
+    ['2027-01-08', 12000, 11345, 5, 'SAP_TOI'],
+    ['2027-01-09', 50, 0, 12515, 'SAP_TOI'],
+    ['2027-01-02', 50, 50, 12515, 'DANG_DIEN_RA'],
+    ['2026-12-20', 50, 48, 12515, 'DA_KET_THUC'],
+    ['2027-01-20', 50, 0, 12515, 'DA_HUY'],
+  ] as const
+).map(([ngayTiem, soLuongNguoiTiem, soDangKy, soLieuConHan, tinhTrang], i) => ({
+  maLichTiem: `d${i}`,
+  maVacXin: `v${i % 2}`,
+  maHienThi: `VX-000${(i % 2) + 1}`,
+  tenVacXin: VAC_XIN[i % 2]?.tenVacXin,
+  vacXinDangDung: i !== 2,
+  ngayTiem,
+  gioBatDau: '07:30',
+  gioKetThuc: '11:00',
+  soLuongNguoiTiem,
+  soDangKy,
+  soLieuConHan,
+  tuoiToiThieuThang: 1,
+  tuoiToiDaThang: i % 2 ? null : 11,
+  diaDiem: i % 2 ? 'Nhà văn hóa phường mẫu có tên rất dài để xem xuống dòng thế nào' : 'Điểm tiêm mẫu',
+  ghiChu: 'Ghi chú mẫu',
+  tinhTrang,
+  lyDoHuy: tinhTrang === 'DA_HUY' ? 'Lý do mẫu có nội dung dài để xem xuống dòng' : null,
+  cacNhanVien: [
+    { maNhanVien: 'nv0', tenNhanVien: 'Người Thử Y Tế', dangHoatDong: true },
+    { maNhanVien: 'nv9', tenNhanVien: 'Người Thử Đã Nghỉ', dangHoatDong: false },
+  ],
+  phienBan: 0,
+}))
+const NHAN_VIEN = ['Người Thử Y Tế', 'Người Thử Có Tên Rất Dài Để Xem Xuống Dòng Thế Nào'].map((tenNhanVien, i) => ({
+  maNhanVien: `nv${i}`,
+  tenNhanVien,
+  tenDangNhap: `y.te.${i}`,
+}))
+const CANH_BAO = {
+  soLieuConHan: 30,
+  soChoDotKhac: 120,
+  trungGio: [
+    {
+      maNhanVien: 'nv0',
+      tenNhanVien: 'Người Thử Y Tế',
+      maLichTiem: 'd1',
+      tenVacXin: VAC_XIN[1]?.tenVacXin,
+      gioBatDau: '08:00',
+      gioKetThuc: '10:00',
+      diaDiem: 'Điểm tiêm mẫu 2',
+    },
+  ],
+}
+const DANG_KY = (['DA_DANG_KY', 'DA_HUY', 'VANG_MAT'] as const).map((trangThai, i) => ({
+  ...BENH_NHAN[i],
+  maChiTietDkTiem: `c${i}`,
+  trangThai,
+  ngayTao: '2027-01-01T03:00:00Z',
+  chuaBaoDuoc: i < 2,
+}))
+/** KH-02 */
+const DOT_TIEM = LICH_TIEM.slice(0, 3).map((l, i) => ({
+  ...l,
+  phongNguaBenh: VAC_XIN[i % 2]?.phongNguaBenh,
+  donGia: VAC_XIN[i % 2]?.donGia,
+  soChoConLai: [38, 0, 50][i],
+  tinhTrang: i === 1 ? 'HET_CHO' : 'CON_CHO',
+  phienBan: 0,
+}))
+const HO_SO_CHO_DOT = BENH_NHAN.map((b, i) => ({
+  ...b,
+  lyDoKhongChon: [null, null, 'QUA_TUOI'][i],
+  ngayCungVacXin: i === 1 ? ['2027-01-04'] : [],
+}))
+const LICH_HEN = (
+  [
+    ['DA_DANG_KY', false],
+    ['DA_HUY', true],
+    ['VANG_MAT', false],
+  ] as const
+).map(([trangThai, trungTamHuy], i) => ({
+  ...DOT_TIEM[i],
+  maChiTietDkTiem: `c${i}`,
+  tenBenhNhan: BENH_NHAN[i]?.tenBenhNhan,
+  trangThai,
+  trungTamHuy,
+  lyDoHuy: trungTamHuy ? 'Lý do mẫu có nội dung dài để xem xuống dòng' : null,
+  huyDuoc: i === 0,
+}))
+
 async function giaLapApi(page: Page, nguoi: NguoiThu, danhSachLoi = false, matKetNoi = false) {
   await page.route(
     (url) => url.pathname.startsWith('/api/'),
@@ -194,12 +284,19 @@ async function giaLapApi(page: Page, nguoi: NguoiThu, danhSachLoi = false, matKe
       if (duongDan.endsWith('/nha-cung-cap')) return trang(NCC)
       if (duongDan.endsWith('/dieu-chinh')) return trang(DIEU_CHINH)
       if (/\/lo-vac-xin\/lo\d$/.test(duongDan)) return ok(LO[2])
-      if (duongDan.endsWith('/api/v1/vac-xin') && nguoi === 'QUAN_TRI') return trang(VAC_XIN)
+      // Ô chọn tải hết mọi trang, nên phải trả lời là chỉ có một trang
+      if (duongDan.endsWith('/api/v1/vac-xin') && (nguoi === 'QUAN_TRI' || route.request().url().includes('size=100')))
+        return trang(VAC_XIN)
       if (danhSachLoi)
         return route.fulfill({
           status: 500,
           json: { success: false, code: 'INTERNAL_ERROR', message: 'Hệ thống gặp lỗi', requestId: '7f3a21c0-thu' },
         })
+      if (/\/dot-tiem\/d\d\/ho-so$/.test(duongDan)) return trang(nguoi === 'KHACH_HANG_MOI' ? [] : HO_SO_CHO_DOT)
+      const dot = DOT_TIEM.find((d) => duongDan.endsWith(`/dot-tiem/${d.maLichTiem}`))
+      if (dot) return ok(dot)
+      if (duongDan.endsWith('/dot-tiem')) return trang(nguoi === 'KHACH_HANG_MOI' ? [] : DOT_TIEM)
+      if (duongDan.endsWith('/dang-ky-tiem')) return trang(nguoi === 'KHACH_HANG_MOI' ? [] : LICH_HEN)
       if (duongDan.endsWith('/tai-khoan-khach')) return ok(KHACH)
       if (duongDan.endsWith('/benh-nhan/trung')) return trang(BENH_NHAN.slice(1, 2))
       if (duongDan.endsWith('/ho-so/cua-nguoi-khac'))
@@ -224,6 +321,18 @@ async function giaLapApi(page: Page, nguoi: NguoiThu, danhSachLoi = false, matKe
         })
       if (duongDan.endsWith('/benh-nhan') && new URL(route.request().url()).searchParams.get('tuKhoa') !== 'zzz')
         return trang(BENH_NHAN)
+      if (duongDan.endsWith('/nhan-vien-y-te')) return trang(NHAN_VIEN)
+      if (duongDan.endsWith('/lich-tiem/canh-bao')) return ok(CANH_BAO)
+      const lich = LICH_TIEM.find((l) => duongDan.includes(`/lich-tiem/${l.maLichTiem}`))
+      if (lich && route.request().url().includes('dangGui')) return trang(lich.soDangKy ? DANG_KY.slice(2) : [])
+      if (lich && duongDan.endsWith('/dang-ky'))
+        return trang(DANG_KY.filter((d) => lich.soDangKy && (!route.request().url().includes('chuaBao') || d.chuaBaoDuoc)))
+      if (lich) return ok(lich)
+      if (duongDan.endsWith('/lich-tiem')) {
+        const loc = new URL(route.request().url()).searchParams
+        if (loc.get('tuKhoa') === 'zzz') return trang([])
+        return trang(loc.get('thieuLieu') ? LICH_TIEM.slice(0, 2) : LICH_TIEM)
+      }
       if (duongDan.includes('/phieu-xuat/theo-yeu-cau/')) return ok(PHIEU_XUAT[0])
       if (duongDan.endsWith('/phieu-xuat') && route.request().method() === 'POST')
         return route.fulfill({ status: 409, json: { success: false, code: 'PHIEU_DA_LAP', message: 'Đã lập' } })
@@ -247,7 +356,7 @@ async function themChucNang(page: Page) {
     (url) => url.pathname === '/src/lib/vaiTro.ts',
     async (route) => {
       const goc = await route.fetch()
-      const them = ['Lịch tiêm', 'Hóa đơn', 'Thống kê'].map(
+      const them = ['Đơn thuốc', 'Hóa đơn', 'Thống kê'].map(
         (nhan, i) => `MENU.push({ ...MENU[0], nhan: '${nhan}', duongDan: '/thu-${i}' });`,
       )
       await route.fulfill({ response: goc, body: `${await goc.text()}\n${them.join('\n')}` })
@@ -259,7 +368,7 @@ async function kiemTra(page: Page, ten: string) {
   await page.evaluate(() => document.fonts.ready)
   const kq = await page.evaluate(() => ({
     tranNgang: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    chamNho: [...document.querySelectorAll('button, a, select, summary, input:not([type=checkbox]), label:has([type=checkbox])')]
+    chamNho: [...document.querySelectorAll('button, a, select, summary, input:not([type=checkbox], [type=radio]), label:has([type=checkbox], [type=radio])')]
       .map((e) => ({ ten: e.textContent, o: e.getBoundingClientRect() }))
       .filter(({ o }) => o.width > 0 && (o.width < 44 || o.height < 44))
       .map(({ ten, o }) => `${ten} ${o.width}x${o.height}`),
@@ -540,6 +649,36 @@ const TRANG: {
         await expect(p.getByRole('button', { name: 'Chọn người khác' })).toBeVisible()
       },
     },
+    { ten: 'lich-tiem', duongDan: '/lich-tiem', nguoi: 'QUAN_TRI' },
+    { ten: 'lich-tiem-loi', duongDan: '/lich-tiem', nguoi: 'QUAN_TRI', loi: true },
+    { ten: 'lich-tiem-khong-khop', duongDan: '/lich-tiem?tuKhoa=zzz', nguoi: 'QUAN_TRI' },
+    { ten: 'dot-tiem', duongDan: '/lich-tiem/d0', nguoi: 'QUAN_TRI' },
+    { ten: 'dot-tiem-da-huy', duongDan: '/lich-tiem/d5', nguoi: 'QUAN_TRI' },
+    { ten: 'sua-dot-tiem-da-khoa', duongDan: '/lich-tiem/d0/sua', nguoi: 'QUAN_TRI' },
+    {
+      ten: 'tao-dot-tiem',
+      duongDan: '/lich-tiem/moi',
+      nguoi: 'QUAN_TRI',
+      lam: async (p) => {
+        await p.getByLabel('Vắc xin').selectOption('v0')
+        await p.getByLabel('Ngày tiêm').fill('06/01/2027')
+        await p.getByLabel('Giờ bắt đầu').fill('7:30')
+        await p.getByLabel('Giờ kết thúc').fill('9h')
+        await p.getByLabel('Số lượng tối đa').fill('50')
+        await p.getByRole('button', { name: 'Tạo đợt tiêm' }).click()
+        await expect(p.getByText('Chưa đủ liều cho 50 người')).toBeVisible()
+        await expect(p.getByText('Chọn ít nhất một nhân viên y tế')).toBeVisible()
+      },
+    },
+    {
+      ten: 'huy-dot-tiem',
+      duongDan: '/lich-tiem/d0',
+      nguoi: 'QUAN_TRI',
+      lam: async (p) => {
+        await p.getByRole('button', { name: 'Hủy đợt tiêm' }).click()
+        await expect(p.getByRole('dialog')).toContainText('12 người đã đăng ký')
+      },
+    },
     { ten: 'khach-ho-so', duongDan: '/ho-so', nguoi: 'KHACH_HANG' },
     { ten: 'khach-ho-so-trong', duongDan: '/ho-so', nguoi: 'KHACH_HANG_MOI' },
     { ten: 'khach-ho-so-loi', duongDan: '/ho-so', nguoi: 'KHACH_HANG', loi: true },
@@ -561,6 +700,26 @@ const TRANG: {
       },
     },
     { ten: 'khach-ho-so-nguoi-khac', duongDan: '/ho-so/cua-nguoi-khac', nguoi: 'KHACH_HANG' },
+    { ten: 'khach-dot-tiem', duongDan: '/dat-lich', nguoi: 'KHACH_HANG' },
+    { ten: 'khach-dot-tiem-loi', duongDan: '/dat-lich', nguoi: 'KHACH_HANG', loi: true },
+    { ten: 'khach-dot-tiem-trong', duongDan: '/dat-lich?maVacXin=v0', nguoi: 'KHACH_HANG_MOI' },
+    { ten: 'khach-dang-ky', duongDan: '/dat-lich/d0', nguoi: 'KHACH_HANG' },
+    { ten: 'khach-dang-ky-het-cho', duongDan: '/dat-lich/d1', nguoi: 'KHACH_HANG' },
+    { ten: 'khach-dang-ky-chua-co-ho-so', duongDan: '/dat-lich/d0', nguoi: 'KHACH_HANG_MOI' },
+    {
+      ten: 'khach-xac-nhan-dang-ky',
+      duongDan: '/dat-lich/d0',
+      nguoi: 'KHACH_HANG',
+      lam: async (p) => {
+        await p.getByRole('radio').nth(1).check()
+        await p.getByRole('button', { name: 'Đăng ký tiêm' }).click()
+        await expect(p.getByRole('alertdialog')).toContainText('04/01/2027')
+        await p.getByRole('alertdialog').evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)))
+      },
+    },
+    { ten: 'khach-lich-hen', duongDan: '/lich-hen', nguoi: 'KHACH_HANG' },
+    { ten: 'khach-lich-hen-trong', duongDan: '/lich-hen', nguoi: 'KHACH_HANG_MOI' },
+    { ten: 'khach-lich-hen-loi', duongDan: '/lich-hen', nguoi: 'KHACH_HANG', loi: true },
     { ten: 'tra-cuu-khong-khop', duongDan: '/vac-xin?tuKhoa=zzz', nguoi: 'KHACH_HANG' },
   ]
 

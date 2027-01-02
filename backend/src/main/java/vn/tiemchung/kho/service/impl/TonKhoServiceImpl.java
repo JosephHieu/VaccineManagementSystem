@@ -1,5 +1,6 @@
 package vn.tiemchung.kho.service.impl;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -47,5 +48,10 @@ class TonKhoServiceImpl implements TonKhoService {
     @Override
     public PageResponse<String> nuocSanXuat(Pageable trang) {
         return PageResponse.from(loVacXin.cacNuocSanXuat(TimKiem.trangKhongSapXep(trang)));
+    }
+
+    @Override
+    public long soLieuConHanDen(UUID maVacXin, LocalDate ngay) {
+        return loVacXin.soLieuConHanDen(maVacXin, ngay);
     }
 }

@@ -15,7 +15,6 @@ import type {
   SuaLoInput,
   TinhTrangLo,
   TonKho,
-  VacXinDeChon,
   XuatKhoInput,
   XuatKhoKetQua,
 } from './types'
@@ -27,7 +26,6 @@ export const {
   useSuaNhaCungCapMutation,
   useTonKhoQuery,
   useTatCaNuocSanXuatQuery,
-  useVacXinDangDungQuery,
   useLoTheoTinhTrangQuery,
   useLoQuery,
   useNhapLoMutation,
@@ -74,10 +72,6 @@ export const {
       providesTags: ['LoVacXin'],
     }),
     // KHO-02: lô
-    vacXinDangDung: build.query<VacXinDeChon[], void>({
-      queryFn: (_, __, ___, goi) => taiMoiTrang<VacXinDeChon>(goi, '/vac-xin'),
-      providesTags: ['VacXin'],
-    }),
     lo: build.query<LoVacXin, string>({
       query: (ma) => `/lo-vac-xin/${encodeURIComponent(ma)}`,
       providesTags: ['LoVacXin'],

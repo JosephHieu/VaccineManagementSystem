@@ -20,10 +20,12 @@ import vn.tiemchung.common.util.Chuoi;
 import vn.tiemchung.common.util.RangBuoc;
 import vn.tiemchung.common.util.TimKiem;
 import vn.tiemchung.taikhoan.dto.ThongTinTaiKhoan;
+import vn.tiemchung.taikhoan.dto.NguoiNhanThu;
 import vn.tiemchung.taikhoan.dto.request.SuaTaiKhoanRequest;
 import vn.tiemchung.taikhoan.dto.request.TaoKhachHangRequest;
 import vn.tiemchung.taikhoan.dto.request.TaoTaiKhoanRequest;
 import vn.tiemchung.taikhoan.dto.response.MatKhauTamResponse;
+import vn.tiemchung.taikhoan.dto.response.NhanVienResponse;
 import vn.tiemchung.taikhoan.dto.response.TaiKhoanChiTietResponse;
 import vn.tiemchung.taikhoan.dto.response.TaiKhoanKhachResponse;
 import vn.tiemchung.taikhoan.dto.response.TaiKhoanResponse;
@@ -212,6 +214,27 @@ class TaiKhoanServiceImpl implements TaiKhoanService {
     @Transactional(readOnly = true)
     public TaiKhoanKhachResponse tomTat(UUID ma) {
         return mapper.toKhach(taiKhoan.findById(ma).orElseThrow(TaiKhoanServiceImpl::khongTimThay));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public NguoiNhanThu nguoiNhanThu(UUID ma) {
+        TaiKhoan t = taiKhoan.findById(ma).orElseThrow(TaiKhoanServiceImpl::khongTimThay);
+        return new NguoiNhanThu(t.getMaTaiKhoan(), t.getHoTen(), t.getEmail());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<NhanVienResponse> nhanVienYTe(Pageable trang) {
+        return PageResponse.from(nhanVien.nhanVienYTe(TimKiem.trangKhongSapXep(trang)));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public void kiemTraNhanVienYTe(Set<UUID> cacMaNhanVien) {
+        if (nhanVien.demNhanVienYTe(cacMaNhanVien) != cacMaNhanVien.size()) {
+            throw new AppException(ErrorCode.NHAN_VIEN_CHUA_DUNG, "maNhanVien");
+        }
     }
 
     private MatKhauTamResponse capMatKhauTam(TaiKhoan t) {

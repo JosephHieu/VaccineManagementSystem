@@ -50,6 +50,9 @@ public interface LoVacXinRepository extends JpaRepository<LoVacXin, UUID> {
             order by case when l.soLuong = 0 then 1 else 0 end, l.hanSuDung, l.ngayNhan, l.soLo, l.maLo""")
     List<LoKemVacXin> cuaCacVacXin(Collection<UUID> cacMa);
 
+    @Query("select coalesce(sum(l.soLuong), 0) from LoVacXin l where l.maVacXin = :maVacXin and l.hanSuDung >= :ngay")
+    long soLieuConHanDen(UUID maVacXin, LocalDate ngay);
+
     /**
      * KHO-01. Vắc xin đã ngừng sử dụng chỉ có mặt khi còn liều.
      *

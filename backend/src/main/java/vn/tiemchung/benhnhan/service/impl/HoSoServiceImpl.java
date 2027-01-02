@@ -50,6 +50,11 @@ class HoSoServiceImpl implements HoSoService {
     }
 
     @Override
+    public HoSoResponse khoaDeDangKy(UUID maTaiKhoan, UUID ma) {
+        return hoSo(benhNhan.timCuaTaiKhoanDeSua(ma, maTaiKhoan).orElseThrow(HoSoServiceImpl::khongTimThay));
+    }
+
+    @Override
     public HoSoResponse them(UUID maTaiKhoan, ThemHoSoRequest yeuCau) {
         ThongTinBenhNhan r = quyTac.kiemTra(mapper.toThongTin(yeuCau));
         benhNhan.khoaDeDem(maTaiKhoan);
